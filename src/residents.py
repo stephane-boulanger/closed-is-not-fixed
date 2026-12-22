@@ -1,4 +1,4 @@
-"""AI residents answer the real survey, one by one. Usage: residents.py sheets <folder> | residents.py score <answers.json>"""
+"""AI residents answer the real survey, one by one. Usage: residents.py sheets <folder> | residents.py score"""
 import json
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ import pandas as pd
 
 from gap import MIN_ANSWERS
 from page import NAMES
-from prepare import LEARN_END
+from prepare import LEARN_END, first_ai_test
 
 LEVELS = ["Very Satisfied", "Satisfied", "Unsatisfied", "Very Unsatisfied"]
 PAST_END, WINDOW, PEOPLE, SEED = "2021-01-30", ("2021-03-01", LEARN_END), 240, 312
@@ -30,7 +30,7 @@ def answers():
 
 def people(d):
     """240 requests closed from March to August 2021, none of them used in the first AI test."""
-    seen = pd.read_csv("data/work/personas_key.csv", dtype=str).sr_number
+    seen = first_ai_test(pd.read_csv("data/work/learn.csv", dtype=str)).sr_number
     pool = d[(d.date_closed >= WINDOW[0]) & (d.date_closed < WINDOW[1]) & ~d.sr_number.isin(seen)].sort_values("sr_number")
     return pool.sample(PEOPLE, random_state=SEED).reset_index(drop=True).assign(id=range(1, PEOPLE + 1))
 
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         print(len(who), "residents;", who.kind.nunique(), "kinds; fewest past answers for a kind:", yes.n[who.kind].min())
         sys.exit()
 
-    given, out = json.loads(Path(sys.argv[2]).read_text()), {"people": len(who), "real": {}, "who": {}}
+    given, out = json.loads(Path("residents/answers.json").read_text()), {"people": len(who), "real": {}, "who": {}}
     share = lambda s: {v: round(float((s == v).mean()), 4) for v in LEVELS}
     truth = {"fixed": who.fixed.to_numpy(), "overall": who.overall.to_numpy()}
     guess = {name: {q: np.array([rows[i][q] for i in range(PEOPLE)]) for q in truth} for name, rows in given.items()}
@@ -86,5 +86,5 @@ if __name__ == "__main__":
     # Coarse facts only: no request number, no district, no date
     out["cards"] = [{"kind": r.kind, "month": r.month, "sent": r.sent, "days": r.days, "plan": r.plan, "fixed": r.fixed, "overall": r.overall, "past": round(100 * float(yes.yes[r.kind]))}
                     | {name: rows[r.id - 1] for name, rows in given.items()} for r in who.itertuples()]
-    Path("data/work/residents_result.json").write_text(json.dumps(out))
+    Path("page/residents.json").write_text(json.dumps(out))
     print(json.dumps({k: v for k, v in out.items() if k != "cards"}, indent=1))

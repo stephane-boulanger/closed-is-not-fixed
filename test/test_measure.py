@@ -80,7 +80,7 @@ def test_page_carries_no_request_number_district_or_date():
 def test_survey_figures_match_the_cards():
     import json
     from pathlib import Path
-    s = json.loads(Path("data/work/residents_result.json").read_text())
+    s = json.loads(Path("page/residents.json").read_text())
     assert len(s["cards"]) == s["people"] == 240
     for name in ("blind", "briefed"):
         assert sum(c[name]["fixed"] == c["fixed"] for c in s["cards"]) == s["who"][name]["fixed"]["right"]

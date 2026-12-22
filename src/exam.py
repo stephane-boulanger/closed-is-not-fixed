@@ -1,4 +1,4 @@
-"""The exam. exam.py rehearse: same steps on an old year. exam.py open: the sealed year, once."""
+"""The exam. exam.py rehearse: same steps on an old year. exam.py open: the sealed year, once. exam.py check: compute it again and compare."""
 import json
 import subprocess
 import sys
@@ -58,10 +58,15 @@ if __name__ == "__main__":
         out = exam(learn[learn.date_closed < "2020-08-01"], learn[learn.date_closed >= start].reset_index(drop=True), envelope(d, start, r)[0], load(start, end))
     else:
         result = Path("page/exam.json")
-        assert sys.argv[1] == "open" and not result.exists(), "the exam is opened once"
-        assert not subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip(), "commit everything first"
+        if sys.argv[1] != "check":
+            assert sys.argv[1] == "open" and not result.exists(), "the exam is opened once"
+            assert not subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip(), "commit everything first"
         out = exam(learn, pd.read_csv("data/sealed/exam.csv", dtype=str), json.loads(Path("page/forecast.json").read_text()), load("2021-10-01", "2022-10-01"))
-        result.write_text(json.dumps(out, indent=1) + "\n")
+        if sys.argv[1] == "check":
+            assert json.loads(json.dumps(out)) == json.loads(result.read_text()), "different from page/exam.json"
+            print("same as page/exam.json")
+        else:
+            result.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out | {"forecasts": {k: v for k, v in out["forecasts"].items() if k != "types"}}, indent=1))
     for t in sorted(out["forecasts"]["types"], key=lambda t: -t["forecast"]):
         print(f"{t['name']:32} {t['low']:5.1f} {t['forecast']:5.1f} {t['high']:5.1f}  real {t['real'] if t['real'] is not None else '-':>5}  n {t['got']:4.0f}", "" if not t["scored"] else "held" if t["low"] <= t["real"] <= t["high"] else "MISSED")
