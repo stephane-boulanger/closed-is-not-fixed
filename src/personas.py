@@ -1,4 +1,5 @@
 """Score the AI residents on the same 400 requests as the rule and the model. Usage: personas.py answers.csv"""
+import json
 import sys
 
 import numpy as np
@@ -21,4 +22,6 @@ for name, s in who.items():
     print(f"{name:13} AUC {roc_auc_score(truth, s):.3f} [{np.percentile(a, 2.5):.3f}, {np.percentile(a, 97.5):.3f}]  same type {auc_inside(s, truth, new.sr_type_desc):.3f}"
           f"  says {s.mean():.1%} unhappy  top 40: {truth[np.argsort(-s, kind='stable')[:40]].sum()}")
 diff = [roc_auc_score(truth[i], who["rule, type"][i]) - roc_auc_score(truth[i], who["AI residents"][i]) for i in draw]
+top = {name: int(truth[np.argsort(-s, kind="stable")[:40]].sum()) for name, s in who.items()}
+json.dump({"top40": top, "chance": round(40 * truth.mean(), 1), "unhappy": truth.mean(), "ai_says": who["AI residents"].mean()}, open("data/work/personas_result.json", "w"))
 print("rule minus AI residents, 95 %:", np.percentile(diff, [2.5, 97.5]).round(3))

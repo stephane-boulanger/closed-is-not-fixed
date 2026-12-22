@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed is not fixed</title>
+<style>
+:root { --road:#f1f3f2; --card:#fff; --ink:#17202b; --soft:#55606d; --line:#d3d8d8; --clock:#1d5fc4; --open:#cf4a0a; --quiet:#c3cacc; color-scheme:light; }
+* { box-sizing:border-box; margin:0; }
+body { background:var(--road); color:var(--ink); font:17px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+main { max-width:1160px; margin:auto; padding:36px 28px 80px; }
+h1 { font-size:clamp(44px,7.4vw,92px); line-height:.94; letter-spacing:-.035em; font-weight:800; }
+h2 { font-size:clamp(27px,3.4vw,40px); line-height:1.08; letter-spacing:-.02em; font-weight:750; max-width:22ch; }
+p { max-width:62ch; } .soft { color:var(--soft); }
+section { margin-top:92px; } section > p { margin-top:14px; }
+.hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:52px; align-items:center; }
+.hero p { margin-top:20px; font-size:19px; }
+label { display:block; margin-top:28px; font-weight:650; }
+select, button { font:inherit; color:inherit; min-height:48px; border-radius:8px; }
+select { width:100%; max-width:380px; margin-top:6px; padding:0 12px; background:var(--card); border:1px solid #9aa5aa; }
+button { cursor:pointer; border:0; padding:0 22px; background:var(--ink); color:#fff; font-weight:650; margin-top:16px; }
+button:hover { background:#2c3947; } :focus-visible { outline:3px solid var(--clock); outline-offset:3px; }
+.board { background:var(--card); border-radius:14px; padding:24px; border:1px solid var(--line); }
+.scores { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+.scores b { display:block; font-size:clamp(46px,6vw,72px); line-height:1; letter-spacing:-.04em; font-weight:800; font-variant-numeric:tabular-nums; }
+.scores span { display:flex; gap:8px; align-items:center; font-size:15px; font-weight:600; }
+.scores .wait b { color:var(--quiet); }
+.key { width:14px; height:14px; border-radius:4px; flex:none; background:var(--clock); } .key.open { background:var(--open); } .key.late { background:none; border:2px solid var(--clock); } .key.ok { background:var(--quiet); }
+.wall { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; }
+.t { aspect-ratio:1.18; border-radius:5px; display:grid; place-items:center; font-size:15px; font-weight:800; color:#fff; background:var(--clock); border:2px solid var(--clock); transition:transform .28s, background .01s .14s, border-color .01s .14s, color .01s .14s; }
+.t.late { background:none; color:var(--clock); }
+.asked .t { background:#dfe4e5; border-color:#dfe4e5; color:#55606d; } .asked .t.open { background:var(--open); border-color:var(--open); color:#fff; }
+.asked .t { animation:flip .34s backwards; animation-delay:calc(var(--i)*7ms); } @keyframes flip { from { transform:rotateX(180deg); } }
+.legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:16px; font-size:14px; color:var(--soft); } .legend span { display:flex; gap:7px; align-items:center; }
+.verdict { min-height:3.1em; margin-top:16px; font-size:17px; font-weight:600; }
+.pair { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:52px; margin-top:32px; align-items:start; }
+svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font:14px "Avenir Next","Segoe UI",system-ui,sans-serif; fill:var(--soft); } svg .name { fill:var(--ink); font-weight:600; }
+.dot { cursor:pointer; } .dot circle.see { stroke:var(--road); stroke-width:2; } .dot:hover .see, .dot:focus .see, .dot.on .see { stroke:var(--ink); stroke-width:3; } .dot:focus { outline:none; }
+#tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; padding:10px 13px; border-radius:8px; font-size:14px; line-height:1.4; opacity:0; max-width:270px; z-index:9; } #tip b { display:block; font-size:15px; }
+details { margin-top:26px; } summary { cursor:pointer; font-weight:650; min-height:44px; display:flex; align-items:center; }
+.scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:15px; width:100%; min-width:640px; } th,td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th:first-child,td:first-child { text-align:left; } td small { color:var(--soft); display:block; }
+.row { display:grid; grid-template-columns:210px 1fr 76px; gap:22px; align-items:center; padding:17px 0; border-top:1px solid var(--line); } .row:first-child { border:0; }
+.row b { display:block; } .row small { color:var(--soft); font-size:14px; line-height:1.35; display:block; } .row strong { font-size:34px; letter-spacing:-.03em; text-align:right; }
+.forty { display:grid; grid-template-columns:repeat(20,1fr); gap:5px; } .forty i { aspect-ratio:1; border-radius:50%; background:#dfe4e5; } .forty i.hit { background:var(--open); }
+ul { padding-left:20px; margin-top:16px; } li { margin-top:9px; max-width:74ch; }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair { grid-template-columns:minmax(0,1fr); gap:32px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t { font-size:13px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div>
+      <h1>Closed is not fixed</h1>
+      <p id="lead"></p>
+      <label for="kind">What did residents report?</label>
+      <select id="kind"></select>
+      <button id="ask" type="button">Ask the residents</button>
+    </div>
+    <div class="board" id="board">
+      <div class="scores">
+        <div><span><i class="key"></i>Closed on time</span><b id="onTime"></b></div>
+        <div id="said" class="wait"><span><i class="key open"></i>Not fixed, residents say</span><b id="notFixed">?</b></div>
+      </div>
+      <div class="wall" id="wall" role="img"></div>
+      <div class="legend" id="legend"></div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <section>
+    <h2>A good deadline score says little about the street</h2>
+    <p id="same"></p>
+    <div class="pair">
+      <div><svg id="map" role="group" aria-label="Types of request: share closed on time against share fixed"></svg></div>
+      <div><svg id="years" viewBox="0 0 420 380" role="img"></svg><p class="soft" id="yearsText" style="margin-top:14px;font-size:16px"></p></div>
+    </div>
+    <details><summary>See every type in a table</summary><div class="scroll"><table><thead><tr><th>Type of request</th><th>Answers</th><th>Closed on time</th><th>Fixed, residents say</th><th>Typical days to close</th><th>Days allowed</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+  </section>
+
+  <section>
+    <h2>Who should the team call back first?</h2>
+    <p>Each method picks 40 people out of the same 400. An orange dot is someone who really was unhappy.</p>
+    <div id="calls" style="margin-top:24px"></div>
+    <p id="callsText"></p>
+  </section>
+
+  <section>
+    <h2>What this does not say</h2>
+    <ul>
+      <li>Only people who used the website or the app, and who answered the survey, are counted. Most stay silent, and nothing here speaks for them.</li>
+      <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
+      <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
+      <li>The most recent year of answers is still sealed. It will be opened once, to test what is written here.</li>
+    </ul>
+    <p class="soft" style="font-size:15px;margin-top:22px">Source: City of Cincinnati, Customer Service Requests survey, public domain. Requests closed from October 2015 to August 2021. No address or name is used.</p>
+  </section>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D = {"all": {"name": "All requests", "city": "", "n": 25104, "onTime": 75.61, "fixed": 68.69, "days": 5, "plan": 14, "tickets": {"11": 51, "10": 25, "01": 18, "00": 6}}, "kinds": [{"name": "Residential building problem", "city": "BUILDING, RESIDENTIAL", "n": 251, "onTime": 98.8, "fixed": 30.28, "days": 8, "plan": 365, "tickets": {"11": 30, "10": 69, "01": 0, "00": 1}}, {"name": "Litter on private property", "city": "LITTER, PRIVATE PROPERTY", "n": 750, "onTime": 93.6, "fixed": 28.53, "days": 5, "plan": 45, "tickets": {"11": 27, "10": 67, "01": 2, "00": 4}}, {"name": "Unsorted city request", "city": "DEFAULT, CITY", "n": 366, "onTime": 98.63, "fixed": 34.7, "days": 1, "plan": 10, "tickets": {"11": 35, "10": 64, "01": 0, "00": 1}}, {"name": "Tall grass on private property", "city": "TALL GRASS/WEEDS, PRIVATE PROP", "n": 1189, "onTime": 89.91, "fixed": 29.86, "days": 7, "plan": 45, "tickets": {"11": 26, "10": 64, "01": 4, "00": 6}}, {"name": "Dumping on private property", "city": "DUMPING, PRV PROP <2500 SQ FT", "n": 637, "onTime": 95.6, "fixed": 39.4, "days": 4, "plan": 45, "tickets": {"11": 37, "10": 59, "01": 2, "00": 2}}, {"name": "Parking on a front lawn", "city": "PARKING, GRASS FRONT YD RES", "n": 154, "onTime": 96.75, "fixed": 44.81, "days": 13, "plan": 180, "tickets": {"11": 44, "10": 53, "01": 1, "00": 2}}, {"name": "New or changed street sign", "city": "SIGN, GRND MNTED NEW/CHANG/REM", "n": 232, "onTime": 84.91, "fixed": 33.19, "days": 8, "plan": 90, "tickets": {"11": 27, "10": 58, "01": 6, "00": 9}}, {"name": "Trash service complaint", "city": "SERVICE COMPLAINT, TRASH", "n": 180, "onTime": 99.44, "fixed": 52.78, "days": 2, "plan": 30, "tickets": {"11": 52, "10": 47, "01": 1, "00": 0}}, {"name": "Pothole", "city": "POTHOLE, REPAIR", "n": 1821, "onTime": 95.72, "fixed": 65.51, "days": 2, "plan": 12, "tickets": {"11": 63, "10": 33, "01": 3, "00": 1}}, {"name": "Fallen tree limbs", "city": "TREE, LIMBS, DOWN  ROW", "n": 185, "onTime": 96.76, "fixed": 67.03, "days": 3, "plan": 30, "tickets": {"11": 65, "10": 32, "01": 2, "00": 1}}, {"name": "Trash cart registration", "city": "TRASH CART, REGISTRATION", "n": 204, "onTime": 70.1, "fixed": 43.14, "days": 9, "plan": 22, "tickets": {"11": 29, "10": 41, "01": 14, "00": 16}}, {"name": "Tall grass on public property", "city": "TALL GRASS/WEEDS, PS PROPERTY", "n": 249, "onTime": 81.12, "fixed": 54.62, "days": 12, "plan": 60, "tickets": {"11": 46, "10": 35, "01": 9, "00": 10}}, {"name": "Missed trash collection", "city": "TRASH, REQUEST FOR COLLECTION", "n": 1254, "onTime": 95.22, "fixed": 69.14, "days": 1, "plan": 7, "tickets": {"11": 65, "10": 30, "01": 4, "00": 1}}, {"name": "Overflowing corner can", "city": "CORNER CAN, OVERFLOWING", "n": 194, "onTime": 89.18, "fixed": 63.4, "days": 3, "plan": 7, "tickets": {"11": 55, "10": 34, "01": 8, "00": 3}}, {"name": "Yard waste collection", "city": "YARD WASTE,RTC", "n": 1173, "onTime": 96.93, "fixed": 75.87, "days": 2, "plan": 7, "tickets": {"11": 74, "10": 23, "01": 2, "00": 1}}, {"name": "Tire pickup", "city": "TIRES, SPECIAL COLLECTION", "n": 296, "onTime": 97.64, "fixed": 78.38, "days": 4, "plan": 14, "tickets": {"11": 77, "10": 21, "01": 1, "00": 1}}, {"name": "Trash set out wrongly", "city": "TRASH, IMPROPER SET OUT", "n": 400, "onTime": 56.5, "fixed": 37.75, "days": 4, "plan": 7, "tickets": {"11": 19, "10": 37, "01": 19, "00": 25}}, {"name": "Street cleaning", "city": "STREET CLEANING", "n": 277, "onTime": 74.01, "fixed": 58.12, "days": 5, "plan": 7, "tickets": {"11": 45, "10": 29, "01": 13, "00": 13}}, {"name": "Graffiti", "city": "GRAFFITI, REMOVAL", "n": 627, "onTime": 84.21, "fixed": 76.56, "days": 5, "plan": 30, "tickets": {"11": 66, "10": 18, "01": 11, "00": 5}}, {"name": "New recycling cart", "city": "RECYCLING, NEW 96 GALLON CART", "n": 399, "onTime": 96.99, "fixed": 94.24, "days": 5, "plan": 10, "tickets": {"11": 91, "10": 6, "01": 3, "00": 0}}, {"name": "Missed recycling", "city": "RECYCLING, REQUEST TO COLLECT", "n": 333, "onTime": 87.39, "fixed": 91.89, "days": 1, "plan": 1, "tickets": {"11": 80, "10": 7, "01": 12, "00": 1}}, {"name": "Broken traffic signal", "city": "SIGNAL, TRAF/PED/SCHOOL REPAIR", "n": 299, "onTime": 70.9, "fixed": 76.92, "days": 1, "plan": 1, "tickets": {"11": 53, "10": 18, "01": 24, "00": 5}}, {"name": "Bulky item pickup", "city": "METAL FURNITURE, SPEC COLLECTN", "n": 7507, "onTime": 70.35, "fixed": 87.36, "days": 9, "plan": 14, "tickets": {"11": 61, "10": 9, "01": 26, "00": 4}}, {"name": "Clogged storm drain", "city": "INLETS, CLOGGED", "n": 164, "onTime": 27.44, "fixed": 45.73, "days": 4, "plan": 1, "tickets": {"11": 12, "10": 15, "01": 34, "00": 39}}, {"name": "Slippery street", "city": "SLIPPERY STREETS, REQUEST", "n": 341, "onTime": 48.97, "fixed": 77.71, "days": 2, "plan": 1, "tickets": {"11": 40, "10": 9, "01": 38, "00": 13}}, {"name": "Dead animal", "city": "DEAD ANIMAL", "n": 480, "onTime": 58.96, "fixed": 88.75, "days": 1, "plan": 1, "tickets": {"11": 52, "10": 7, "01": 37, "00": 4}}, {"name": "Street light", "city": "LIGHT, REPAIR", "n": 391, "onTime": 32.99, "fixed": 67.26, "days": 4, "plan": 1, "tickets": {"11": 22, "10": 11, "01": 45, "00": 22}}, {"name": "Missing street sign", "city": "SIGN, DOWN/MISSING", "n": 731, "onTime": 29.14, "fixed": 83.72, "days": 3, "plan": 1, "tickets": {"11": 25, "10": 4, "01": 59, "00": 12}}, {"name": "Junk vehicle or police request", "city": "DEFAULT, POLICE (AND JUNK VEH)", "n": 843, "onTime": 7.35, "fixed": 69.28, "days": 8, "plan": 1, "tickets": {"11": 3, "10": 4, "01": 66, "00": 27}}], "years": [{"year": 2016, "n": 4566, "onTime": 86.75, "fixed": 68.83}, {"year": 2017, "n": 3624, "onTime": 84.02, "fixed": 68.21}, {"year": 2018, "n": 4382, "onTime": 80.83, "fixed": 70.52}, {"year": 2019, "n": 3283, "onTime": 71.09, "fixed": 67.47}, {"year": 2020, "n": 4529, "onTime": 67.43, "fixed": 67.1}, {"year": 2021, "n": 3826, "onTime": 60.61, "fixed": 69.76}], "sameType": {"gap": -0.8, "interval": [-2.1, 0.5]}, "calls": {"top40": {"rule, type": 34, "model, trees": 32, "AI residents": 19}, "chance": 14.1, "unhappy": 0.3525, "ai_says": 0.3178750000000001}}, $ = id => document.getElementById(id), pct = v => Math.round(v) + "%"
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const svg = (tag, at, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e }
+const all = [D.all, ...D.kinds]; let now = D.kinds.find(k => k.name === "Litter on private property"), asked = false
+
+$("lead").textContent = `A city closed ${D.all.n.toLocaleString("en-US")} requests, then asked the residents. ${pct(D.all.onTime)} were closed on time. ${pct(100 - D.all.fixed)} were not fixed.`
+for (const k of all) { const o = el("option", k.name); o.value = k.name; $("kind").append(o) }
+
+// 100 tickets in a fixed shuffled order, so that the wall never looks sorted
+function tickets(k) {
+  const t = Object.entries(k.tickets).flatMap(([key, n]) => Array(n).fill(key)); let s = 311
+  for (let i = t.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [t[i], t[j]] = [t[j], t[i]] }
+  return t
+}
+function legend(items) { $("legend").replaceChildren(...items.map(([cls, text]) => { const s = el("span"); s.append(el("i", null, "key " + cls), text); return s })) }
+function draw() {
+  $("kind").value = now.name; $("board").classList.toggle("asked", asked); $("said").classList.toggle("wait", !asked)
+  $("onTime").textContent = pct(now.onTime); $("notFixed").textContent = asked ? (now.tickets["10"] + now.tickets["00"]) + "%" : "?"
+  $("wall").replaceChildren(...tickets(now).map((key, i) => {
+    const late = key[0] === "0", open = key[1] === "0"
+    const t = el("i", asked ? (open ? "✕" : "✓") : (late ? "◷" : "✓"), "t" + (late ? " late" : "") + (open ? " open" : "")); t.style.setProperty("--i", i); return t }))
+  $("wall").setAttribute("aria-label", asked ? `100 tickets: ${pct(100 - now.fixed)} not fixed` : `100 tickets: ${pct(now.onTime)} closed on time`)
+  legend(asked ? [["open", "Not fixed"], ["ok", "Fixed"]] : [["", "Closed on time"], ["late", "Closed late"]])
+  $("ask").textContent = asked ? "Back to the city’s view" : "Ask the residents"
+  const d = now.days === 1 ? "1 day" : now.days + " days"
+  $("verdict").textContent = asked ? (now.onTime - now.fixed > 25 ? `Typically closed in ${d}, with ${now.plan} allowed. The deadline looks great. The street does not.` : now.fixed - now.onTime > 15 ? "Often late, yet most residents say it was fixed." : "Here the two scores tell a similar story.")
+    : `Each square is one request out of 100. Based on ${now.n.toLocaleString("en-US")} answers.`
+  document.querySelectorAll(".dot").forEach(g => g.classList.toggle("on", g.dataset.name === now.name))
+}
+$("ask").onclick = () => { asked = !asked; draw() }
+$("kind").onchange = e => { now = all.find(k => k.name === e.target.value); draw() }
+
+const tip = $("tip")
+function show(k, x, y) {
+  tip.replaceChildren(el("b", k.name), `${pct(k.onTime)} closed on time`, el("br"), `${pct(k.fixed)} fixed, residents say`, el("br"), `${k.n.toLocaleString("en-US")} answers`)
+  const w = tip.offsetWidth; tip.style.left = Math.min(x + 14, innerWidth - w - 10) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px"; tip.style.opacity = 1
+}
+const hide = () => { tip.style.opacity = 0 }
+
+// Map of the types: deadline across, street up. Redrawn for narrow screens, so that the text keeps its size.
+function map() {
+  const m = $("map"), slim = innerWidth < 860, W = slim ? 330 : 610, H = slim ? 380 : 440, X = v => 46 + v * W / 100, Y = v => 22 + H - v * H / 100
+  m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${W + 62} ${H + 82}`)
+  m.append(svg("rect", { x: X(80), y: Y(50), width: X(100) - X(80) + 10, height: Y(20) - Y(50), rx: 8, fill: "#cf4a0a", opacity: .1 }))
+  for (const v of [0, 25, 50, 75, 100]) {
+    m.append(svg("line", { x1: X(0), x2: X(100), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: X(0) - 8, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
+    if (!slim || v % 50 === 0) m.append(svg("text", { x: X(v), y: Y(0) + 24, "text-anchor": "middle" }, v + "%")) }
+  m.append(svg("text", { x: X(100), y: Y(0) + 50, "text-anchor": "end", class: "name" }, "Closed on time →"), svg("text", { x: 0, y: 8, class: "name" }, "↑ Fixed, residents say"))
+  m.append(svg("text", { x: X(100) + 10, y: Y(20) + 20, "text-anchor": "end", class: "name" }, "On time, not fixed"))
+  const label = slim ? { "Bulky item pickup": [0, -22, "middle"], "Missing street sign": [0, -14, "middle"], "Clogged storm drain": [0, 24, "middle"] }
+    : { "Junk vehicle or police request": [-8, -14, "start"], "Missing street sign": [0, -14, "middle"], "Bulky item pickup": [0, -26, "middle"], "Street light": [0, 24, "middle"], "Clogged storm drain": [12, 5, "start"], "Trash set out wrongly": [0, 24, "middle"], "Slippery street": [0, -14, "middle"] }
+  for (const k of [...D.kinds].sort((a, b) => b.n - a.n)) {
+    const r = Math.max(6, Math.sqrt(k.n) / (slim ? 6 : 4.4)), bad = k.onTime > 80 && k.fixed < 50
+    const g = svg("g", { class: "dot", tabindex: 0, role: "button", "aria-label": `${k.name}: ${pct(k.onTime)} closed on time, ${pct(k.fixed)} fixed` }); g.dataset.name = k.name
+    g.append(svg("circle", { cx: X(k.onTime), cy: Y(k.fixed), r: Math.max(14, r), fill: "transparent" }), svg("circle", { class: "see", cx: X(k.onTime), cy: Y(k.fixed), r, fill: bad ? "#cf4a0a" : "#1d5fc4" }))
+    if (label[k.name]) { const [dx, dy, a] = label[k.name]; g.append(svg("text", { x: X(k.onTime) + dx, y: Y(k.fixed) + dy, "text-anchor": a, class: "name" }, k.name)) }
+    const pick = () => { now = k; asked = true; hide(); draw(); $("board").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }) }
+    g.addEventListener("pointermove", e => show(k, e.clientX, e.clientY)); g.addEventListener("pointerleave", hide); g.addEventListener("blur", hide)
+    g.addEventListener("focus", () => { const b = g.getBoundingClientRect(); show(k, b.right, b.top) }); g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick() } })
+    m.append(g) }
+}
+map(); matchMedia("(max-width:859px)").addEventListener("change", () => { map(); draw() })
+
+// Two lines over the years
+{ const m = $("years"), Y = v => 330 - v * 3, X = i => 40 + i * 52, L = D.years, last = L.length - 1
+  for (const v of [0, 50, 100]) m.append(svg("line", { x1: 40, x2: X(last), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: 32, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
+  for (const [key, colour, name, dy] of [["onTime", "#1d5fc4", "on time", 14], ["fixed", "#17202b", "fixed", -8]]) {
+    m.append(svg("polyline", { points: L.map((y, i) => `${X(i)},${Y(y[key])}`).join(" "), fill: "none", stroke: colour, "stroke-width": 2.5 }), svg("circle", { cx: X(last), cy: Y(L[last][key]), r: 5, fill: colour }))
+    m.append(svg("text", { x: X(last) + 11, y: Y(L[last][key]) + dy, class: "name" }, pct(L[last][key])), svg("text", { x: X(last) + 11, y: Y(L[last][key]) + dy + 17 * Math.sign(dy) }, name)) }
+  L.forEach((y, i) => { if (i % 2 === 0 || i === last) m.append(svg("text", { x: X(i), y: Y(0) + 24, "text-anchor": "middle" }, y.year)) })
+  const a = L[0], b = L[last]
+  m.setAttribute("aria-label", `Closed on time went from ${pct(a.onTime)} in ${a.year} to ${pct(b.onTime)} in ${b.year}. Fixed went from ${pct(a.fixed)} to ${pct(b.fixed)}.`)
+  $("yearsText").textContent = `From ${a.year} to August ${b.year}, the deadline score fell from ${pct(a.onTime)} to ${pct(b.onTime)}. The share of requests residents call fixed barely moved: ${pct(a.fixed)}, then ${pct(b.fixed)}.` }
+
+const s = D.sameType
+$("same").textContent = `Each dot is a type of request. For the same type, residents call it fixed about as often whether it was closed on time or late: ${Math.abs(s.gap)} points apart, too little to tell from chance.`
+$("rows").append(...D.kinds.map(k => { const r = el("tr"), c = el("td", k.name); c.append(el("small", k.city)); r.append(c, ...[k.n.toLocaleString("en-US"), pct(k.onTime), pct(k.fixed), k.days, k.plan].map(v => el("td", v))); return r }))
+
+const c = D.calls, rows = [["A one-column table", "Past share of unhappy people for each type of request", c.top40["rule, type"]], ["A trained model", "Gradient-boosted trees, 12 facts per request", c.top40["model, trees"]], ["AI residents", "Claude plays each resident, with no past answers", c.top40["AI residents"]], ["Chance", "40 people drawn at random, on average", Math.round(c.chance)]]
+$("calls").append(...rows.map(([name, what, n]) => { const r = el("div", null, "row"), l = el("div"), f = el("div", null, "forty"); l.append(el("b", name), el("small", what))
+  f.setAttribute("role", "img"); f.setAttribute("aria-label", `${n} unhappy people out of 40`); for (let i = 0; i < 40; i++) f.append(el("i", null, i < n ? "hit" : "")); r.append(l, f, el("strong", n)); return r }))
+$("callsText").textContent = `The simple table is as good as the model. The AI residents guess the overall mood well (${pct(100 * c.ai_says)} unhappy, against ${pct(100 * c.unhappy)} in real life), but not who feels it.`
+draw()
+</script>
+</body>
+</html>
