@@ -18,6 +18,17 @@ test("guesses columns and yes values, in English and in French", () => {
   assert.deepEqual(guessYes(["5", "1", "3", "4", "2"]), ["5", "4"])
   assert.deepEqual(guessYes(["blue", "red"]), [])
 })
+test("never guesses on a column that says the opposite, or on a number of days", () => {
+  for (const head of ["SLA breached", "Unresolved", "not_fixed", "Not on time", "Unsatisfied", "En retard", "Non résolu"]) assert.deepEqual(guessYes(["Yes", "No"], head), [], head)
+  for (const head of ["On time", "Fixed", "Resolved", "Satisfied", "Résolu", "Notified on time", "Fixed (yes/no)", "Closed on time or not", "Résolu ou non", "Réglé (oui/non)"]) assert.deepEqual(guessYes(["Yes", "No"], head), ["Yes"], head)
+  assert.deepEqual(guessYes(["3", "5", "10"], "SLA (days)", false), [])
+})
+test("a score keeps its scale when nobody gave the lowest marks", () => { assert.deepEqual(guessYes(["3", "4", "5"]), ["4", "5"]) })
+test("an empty answer is left out, never counted as a no", () => {
+  const r = guessed("type,on time,fixed\na,yes,yes\na,yes,no\na,yes,N/A\na,yes,Don't know\na,no,-")
+  assert.equal(r.skipped, 3); assert.equal(r.all.notFixed, 50)
+})
+test("reads the first line that Excel adds", () => { assert.deepEqual(readCsv("sep=;\r\na;b\r\n1;2").head, ["a", "b"]) })
 test("counts by type, leaves out empty cells, and ranks rare types carefully", () => {
   const rows = [...Array(100).fill("a,yes,no"), ...Array(100).fill("b,no,yes"), "c,yes,no", "d,,yes", ",yes,yes"]
   const r = guessed("type,on time,fixed\n" + rows.join("\n"))

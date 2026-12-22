@@ -70,7 +70,7 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:48px; margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:150px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
 .own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:13px; } .t .was { border-width:5px; } #map,#years { max-width:480px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own { grid-template-columns:minmax(0,1fr); } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:36px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:0; min-height:110px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .bar { order:2; margin:14px 0; } #room .real { order:3; min-height:196px; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:13px; } .t .was { border-width:5px; } #map,#years { max-width:480px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own { grid-template-columns:minmax(0,1fr); } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:36px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:0; min-height:110px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .bar { order:2; margin:14px 0; } #room .real { order:3; min-height:196px; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
 @media (prefers-reduced-motion:reduce) { *, .asked .t { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -139,11 +139,11 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
   <section id="sealed">
     <h2>We wrote the forecast first. Then we opened the year.</h2>
     <div class="env" id="env">
-      <div class="left"><p>How many requests will residents call “not fixed” next year? We forecast it for each type from past answers. The forecasts and the pass marks were saved before anyone opened the last year.</p>
+      <div class="left"><p>What share of requests will residents call “not fixed”? From answers up to August 2021, we forecast each type for October 2021 to September 2022. Forecasts and pass marks were saved before we opened that year. We had only seen its overall share of unhappy answers.</p>
         <button class="main" id="openYear" type="button">Open the sealed year</button>
         <p class="held" id="held" aria-live="polite"></p></div>
-      <div><div id="fcs" role="img"></div><div class="axis"><span></span><div><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div></div>
-        <div class="legend"><span><i class="tk"></i>Forecast, not fixed</span><span><i class="rk"></i>Range</span><span><i class="dk"></i>Real answer, in the range</span><span><i class="dk miss"></i>Outside</span></div></div>
+      <div><div class="legend" style="margin:0 0 14px"><span><i class="tk"></i>Forecast, not fixed</span><span><i class="rk"></i>Range (should hold 9 times in 10)</span><span><i class="dk"></i>Real answer, in the range</span><span><i class="dk miss"></i>Outside</span></div>
+        <div class="axis"><span></span><div><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div></div><div id="fcs" role="img"></div></div>
     </div>
     <details><summary>See the forecasts in a table</summary><div class="scroll"><table><thead><tr><th>Type of request</th><th>Forecast</th><th>Range</th><th>Real answers: not fixed</th><th>Answers</th></tr></thead><tbody id="fcRows"></tbody></table></div></details>
     <h3 style="margin-top:56px">Who should the city call back first?</h3>
@@ -169,7 +169,7 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
         <p class="verdict" id="ownVerdict" aria-live="polite"></p>
       </div>
     </div>
-    <div id="ownTable" hidden><h3 style="margin-top:44px">Who to call back first</h3><p class="soft" style="font-size:15px">The simple list from the test above. Types with few answers are pulled towards the average.</p>
+    <div id="ownTable" hidden><h3 style="margin-top:44px">Who to call back first</h3><p class="soft" style="font-size:15px">Same method as the simple list above, but ranked on “not fixed”. Types with few answers are pulled towards the average, so the order can differ from the percentages.</p>
       <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Type of request</th><th>Not fixed</th><th>On time, not fixed</th><th>Closed on time</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table></div><p class="soft" id="ownMore" style="font-size:15px;margin-top:10px"></p></div>
   </section>
 
@@ -296,30 +296,33 @@ choose(now)
     g.style.left = t.low + "%"; g.style.width = t.high - t.low + "%"; k.style.left = t.forecast + "%"; d.style.left = t.real + "%"; d.style.setProperty("--i", i); rail.append(g, k, d); r.append(el("span", t.name), rail); return r }))
   const say = "Forecast and range of “not fixed” for " + T.length + " types of request. "; $("fcs").setAttribute("aria-label", say + "The real answers are still closed.")
   $("fcRows").append(...F.types.map(t => { const r = el("tr"); r.append(...[t.name, pct(t.forecast), `${Math.round(t.low)} to ${pct(t.high)}`, t.scored ? pct(t.real) : "too few answers", t.got].map(v => el("td", v))); return r }))
-  $("held").append(el("small", "Nobody has looked yet.", "soft"))
+  $("held").append(el("small", "The real answers are hidden.", "soft"))
   let opened = false, wait
   $("openYear").onclick = () => {
     opened = !opened; clearTimeout(wait); $("env").classList.toggle("opened", opened); $("openYear").textContent = opened ? "Close it again" : "Open the sealed year"
-    const end = () => $("held").replaceChildren(...opened ? [el("b", F["ranges that held"]), el("strong", `of ${T.length} real answers fell inside the range`), el("small", `Off by ${Math.round(F["mean error"])} points on average. The city average would be off by ${Math.round(F["mean error, city average"])}.`, "soft")] : [el("small", "The real answers are hidden again.", "soft")])
+    const end = () => $("held").replaceChildren(...opened ? [el("b", F["ranges that held"]), el("strong", `of ${T.length} types landed inside their range`), el("small", `${F["forecast passes"] ? "Both pass marks were met" : "The pass marks were not both met"}: at least 80% of the ranges hold, and at most half the error of the city average (${Math.round(F["mean error"])} points against ${Math.round(F["mean error, city average"])}).`, "soft")] : [el("small", "The real answers are hidden again.", "soft")])
     $("held").replaceChildren(); $("fcs").setAttribute("aria-label", say + (opened ? `${F["ranges that held"]} real answers fell inside their range.` : "The real answers are closed."))
     if (opened && !calm.matches) wait = setTimeout(end, T.length * 52 + 380); else end()
-    if (slim.matches && opened) $("fcs").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }
+    if (slim.matches && opened) $("openYear").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }) }
   const past = Object.entries(D.after["gain %"]).filter(([k]) => /^\d/.test(k)).map(([, v]) => v), f = C.found, best = Math.round(f.trees["10%"]), list = Math.round(f.rule["10%"])
-  $("callText").textContent = `In the sealed year, ${many(C.unhappy)} of ${many(C.requests)} residents were unhappy. Say the city can call one in ten: ${C.calls} calls. How many reach an unhappy resident?`
+  $("callText").textContent = `In the sealed year, ${many(C.unhappy)} of ${many(C.requests)} answers were unhappy. Say the city can call one in ten: ${C.calls} calls. How many reach an unhappy resident?`
   $("three").append(...[[Math.round(C.chance), "Calls at random"], [list, "A simple list: worst request types first"], [best, "Machine learning, 12 facts per request"]].map(([n, t]) => { const d = el("div"); d.append(el("b", n), el("span", t)); return d }))
-  $("callNote").textContent = `The simple list does most of the work. Machine learning found ${pct(100 * C["trees find more by"])} more (likely range: ${Math.round(100 * C.range[0])} to ${pct(100 * C.range[1])}), just above the 10% bar set in advance. But ${Math.round(D.after["extra, June to September"])} of the ${best - list} extra people came from June to September, and the gain in earlier years ran from ${Math.min(...past)}% to ${Math.max(...past)}%. That is not steady enough to rely on.` }
+  $("callNote").textContent = `The simple list does most of the work. Machine learning found ${pct(100 * C["trees find more by"])} more (likely range: ${Math.round(100 * C.range[0])} to ${pct(100 * C.range[1])}), just above the 10% bar set in advance. But ${Math.round(D.after["extra, June to September"])} of the ${best - list} extra people came from June to September, and the gain in earlier years ran from ${-Math.min(...past)}% fewer to ${Math.max(...past)}% more. That is not steady enough to rely on.` }
 
 // The visitor's own file
 // The visitor's own file. Pure functions, tested in test/own.test.mjs, then copied into the page by src/page.py.
 const YES = /^(yes|y|true|1|oui|o|vrai|ok|on.?time|in.?time|fixed|resolved|solved|satisfied|very satisfied|à temps|dans les délais|réglé|résolu)$/i
+// A column that says the opposite ("SLA breached", "Unresolved"): no guess, the visitor ticks the values
+const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass/i
+const BLANK = /^(n\/?a|null|none|unknown|don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?|-)$/i
 const FEW = 30, PULL = 20
 
 // Comma, semicolon or tab, quoted fields, line breaks inside quotes, any line ending
 function readCsv(text) {
-  text = text.replace(/^\uFEFF/, "")
+  text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
   const head = text.split(/\r?\n|\r/, 1)[0], cut = [",", ";", "\t"].sort((a, b) => head.split(b).length - head.split(a).length)[0]
   const rows = []; let row = [], cell = "", quoted = false
-  const endCell = () => { row.push(cell.trim()); cell = "" }, endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = [] }
+  const endCell = () => { const v = cell.trim(); row.push(BLANK.test(v) ? "" : v); cell = "" }, endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = [] }
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
     if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++ } else quoted = false }
@@ -334,10 +337,11 @@ function readCsv(text) {
 
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
-// Which values count as "yes": the usual words, or the upper half of a score
-function guessYes(values) {
+// Which values count as "yes": the usual words, or the upper half of a score that starts at 1 or below
+function guessYes(values, head = "", score = true) {
+  if (AGAINST.test(head.replace(/_/g, " ").replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, ""))) return []
   const n = values.map(Number)
-  if (values.length > 2 && n.every(Number.isFinite)) { const mid = (Math.min(...n) + Math.max(...n)) / 2; return values.filter((_, i) => n[i] > mid) }
+  if (score && values.length > 2 && n.every(Number.isFinite)) { const mid = (Math.min(1, ...n) + Math.max(...n)) / 2; return values.filter((_, i) => n[i] > mid) }
   return values.filter(v => YES.test(v))
 }
 
@@ -345,7 +349,7 @@ function guessColumns({ head, rows }) {
   const few = head.map((_, i) => { const v = valuesOf(rows, i).length; return v >= 1 && v <= 12 }), used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(h) && fits(i)); if (i >= 0) used.add(i); return i }
   const time = take(/on.?time|in.?time|sla|deadline|délai|temps/i, i => few[i]), fixed = take(/fix|sol[uv]|réso|régl|satisf|score|happy/i, i => few[i])
-  const named = take(/type|categ|catég|reason|motif|subject|sujet|topic|service|product|produit/i, i => valuesOf(rows, i).length > 1)
+  const named = take(/type|categ|catég|reason|motif|subject|sujet|topic|service|product|produit/i, i => valuesOf(rows, i).length > 0)
   return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && valuesOf(rows, i).length > 1 && valuesOf(rows, i).length <= 60) }
 }
 
@@ -386,34 +390,36 @@ function sampleCsv() {
   function count() {
     if (names.some(([key]) => pick[key] < 0)) return off("Choose the three columns below.")
     if (new Set(names.map(([key]) => pick[key])).size < 3) return off("Choose three different columns.")
-    if (!pick.timeYes.size || !pick.fixedYes.size) return off("Tick the values that mean “yes” below.")
+    if (!pick.timeYes.size || !pick.fixedYes.size) return off("Tick the values that mean “on time” and “fixed” below.")
     const r = countFile(file.rows, pick)
     if (!r.all) return off("No line has all three values.")
     if (r.kinds.length > 60 && r.kinds.length > r.all.n / 5) return off(`“${file.head[pick.type]}” has ${many(r.kinds.length)} different values. Choose a column with fewer types.`)
-    note(`${many(r.all.n)} answers read.` + (r.skipped ? ` ${many(r.skipped)} lines left out: a value is missing.` : "")); $("ownBoard").hidden = $("ownTable").hidden = false
+    note(file.from + `${many(r.all.n)} answers read.` + (r.skipped ? ` ${many(r.skipped)} lines left out: a value is missing.` : "")); $("ownBoard").hidden = $("ownTable").hidden = false
     $("ownMore").textContent = r.kinds.length > 40 ? `The first 40 of ${r.kinds.length} types.` : ""
-    $("ownList").replaceChildren(...r.kinds.slice(0, 40).map(k => { const row = el("tr"), c = el("td"), b = el("button", k.name); row.dataset.type = k.name; b.type = "button"; b.onclick = () => { result(k); if (slim.matches) $("ownBoard").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }; c.append(b); if (k.few) c.append(el("small", "Too few answers to conclude"))
+    $("ownList").replaceChildren(...[r.all, ...r.kinds.slice(0, 40)].map(k => { const row = el("tr"), c = el("td"), b = el("button", k.name); row.dataset.type = k.name; b.type = "button"; b.onclick = () => { result(k); if (slim.matches) $("ownBoard").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }; c.append(b); if (k.few) c.append(el("small", "Too few answers to conclude"))
       row.append(c, ...[pct(k.notFixed), k.tickets["10"] + "%", pct(k.onTime), many(k.n)].map(v => el("td", v))); return row }))
     result(r.all) }
   function chips(key) {
     const box = el("div", null, "chips"), col = pick[key], yes = pick[key + "Yes"], v = col < 0 ? [] : valuesOf(file.rows, col); if (!v.length) return box
     if (v.length > 12) { box.append(el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)); return box }
-    box.append(el("span", "Counts as yes:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l })); return box }
-  const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]); pick[key + "Yes"] = new Set(v.length > 12 ? [] : guessYes(v)) }
+    box.append(el("span", key === "time" ? "Means “on time”:" : "Means “fixed”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l })); return box }
+  const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]); pick[key + "Yes"] = new Set(v.length > 12 ? [] : guessYes(v, file.head[pick[key]], key === "fixed")) }
   function form() {
     $("pick").hidden = false; $("pick").replaceChildren(...names.map(([key, text]) => {
       const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", "Choose a column"], ...file.head.map((h, i) => [i, h || "Column " + (i + 1)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
       let set = key === "type" ? el("span") : chips(key); s.onchange = () => { pick[key] = +s.value; if (key !== "type") { reset(key); const fresh = chips(key); set.replaceWith(fresh); set = fresh } count() }
       l.append(s); wrap.append(l, set); return wrap })) }
-  function read(text) {
-    file = readCsv(text); if (file.head.length < 3 || !file.rows.length) { $("pick").hidden = true; return off("This file does not look like a CSV with at least three columns.") }
+  function read(text, from) {
+    file = { ...readCsv(text), from }; if (file.head.length < 3 || !file.rows.length) { $("pick").hidden = true; return off("This file does not look like a CSV with at least three columns.") }
     pick = guessColumns(file); reset("time"); reset("fixed"); form(); count() }
+  const show = () => { if (slim.matches && !$("ownBoard").hidden) $("ownBoard").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }
   async function open(f) {
     if (!f) return; if (f.size > 5e7) { $("pick").hidden = true; return off("This file is larger than 50 MB. Try a shorter one.") }
-    const bytes = await f.arrayBuffer(), utf = new TextDecoder().decode(bytes); read(utf.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf) }
+    const bytes = await f.arrayBuffer(), [a, b] = new Uint8Array(bytes), wide = a === 255 && b === 254, utf = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes)
+    read(!wide && utf.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf, f.name + ": "); show() }
   $("file").onchange = e => { open(e.target.files[0]); e.target.value = "" }
   const drop = $("drop"); for (const [name, on] of [["dragover", true], ["dragleave", false], ["drop", false]]) drop.addEventListener(name, e => { e.preventDefault(); drop.classList.toggle("over", on); if (name === "drop") open(e.dataTransfer.files[0]) })
-  $("sample").onclick = () => { read(sampleCsv()); note("Fictional answers from a fictional parcel company. " + $("ownNote").textContent) }
+  $("sample").onclick = () => { read(sampleCsv(), "Fictional answers from a fictional parcel company. "); show() }
   $("sampleFile").href = URL.createObjectURL(new Blob([sampleCsv()], { type: "text/csv" })) }
 
 // The survey room: 240 AI residents, in the order they were drawn

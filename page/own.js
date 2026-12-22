@@ -1,13 +1,16 @@
 // The visitor's own file. Pure functions, tested in test/own.test.mjs, then copied into the page by src/page.py.
 const YES = /^(yes|y|true|1|oui|o|vrai|ok|on.?time|in.?time|fixed|resolved|solved|satisfied|very satisfied|à temps|dans les délais|réglé|résolu)$/i
+// A column that says the opposite ("SLA breached", "Unresolved"): no guess, the visitor ticks the values
+const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass/i
+const BLANK = /^(n\/?a|null|none|unknown|don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?|-)$/i
 const FEW = 30, PULL = 20
 
 // Comma, semicolon or tab, quoted fields, line breaks inside quotes, any line ending
 function readCsv(text) {
-  text = text.replace(/^\uFEFF/, "")
+  text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
   const head = text.split(/\r?\n|\r/, 1)[0], cut = [",", ";", "\t"].sort((a, b) => head.split(b).length - head.split(a).length)[0]
   const rows = []; let row = [], cell = "", quoted = false
-  const endCell = () => { row.push(cell.trim()); cell = "" }, endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = [] }
+  const endCell = () => { const v = cell.trim(); row.push(BLANK.test(v) ? "" : v); cell = "" }, endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = [] }
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
     if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++ } else quoted = false }
@@ -22,10 +25,11 @@ function readCsv(text) {
 
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
-// Which values count as "yes": the usual words, or the upper half of a score
-function guessYes(values) {
+// Which values count as "yes": the usual words, or the upper half of a score that starts at 1 or below
+function guessYes(values, head = "", score = true) {
+  if (AGAINST.test(head.replace(/_/g, " ").replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, ""))) return []
   const n = values.map(Number)
-  if (values.length > 2 && n.every(Number.isFinite)) { const mid = (Math.min(...n) + Math.max(...n)) / 2; return values.filter((_, i) => n[i] > mid) }
+  if (score && values.length > 2 && n.every(Number.isFinite)) { const mid = (Math.min(1, ...n) + Math.max(...n)) / 2; return values.filter((_, i) => n[i] > mid) }
   return values.filter(v => YES.test(v))
 }
 
@@ -33,7 +37,7 @@ function guessColumns({ head, rows }) {
   const few = head.map((_, i) => { const v = valuesOf(rows, i).length; return v >= 1 && v <= 12 }), used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(h) && fits(i)); if (i >= 0) used.add(i); return i }
   const time = take(/on.?time|in.?time|sla|deadline|délai|temps/i, i => few[i]), fixed = take(/fix|sol[uv]|réso|régl|satisf|score|happy/i, i => few[i])
-  const named = take(/type|categ|catég|reason|motif|subject|sujet|topic|service|product|produit/i, i => valuesOf(rows, i).length > 1)
+  const named = take(/type|categ|catég|reason|motif|subject|sujet|topic|service|product|produit/i, i => valuesOf(rows, i).length > 0)
   return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && valuesOf(rows, i).length > 1 && valuesOf(rows, i).length <= 60) }
 }
 
