@@ -38,6 +38,7 @@ if __name__ == "__main__":
     print(f"{len(d)} answers, on time {d.on_time.mean():.1%}, fixed {d.fixed.mean():.1%}")
     print("not fixed, on time / late:", (1 - d.groupby("on_time").fixed.mean()).round(4).to_dict(), "| not fixed that were on time:", round(d[d.fixed == 0].on_time.mean(), 3))
     print("inside the same type, fixed on time minus late:", same_type_gap(d))
+    print("inside the same type and year:", same_type_gap(d.assign(sr_type_desc=d.sr_type_desc + "|" + d.year.astype(str))))
     t = d.groupby("sr_type_desc").agg(answers=("fixed", "size"), on_time=("on_time", "mean"), fixed=("fixed", "mean"), days=("days", "median"), plan=("plan_days", "median"))
     t = t[t.answers >= MIN_ANSWERS].assign(gap=lambda t: t.on_time - t.fixed).sort_values("gap", ascending=False)
     print(t.round(3).to_string())

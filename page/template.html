@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Closed is not fixed</title>
 <style>
-:root { --road:#f1f3f2; --card:#fff; --ink:#17202b; --soft:#55606d; --line:#d3d8d8; --clock:#1d5fc4; --open:#cf4a0a; --quiet:#c3cacc; color-scheme:light; }
+:root { --road:#f1f3f2; --card:#fff; --ink:#17202b; --soft:#55606d; --line:#d3d8d8; --clock:#1d5fc4; --open:#cf4a0a; --quiet:#8b969c; color-scheme:light; }
 * { box-sizing:border-box; margin:0; }
 body { background:var(--road); color:var(--ink); font:17px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif; }
 main { max-width:1160px; margin:auto; padding:36px 28px 80px; }
 h1 { font-size:clamp(44px,7.4vw,92px); line-height:.94; letter-spacing:-.035em; font-weight:800; }
-h2 { font-size:clamp(27px,3.4vw,40px); line-height:1.08; letter-spacing:-.02em; font-weight:750; max-width:22ch; }
+h2 { font-size:clamp(27px,3.4vw,40px); line-height:1.08; letter-spacing:-.02em; font-weight:750; max-width:24ch; }
+h3 { font-size:21px; line-height:1.25; }
 p { max-width:62ch; } .soft { color:var(--soft); }
 section { margin-top:92px; } section > p { margin-top:14px; }
 .hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:52px; align-items:center; }
@@ -18,33 +19,41 @@ section { margin-top:92px; } section > p { margin-top:14px; }
 label { display:block; margin-top:28px; font-weight:650; }
 select, button { font:inherit; color:inherit; min-height:48px; border-radius:8px; }
 select { width:100%; max-width:380px; margin-top:6px; padding:0 12px; background:var(--card); border:1px solid #9aa5aa; }
-button { cursor:pointer; border:0; padding:0 22px; background:var(--ink); color:#fff; font-weight:650; margin-top:16px; }
-button:hover { background:#2c3947; } :focus-visible { outline:3px solid var(--clock); outline-offset:3px; }
-.board { background:var(--card); border-radius:14px; padding:24px; border:1px solid var(--line); }
-.scores { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
-.scores b { display:block; font-size:clamp(46px,6vw,72px); line-height:1; letter-spacing:-.04em; font-weight:800; font-variant-numeric:tabular-nums; }
+.main { cursor:pointer; border:0; padding:0 22px; background:var(--ink); color:#fff; font-weight:650; margin-top:16px; }
+.main:hover { background:#2c3947; } :focus-visible { outline:3px solid var(--clock); outline-offset:3px; }
+.board { background:var(--card); border-radius:14px; padding:22px 24px; border:1px solid var(--line); }
+.scores { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:18px; }
+.scores b { display:block; font-size:clamp(44px,5.4vw,64px); line-height:1; letter-spacing:-.04em; font-weight:800; font-variant-numeric:tabular-nums; }
 .scores span { display:flex; gap:8px; align-items:center; font-size:15px; font-weight:600; }
-.scores .wait b { color:var(--quiet); }
-.key { width:14px; height:14px; border-radius:4px; flex:none; background:var(--clock); } .key.open { background:var(--open); } .key.late { background:none; border:2px solid var(--clock); } .key.ok { background:var(--quiet); }
-.wall { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; }
-.t { aspect-ratio:1.18; border-radius:5px; display:grid; place-items:center; font-size:15px; font-weight:800; color:#fff; background:var(--clock); border:2px solid var(--clock); transition:transform .28s, background .01s .14s, border-color .01s .14s, color .01s .14s; }
-.t.late { background:none; color:var(--clock); }
-.asked .t { background:#dfe4e5; border-color:#dfe4e5; color:#55606d; } .asked .t.open { background:var(--open); border-color:var(--open); color:#fff; }
-.asked .t { animation:flip .34s backwards; animation-delay:calc(var(--i)*7ms); } @keyframes flip { from { transform:rotateX(180deg); } }
-.legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:16px; font-size:14px; color:var(--soft); } .legend span { display:flex; gap:7px; align-items:center; }
-.verdict { min-height:3.1em; margin-top:16px; font-size:17px; font-weight:600; }
-.pair { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:52px; margin-top:32px; align-items:start; }
-svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font:14px "Avenir Next","Segoe UI",system-ui,sans-serif; fill:var(--soft); } svg .name { fill:var(--ink); font-weight:600; }
-.dot { cursor:pointer; } .dot circle.see { stroke:var(--road); stroke-width:2; } .dot:hover .see, .dot:focus .see, .dot.on .see { stroke:var(--ink); stroke-width:3; } .dot:focus { outline:none; }
+.wait b { color:var(--quiet); }
+.key { width:14px; height:14px; border-radius:4px; flex:none; background:var(--clock); } .key.open { background:var(--open); } .key.late { background:none; border:2px solid var(--clock); } .key.ok { background:#dfe4e5; border:1px solid var(--quiet); }
+.wall { display:grid; grid-template-columns:repeat(10,1fr); gap:5px; perspective:900px; }
+.t { --at:calc(var(--i)*7ms); position:relative; overflow:hidden; aspect-ratio:1.24; border-radius:5px; background:var(--clock); border:2px solid var(--clock); color:#fff; transition:background-color 0s calc(var(--at) + .17s), border-color 0s calc(var(--at) + .17s), color 0s calc(var(--at) + .17s); }
+.t.late { background:var(--card); color:var(--clock); }
+.t i { position:absolute; inset:0; display:grid; place-items:center; font-style:normal; font-size:15px; font-weight:800; transition:opacity 0s calc(var(--at) + .17s); }
+.t .say, .t .was { opacity:0; }
+.t .was { inset:0 auto auto 0; width:0; height:0; border:7px solid var(--clock); border-right-color:transparent; border-bottom-color:transparent; }
+.asked .t { background:#dfe4e5; border-color:#dfe4e5; color:#4d5863; animation:flip .34s var(--at) backwards; } .asked .t.open { background:var(--open); border-color:var(--open); color:#fff; }
+.asked .city { opacity:0; } .asked .say { opacity:1; } .asked .t:not(.late) .was { opacity:1; }
+.still .t, .still .t i { transition:none; animation:none; }
+@keyframes flip { 50% { transform:rotateX(90deg); } }
+.legend { display:flex; flex-wrap:wrap; gap:6px 20px; margin-top:14px; font-size:14px; color:var(--soft); min-height:22px; } .legend span { display:flex; gap:7px; align-items:center; } .corner { width:0; height:0; border:7px solid var(--clock); border-right-color:transparent; border-bottom-color:transparent; }
+.verdict { min-height:92px; margin-top:14px; display:grid; grid-template-columns:auto 1fr; gap:0 16px; align-items:center; }
+.verdict b { font-size:58px; line-height:1; letter-spacing:-.04em; font-weight:800; } .verdict strong { font-size:19px; line-height:1.25; } .verdict small { grid-column:1/-1; font-size:15px; color:var(--soft); }
+.pair { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:48px; margin-top:32px; align-items:start; } .pair.flip { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:center; margin-top:64px; }
+svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font:14px "Avenir Next","Segoe UI",system-ui,sans-serif; fill:var(--soft); } svg .name { fill:var(--ink); font-weight:600; } svg .num { fill:#fff; font-weight:800; font-size:12px; }
+#map { cursor:pointer; touch-action:pan-y; } .see { stroke:var(--road); stroke-width:2; } .on .see { stroke:var(--ink); stroke-width:3; }
+.seven { list-style:none; padding:0; margin-top:10px; } .seven li { margin:0; } .seven button { display:grid; grid-template-columns:24px 1fr auto; gap:10px; align-items:center; width:100%; padding:4px 8px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; text-align:left; cursor:pointer; line-height:1.3; } .seven button:hover, .seven .on { background:#e4e8e8; }
+.seven i { width:24px; height:24px; border-radius:50%; background:var(--open); color:#fff; font:800 13px/24px system-ui; text-align:center; } .seven span:last-child { font-variant-numeric:tabular-nums; font-weight:650; font-size:15px; white-space:nowrap; }
 #tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; padding:10px 13px; border-radius:8px; font-size:14px; line-height:1.4; opacity:0; max-width:270px; z-index:9; } #tip b { display:block; font-size:15px; }
-details { margin-top:26px; } summary { cursor:pointer; font-weight:650; min-height:44px; display:flex; align-items:center; }
+details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-height:44px; display:flex; align-items:center; gap:9px; list-style:none; } summary::-webkit-details-marker { display:none; } summary::before { content:"▸"; } [open] > summary::before { content:"▾"; }
 .scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:15px; width:100%; min-width:640px; } th,td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th:first-child,td:first-child { text-align:left; } td small { color:var(--soft); display:block; }
-.row { display:grid; grid-template-columns:210px 1fr 76px; gap:22px; align-items:center; padding:17px 0; border-top:1px solid var(--line); } .row:first-child { border:0; }
+.row { display:grid; grid-template-columns:230px 1fr 76px; gap:22px; align-items:center; padding:17px 0; border-top:1px solid var(--line); } .row:first-child { border:0; }
 .row b { display:block; } .row small { color:var(--soft); font-size:14px; line-height:1.35; display:block; } .row strong { font-size:34px; letter-spacing:-.03em; text-align:right; }
-.forty { display:grid; grid-template-columns:repeat(20,1fr); gap:5px; } .forty i { aspect-ratio:1; border-radius:50%; background:#dfe4e5; } .forty i.hit { background:var(--open); }
-ul { padding-left:20px; margin-top:16px; } li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair { grid-template-columns:minmax(0,1fr); gap:32px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t { font-size:13px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } }
-@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+.forty { display:grid; grid-template-columns:repeat(20,1fr); gap:5px; } .forty i { aspect-ratio:1; border-radius:50%; border:1.5px solid var(--quiet); } .forty i.hit { background:var(--open); border-color:var(--open); }
+ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:13px; } .t .was { border-width:5px; } #map,#years { max-width:480px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } }
+@media (prefers-reduced-motion:reduce) { *, .asked .t { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -55,9 +64,9 @@ ul { padding-left:20px; margin-top:16px; } li { margin-top:9px; max-width:74ch; 
       <p id="lead"></p>
       <label for="kind">What did residents report?</label>
       <select id="kind"></select>
-      <button id="ask" type="button">Ask the residents</button>
+      <button id="ask" class="main" type="button">Ask the residents</button>
     </div>
-    <div class="board" id="board">
+    <div class="board" id="board" tabindex="-1">
       <div class="scores">
         <div><span><i class="key"></i>Closed on time</span><b id="onTime"></b></div>
         <div id="said" class="wait"><span><i class="key open"></i>Not fixed, residents say</span><b id="notFixed">?</b></div>
@@ -69,41 +78,46 @@ ul { padding-left:20px; margin-top:16px; } li { margin-top:9px; max-width:74ch; 
   </div>
 
   <section>
-    <h2>A good deadline score says little about the street</h2>
-    <p id="same"></p>
+    <h2>“On time” does not tell you if it was fixed</h2>
+    <p>Each dot is a type of request. On average, inside the same type, requests closed on time are not called fixed more often than late ones.</p>
     <div class="pair">
-      <div><svg id="map" role="group" aria-label="Types of request: share closed on time against share fixed"></svg></div>
-      <div><svg id="years" viewBox="0 0 420 380" role="img"></svg><p class="soft" id="yearsText" style="margin-top:14px;font-size:16px"></p></div>
+      <svg id="map" role="img" aria-label="29 types of request: share closed on time, across, against share fixed, up. The same figures are in the table below."></svg>
+      <div><h3>Closed on time, mostly not fixed</h3><p class="soft" style="font-size:15px">Share closed on time, then share fixed</p><ol class="seven" id="seven"></ol></div>
+    </div>
+    <div class="pair flip">
+      <div><h3 id="yearsTitle"></h3><p class="soft" id="yearsText" style="margin-top:10px"></p></div>
+      <svg id="years" role="img"></svg>
     </div>
     <details><summary>See every type in a table</summary><div class="scroll"><table><thead><tr><th>Type of request</th><th>Answers</th><th>Closed on time</th><th>Fixed, residents say</th><th>Typical days to close</th><th>Days allowed</th></tr></thead><tbody id="rows"></tbody></table></div></details>
   </section>
 
   <section>
-    <h2>Who should the team call back first?</h2>
-    <p>Each method picks 40 people out of the same 400. An orange dot is someone who really was unhappy.</p>
+    <h2>Can AI answer for the residents?</h2>
+    <p>Now a second question: was the resident unhappy? Each method picks 40 of the same 400 requests, closed from March to August 2021. A full dot is a resident who really was unhappy.</p>
     <div id="calls" style="margin-top:24px"></div>
     <p id="callsText"></p>
   </section>
 
   <section>
     <h2>What this does not say</h2>
-    <ul>
-      <li>Only people who used the website or the app, and who answered the survey, are counted. Most stay silent, and nothing here speaks for them.</li>
+    <ul class="plain">
+      <li>People who did not answer the survey are not counted, and nothing here speaks for them. Almost all answers come from people who used the website or the app.</li>
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
       <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
-      <li>The most recent year of answers is still sealed. It will be opened once, to test what is written here.</li>
+      <li>Answers for requests closed from October 2021 to September 2022 are sealed. They will be opened once, to test what is written here.</li>
     </ul>
     <p class="soft" style="font-size:15px;margin-top:22px">Source: City of Cincinnati, Customer Service Requests survey, public domain. Requests closed from October 2015 to August 2021. No address or name is used.</p>
   </section>
 </main>
-<div id="tip" role="status"></div>
+<div id="tip"></div>
 <script>
-const D = /*DATA*/null, $ = id => document.getElementById(id), pct = v => Math.round(v) + "%"
+const D = /*DATA*/null, $ = id => document.getElementById(id), pct = v => Math.round(v) + "%", many = n => n.toLocaleString("en-US"), days = n => n === 1 ? "1 day" : n + " days"
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
 const svg = (tag, at, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e }
-const all = [D.all, ...D.kinds]; let now = D.kinds.find(k => k.name === "Litter on private property"), asked = false
+const calm = matchMedia("(prefers-reduced-motion:reduce)"), slim = matchMedia("(max-width:860px)")
+const all = [D.all, ...D.kinds], bad = D.kinds.filter(k => k.onTime > 80 && k.fixed < 50); let now = D.kinds.find(k => k.name === "Litter on private property"), asked = false, timer
 
-$("lead").textContent = `A city closed ${D.all.n.toLocaleString("en-US")} requests, then asked the residents. ${pct(D.all.onTime)} were closed on time. ${pct(100 - D.all.fixed)} were not fixed.`
+$("lead").textContent = `${many(D.all.n)} survey answers from Cincinnati. ${pct(D.all.onTime)} of these requests were closed on time. For ${pct(100 - D.all.fixed)}, the resident said: not fixed.`
 for (const k of all) { const o = el("option", k.name); o.value = k.name; $("kind").append(o) }
 
 // 100 tickets in a fixed shuffled order, so that the wall never looks sorted
@@ -112,75 +126,91 @@ function tickets(k) {
   for (let i = t.length - 1; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [t[i], t[j]] = [t[j], t[i]] }
   return t
 }
-function legend(items) { $("legend").replaceChildren(...items.map(([cls, text]) => { const s = el("span"); s.append(el("i", null, "key " + cls), text); return s })) }
-function draw() {
-  $("kind").value = now.name; $("board").classList.toggle("asked", asked); $("said").classList.toggle("wait", !asked)
-  $("onTime").textContent = pct(now.onTime); $("notFixed").textContent = asked ? (now.tickets["10"] + now.tickets["00"]) + "%" : "?"
+function wall() {
   $("wall").replaceChildren(...tickets(now).map((key, i) => {
-    const late = key[0] === "0", open = key[1] === "0"
-    const t = el("i", asked ? (open ? "✕" : "✓") : (late ? "◷" : "✓"), "t" + (late ? " late" : "") + (open ? " open" : "")); t.style.setProperty("--i", i); return t }))
-  $("wall").setAttribute("aria-label", asked ? `100 tickets: ${pct(100 - now.fixed)} not fixed` : `100 tickets: ${pct(now.onTime)} closed on time`)
-  legend(asked ? [["open", "Not fixed"], ["ok", "Fixed"]] : [["", "Closed on time"], ["late", "Closed late"]])
-  $("ask").textContent = asked ? "Back to the city’s view" : "Ask the residents"
-  const d = now.days === 1 ? "1 day" : now.days + " days"
-  $("verdict").textContent = asked ? (now.onTime - now.fixed > 25 ? `Typically closed in ${d}, with ${now.plan} allowed. The deadline looks great. The street does not.` : now.fixed - now.onTime > 15 ? "Often late, yet most residents say it was fixed." : "Here the two scores tell a similar story.")
-    : `Each square is one request out of 100. Based on ${now.n.toLocaleString("en-US")} answers.`
-  document.querySelectorAll(".dot").forEach(g => g.classList.toggle("on", g.dataset.name === now.name))
+    const late = key[0] === "0", open = key[1] === "0", t = el("div", null, "t" + (late ? " late" : "") + (open ? " open" : ""))
+    t.append(el("i", late ? "◷" : "✓", "city"), el("i", open ? "✕" : "✓", "say"), el("i", null, "was")); t.style.setProperty("--i", i); return t }))
 }
-$("ask").onclick = () => { asked = !asked; draw() }
-$("kind").onchange = e => { now = all.find(k => k.name === e.target.value); draw() }
+function scores() {
+  const t = now.tickets, still = t["10"], n = t["10"] + t["00"], v = $("verdict")
+  $("said").classList.toggle("wait", !asked); $("onTime").textContent = t["11"] + t["10"] + "%"; $("notFixed").textContent = asked ? n + "%" : "?"
+  v.replaceChildren(...asked ? [el("b", still), el("strong", "of 100 were closed on time, and are still not fixed for the resident"),
+      el("small", (t["01"] > still ? `And ${t["01"]} were closed late, yet called fixed. ` : "") + `Typical time to close: ${days(now.days)}, with ${now.plan} allowed.`)]
+    : [el("small", `Each square is one request out of 100. Based on ${many(now.n)} answers.`)])
+}
+function draw() {
+  const items = asked ? [["key open", "Not fixed"], ["key ok", "Fixed"], ["corner", "Was closed on time"]] : [["key", "Closed on time"], ["key late", "Closed late"]]
+  $("legend").replaceChildren(...items.map(([cls, text]) => { const s = el("span"); s.append(el("i", null, cls), text); return s }))
+  $("kind").value = now.name; $("board").classList.toggle("asked", asked); $("ask").textContent = asked ? "Back to the city’s view" : "Ask the residents"
+  const t = now.tickets; $("wall").setAttribute("aria-label", asked ? `100 tickets: ${t["10"] + t["00"]} not fixed, ${t["10"]} of them closed on time` : `100 tickets: ${t["11"] + t["10"]} closed on time`)
+  document.querySelectorAll("[data-name]").forEach(g => g.classList.toggle("on", g.dataset.name === now.name))
+}
+function choose(k) { now = k; clearTimeout(timer); $("board").classList.add("still"); wall(); draw(); scores() }
+$("ask").onclick = () => {
+  asked = !asked; clearTimeout(timer); $("board").classList.remove("still"); draw()
+  if (asked && !calm.matches) timer = setTimeout(scores, 1080); else scores()
+  if (slim.matches) $("board").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" })
+}
+$("kind").onchange = e => choose(all.find(k => k.name === e.target.value))
+function visit(k) { asked = true; choose(k); $("board").focus({ preventScroll: true }); $("board").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }
 
-const tip = $("tip")
+const tip = $("tip"), hide = () => { tip.style.opacity = 0 }
 function show(k, x, y) {
-  tip.replaceChildren(el("b", k.name), `${pct(k.onTime)} closed on time`, el("br"), `${pct(k.fixed)} fixed, residents say`, el("br"), `${k.n.toLocaleString("en-US")} answers`)
-  const w = tip.offsetWidth; tip.style.left = Math.min(x + 14, innerWidth - w - 10) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px"; tip.style.opacity = 1
+  tip.replaceChildren(el("b", k.name), `${pct(k.onTime)} closed on time`, el("br"), `${pct(k.fixed)} fixed, residents say`, el("br"), `${many(k.n)} answers`)
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 10)) + "px"; tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + "px"; tip.style.opacity = 1
 }
-const hide = () => { tip.style.opacity = 0 }
-
 // Map of the types: deadline across, street up. Redrawn for narrow screens, so that the text keeps its size.
+let near = () => null
 function map() {
-  const m = $("map"), slim = innerWidth < 860, W = slim ? 330 : 610, H = slim ? 380 : 440, X = v => 46 + v * W / 100, Y = v => 22 + H - v * H / 100
+  const m = $("map"), s = slim.matches, W = s ? 330 : 590, H = s ? 380 : 430, X = v => 46 + v * W / 100, Y = v => 22 + H - v * H / 100
   m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${W + 62} ${H + 82}`)
-  m.append(svg("rect", { x: X(80), y: Y(50), width: X(100) - X(80) + 10, height: Y(20) - Y(50), rx: 8, fill: "#cf4a0a", opacity: .1 }))
+  m.append(svg("rect", { x: X(80), y: Y(50), width: X(100) - X(80) + 13, height: Y(20) - Y(50), rx: 8, fill: "#cf4a0a", opacity: .1 }))
   for (const v of [0, 25, 50, 75, 100]) {
     m.append(svg("line", { x1: X(0), x2: X(100), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: X(0) - 8, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
-    if (!slim || v % 50 === 0) m.append(svg("text", { x: X(v), y: Y(0) + 24, "text-anchor": "middle" }, v + "%")) }
+    if (!s || v % 50 === 0) m.append(svg("text", { x: X(v), y: Y(0) + 24, "text-anchor": "middle" }, v + "%")) }
   m.append(svg("text", { x: X(100), y: Y(0) + 50, "text-anchor": "end", class: "name" }, "Closed on time →"), svg("text", { x: 0, y: 8, class: "name" }, "↑ Fixed, residents say"))
-  m.append(svg("text", { x: X(100) + 10, y: Y(20) + 20, "text-anchor": "end", class: "name" }, "On time, not fixed"))
-  const label = slim ? { "Bulky item pickup": [0, -22, "middle"], "Missing street sign": [0, -14, "middle"], "Clogged storm drain": [0, 24, "middle"] }
+  const label = s ? { "Bulky item pickup": [0, -21, "middle"], "Clogged storm drain": [0, 24, "middle"] }
     : { "Junk vehicle or police request": [-8, -14, "start"], "Missing street sign": [0, -14, "middle"], "Bulky item pickup": [0, -26, "middle"], "Street light": [0, 24, "middle"], "Clogged storm drain": [12, 5, "start"], "Trash set out wrongly": [0, 24, "middle"], "Slippery street": [0, -14, "middle"] }
+  const late = []
   for (const k of [...D.kinds].sort((a, b) => b.n - a.n)) {
-    const r = Math.max(6, Math.sqrt(k.n) / (slim ? 6 : 4.4)), bad = k.onTime > 80 && k.fixed < 50
-    const g = svg("g", { class: "dot", tabindex: 0, role: "button", "aria-label": `${k.name}: ${pct(k.onTime)} closed on time, ${pct(k.fixed)} fixed` }); g.dataset.name = k.name
-    g.append(svg("circle", { cx: X(k.onTime), cy: Y(k.fixed), r: Math.max(14, r), fill: "transparent" }), svg("circle", { class: "see", cx: X(k.onTime), cy: Y(k.fixed), r, fill: bad ? "#cf4a0a" : "#1d5fc4" }))
-    if (label[k.name]) { const [dx, dy, a] = label[k.name]; g.append(svg("text", { x: X(k.onTime) + dx, y: Y(k.fixed) + dy, "text-anchor": a, class: "name" }, k.name)) }
-    const pick = () => { now = k; asked = true; hide(); draw(); $("board").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }) }
-    g.addEventListener("pointermove", e => show(k, e.clientX, e.clientY)); g.addEventListener("pointerleave", hide); g.addEventListener("blur", hide)
-    g.addEventListener("focus", () => { const b = g.getBoundingClientRect(); show(k, b.right, b.top) }); g.addEventListener("click", pick); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick() } })
+    const n = bad.indexOf(k) + 1, r = n ? (s ? 7.5 : 10) : Math.max(6, Math.sqrt(k.n) / (s ? 6 : 4.4)), g = svg("g", {}); g.dataset.name = k.name
+    g.append(svg("circle", { class: "see", cx: X(k.onTime), cy: Y(k.fixed), r, fill: n ? "#cf4a0a" : "#1d5fc4" }))
+    if (n) g.append(svg("text", { class: "num", x: X(k.onTime), y: Y(k.fixed) + 4.3, "text-anchor": "middle" }, n))
+    if (label[k.name]) { const [dx, dy, a] = label[k.name]; late.push(svg("text", { x: X(k.onTime) + dx, y: Y(k.fixed) + dy, "text-anchor": a, class: "name" }, k.name)) }
     m.append(g) }
+  m.append(...late)
+  near = e => { const b = m.getBoundingClientRect(), z = (W + 62) / b.width, x = (e.clientX - b.left) * z, y = (e.clientY - b.top) * z
+    const best = D.kinds.map(k => [Math.hypot(X(k.onTime) - x, Y(k.fixed) - y), k]).sort((a, b) => a[0] - b[0])[0]; return best[0] < 30 ? best[1] : null }
 }
-map(); matchMedia("(max-width:859px)").addEventListener("change", () => { map(); draw() })
+$("map").addEventListener("pointermove", e => { const k = near(e); k ? show(k, e.clientX, e.clientY) : hide() })
+$("map").addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide() })
+$("map").addEventListener("click", e => { const k = near(e); if (!k) return hide(); if (e.pointerType === "touch") show(k, e.clientX, e.clientY); else { hide(); visit(k) } })
+addEventListener("scroll", hide, { passive: true })
+map(); slim.addEventListener("change", () => { map(); years(); draw() })
+$("seven").append(...bad.map((k, i) => { const l = el("li"), b = el("button"); b.type = "button"; b.dataset.name = k.name; b.append(el("i", i + 1), el("span", k.name), el("span", `${pct(k.onTime)} → ${pct(k.fixed)}`)); b.onclick = () => visit(k); l.append(b); return l }))
 
-// Two lines over the years
-{ const m = $("years"), Y = v => 330 - v * 3, X = i => 40 + i * 52, L = D.years, last = L.length - 1
-  for (const v of [0, 50, 100]) m.append(svg("line", { x1: 40, x2: X(last), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: 32, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
-  for (const [key, colour, name, dy] of [["onTime", "#1d5fc4", "on time", 14], ["fixed", "#17202b", "fixed", -8]]) {
-    m.append(svg("polyline", { points: L.map((y, i) => `${X(i)},${Y(y[key])}`).join(" "), fill: "none", stroke: colour, "stroke-width": 2.5 }), svg("circle", { cx: X(last), cy: Y(L[last][key]), r: 5, fill: colour }))
-    m.append(svg("text", { x: X(last) + 11, y: Y(L[last][key]) + dy, class: "name" }, pct(L[last][key])), svg("text", { x: X(last) + 11, y: Y(L[last][key]) + dy + 17 * Math.sign(dy) }, name)) }
-  L.forEach((y, i) => { if (i % 2 === 0 || i === last) m.append(svg("text", { x: X(i), y: Y(0) + 24, "text-anchor": "middle" }, y.year)) })
-  const a = L[0], b = L[last]
-  m.setAttribute("aria-label", `Closed on time went from ${pct(a.onTime)} in ${a.year} to ${pct(b.onTime)} in ${b.year}. Fixed went from ${pct(a.fixed)} to ${pct(b.fixed)}.`)
-  $("yearsText").textContent = `From ${a.year} to August ${b.year}, the deadline score fell from ${pct(a.onTime)} to ${pct(b.onTime)}. The share of requests residents call fixed barely moved: ${pct(a.fixed)}, then ${pct(b.fixed)}.` }
+// One service over the years
+function years() {
+  const m = $("years"), s = slim.matches, Y = v => 290 - v * 2.7, X = i => 44 + i * (s ? 50 : 82), L = D.years, last = L.length - 1, a = L[0], b = L[last]
+  m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${s ? 354 : 520} 330`)
+  for (const v of [0, 50, 100]) m.append(svg("line", { x1: 44, x2: X(last), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: 36, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
+  for (const [key, colour, name] of [["onTime", "#1d5fc4", "on time"], ["fixed", "#17202b", "fixed"]]) {
+    m.append(svg("polyline", { points: L.map((y, i) => `${X(i)},${Y(y[key])}`).join(" "), fill: "none", stroke: colour, "stroke-width": 3 }), svg("circle", { cx: X(last), cy: Y(b[key]), r: 5.5, fill: colour }))
+    m.append(svg("text", { x: X(last) + 13, y: Y(b[key]) + 1, class: "name" }, pct(b[key])), svg("text", { x: X(last) + 13, y: Y(b[key]) + 18 }, name)) }
+  L.forEach((y, i) => m.append(svg("text", { x: X(i), y: Y(0) + 24, "text-anchor": "middle" }, y.year)))
+  $("yearsTitle").textContent = `Bulky item pickup: from ${pct(a.onTime)} on time to ${pct(b.onTime)}`
+  $("yearsText").textContent = `The city started to miss its own dates. The answers did not move: ${pct(a.fixed)} of residents said “fixed” in ${a.year}, and ${pct(b.fixed)} in ${b.year} (January to August).`
+  m.setAttribute("aria-label", `Bulky item pickup. Closed on time: ${L.map(y => `${y.year} ${pct(y.onTime)}`).join(", ")}. Fixed: ${L.map(y => `${y.year} ${pct(y.fixed)}`).join(", ")}.`)
+}
+years()
 
-const s = D.sameType
-$("same").textContent = `Each dot is a type of request. For the same type, residents call it fixed about as often whether it was closed on time or late: ${Math.abs(s.gap)} points apart, too little to tell from chance.`
-$("rows").append(...D.kinds.map(k => { const r = el("tr"), c = el("td", k.name); c.append(el("small", k.city)); r.append(c, ...[k.n.toLocaleString("en-US"), pct(k.onTime), pct(k.fixed), k.days, k.plan].map(v => el("td", v))); return r }))
+$("rows").append(...D.kinds.map(k => { const r = el("tr"), c = el("td", k.name); c.append(el("small", k.city)); r.append(c, ...[many(k.n), pct(k.onTime), pct(k.fixed), k.days, k.plan].map(v => el("td", v))); return r }))
 
-const c = D.calls, rows = [["A one-column table", "Past share of unhappy people for each type of request", c.top40["rule, type"]], ["A trained model", "Gradient-boosted trees, 12 facts per request", c.top40["model, trees"]], ["AI residents", "Claude plays each resident, with no past answers", c.top40["AI residents"]], ["Chance", "40 people drawn at random, on average", Math.round(c.chance)]]
+const c = D.calls, rows = [["A simple list", "Request types with the most unhappy answers in the past come first", c.top40["rule, type"]], ["Machine learning", "A trained model, 12 facts per request", c.top40["model, trees"]], ["AI residents", "An AI plays each resident, with no past answers", c.top40["AI residents"]], ["Chance", "40 requests drawn at random, on average", Math.round(c.chance)]]
 $("calls").append(...rows.map(([name, what, n]) => { const r = el("div", null, "row"), l = el("div"), f = el("div", null, "forty"); l.append(el("b", name), el("small", what))
-  f.setAttribute("role", "img"); f.setAttribute("aria-label", `${n} unhappy people out of 40`); for (let i = 0; i < 40; i++) f.append(el("i", null, i < n ? "hit" : "")); r.append(l, f, el("strong", n)); return r }))
-$("callsText").textContent = `The simple table is as good as the model. The AI residents guess the overall mood well (${pct(100 * c.ai_says)} unhappy, against ${pct(100 * c.unhappy)} in real life), but not who feels it.`
-draw()
+  f.setAttribute("role", "img"); f.setAttribute("aria-label", `${n} unhappy residents out of 40`); for (let i = 0; i < 40; i++) f.append(el("i", null, i < n ? "hit" : "")); r.append(l, f, el("strong", n)); return r }))
+$("callsText").textContent = `The AI residents came close on the overall mood: ${pct(100 * c.ai_says)} unhappy, against ${pct(100 * c.unhappy)} in the real answers. They were much weaker at finding who. A simple list did as well as machine learning.`
+choose(now)
 </script>
 </body>
 </html>

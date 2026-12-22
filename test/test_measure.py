@@ -58,11 +58,11 @@ def test_no_survey_answer_or_later_date_reaches_the_model():
 
 
 def test_the_wall_always_has_100_tickets_that_match_its_scores():
-    from page import hundred
+    from page import hundred, whole
     rng = np.random.default_rng(1)
     for _ in range(300):
         n = int(rng.integers(1, 60))
         d = pd.DataFrame({"on_time": rng.random(n) < rng.random(), "fixed": rng.random(n) < rng.random()}).astype(int)
         t = hundred(d)
         assert sum(t.values()) == 100 and min(t.values()) >= 0
-        assert t["11"] + t["10"] == round(100 * d.on_time.mean()) and t["10"] + t["00"] == round(100 * (1 - d.fixed.mean()))
+        assert t["11"] + t["10"] == whole(100 * d.on_time.mean()) and t["10"] + t["00"] == whole(100 * (1 - d.fixed.mean()))

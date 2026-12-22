@@ -2,11 +2,11 @@
 import json
 from pathlib import Path
 
-from gap import MIN_ANSWERS, load, same_type_gap
+from gap import MIN_ANSWERS, load
 
 NAMES = {
     "BUILDING, RESIDENTIAL": "Residential building problem", "LITTER, PRIVATE PROPERTY": "Litter on private property",
-    "DEFAULT, CITY": "Unsorted city request", "TALL GRASS/WEEDS, PRIVATE PROP": "Tall grass on private property",
+    "DEFAULT, CITY": "Other city request", "TALL GRASS/WEEDS, PRIVATE PROP": "Tall grass on private property",
     "DUMPING, PRV PROP <2500 SQ FT": "Dumping on private property", "PARKING, GRASS FRONT YD RES": "Parking on a front lawn",
     "SIGN, GRND MNTED NEW/CHANG/REM": "New or changed street sign", "SERVICE COMPLAINT, TRASH": "Trash service complaint",
     "POTHOLE, REPAIR": "Pothole", "TREE, LIMBS, DOWN  ROW": "Fallen tree limbs", "TRASH CART, REGISTRATION": "Trash cart registration",
@@ -20,25 +20,29 @@ NAMES = {
 }
 
 
+def whole(v):
+    """Round halves up, like the page does."""
+    return int(v + 0.5)
+
+
 def hundred(d):
     """The four outcomes as 100 tickets, in step with the two rounded scores shown above them."""
-    on_time, open_ = round(100 * d.on_time.mean()), round(100 * (1 - d.fixed.mean()))
-    both = min(on_time, open_, max(on_time + open_ - 100, round(100 * ((d.on_time == 1) & (d.fixed == 0)).mean())))
+    on_time, open_ = whole(100 * d.on_time.mean()), whole(100 * (1 - d.fixed.mean()))
+    both = min(on_time, open_, max(on_time + open_ - 100, whole(100 * ((d.on_time == 1) & (d.fixed == 0)).mean())))
     return {"11": on_time - both, "10": both, "01": 100 - on_time - open_ + both, "00": open_ - both}
 
 
 def line(name, city, d):
     return {"name": name, "city": city, "n": len(d), "onTime": round(100 * d.on_time.mean(), 2), "fixed": round(100 * d.fixed.mean(), 2),
-            "days": int(d.days.median()), "plan": int(d.plan_days.median()), "tickets": hundred(d)}
+            "days": whole(d.days.median()), "plan": whole(d.plan_days.median()), "tickets": hundred(d)}
 
 
 if __name__ == "__main__":
     d = load()
     kinds = [line(NAMES[k], k, g) for k, g in d.groupby("sr_type_desc") if len(g) >= MIN_ANSWERS]
-    gap, interval = same_type_gap(d)
     data = {"all": line("All requests", "", d), "kinds": sorted(kinds, key=lambda k: k["fixed"] - k["onTime"]),
-            "years": [{"year": int(y)} | {k: v for k, v in line("", "", g).items() if k in ("n", "onTime", "fixed")} for y, g in d.groupby("year") if y > 2015],
-            "sameType": {"gap": round(100 * gap, 1), "interval": [round(100 * v, 1) for v in interval]},
+            "years": [{"year": int(y)} | {k: v for k, v in line("", "", g).items() if k in ("n", "onTime", "fixed")}
+                      for y, g in d[d.sr_type_desc == "METAL FURNITURE, SPEC COLLECTN"].groupby("year") if y > 2015],
             "calls": json.loads(Path("data/work/personas_result.json").read_text())}
     page = Path("page/template.html").read_text().replace("/*DATA*/null", json.dumps(data))
     Path("page/index.html").write_text(page)
