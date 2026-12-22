@@ -82,7 +82,7 @@ Measured
 - [N] Adding the neighborhood to type, team, timing and channel removes 3.8 % [1.6, 5.9]. On the types the rule already calls: 5.9 % [2.2, 9.5].
 - [N] Agreement between neighbors is strong for closings on the same day (ratio 0.73 to the same type), 0.88 within a week, then flat around 0.94 from one month to several years. The recent part is gone when the 30-day wait ends.
 - 5.8 % of requests come in bursts (same type and neighborhood, filed within an hour). In 80 % of bursts all answers are the same. Some of the "people" found may be one resident counted twice; the file has no resident number.
-- A made-up clue added to rule 2 shows the strength needed: AUC inside the type of 0.61 gives +5.7 %, 0.64 gives +7.7 %, 0.67 gives +10.5 %. The best real run is at 0.554.
+- A simulated clue added to rule 2 shows the strength needed: AUC inside the type of 0.61 gives +5.7 %, 0.64 gives +7.7 %, 0.67 gives +10.5 %. The best real run is at 0.554.
 - Ranking types with the true shares of the window itself (cheating) finds 784, +13.6 %; the same cheat gives +7.9 % when nothing but luck is at work. Perfect knowledge of how types drift would be worth about 6 %.
 - Learning curve: trees find 664, 684, 699, 712 with 12.5, 25, 50 and 100 % of the past. Still rising by about 13 to 20 per doubling. The rule stays between 678 and 690.
 

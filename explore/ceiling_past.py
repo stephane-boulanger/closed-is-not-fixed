@@ -1,4 +1,4 @@
-"""Ceiling a model could use: look-alikes closed at least 30 days apart, one request per burst, turned into people found with the made-up clue table."""
+"""Ceiling a model could use: look-alikes closed at least 30 days apart, one request per burst, turned into people found with the simulated clue table."""
 import warnings
 from harness import *
 warnings.filterwarnings("ignore")

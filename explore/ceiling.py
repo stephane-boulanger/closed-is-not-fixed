@@ -61,7 +61,7 @@ for keys in (["type"], ["type", "timing"], ["type", "team", "timing", "month"]):
     f, b = found(s), found(r)
     print(f"{'+'.join(keys):28} found {f.sum()} vs rule {b.sum()} = {100 * (f.sum() / b.sum() - 1):+.1f} %; same cheat when only the type matters: {100 * np.mean(fake):+.1f} % (sd {100 * np.std(fake):.1f})")
 
-print("\n== 3. strength needed: rule 2 plus a made-up clue of known strength inside the type ==")
+print("\n== 3. strength needed: rule 2 plus a simulated clue of known strength inside the type ==")
 r = walk(by_type)
 lr = np.log(r / (1 - r))
 for shift in (0, .1, .2, .3, .4, .5, .6, .7, .8, 1.0):
