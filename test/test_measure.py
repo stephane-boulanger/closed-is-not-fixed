@@ -66,3 +66,23 @@ def test_the_wall_always_has_100_tickets_that_match_its_scores():
         t = hundred(d)
         assert sum(t.values()) == 100 and min(t.values()) >= 0
         assert t["11"] + t["10"] == whole(100 * d.on_time.mean()) and t["10"] + t["00"] == whole(100 * (1 - d.fixed.mean()))
+
+
+def test_page_carries_no_request_number_district_or_date():
+    import re
+    from pathlib import Path
+    page = Path("page/index.html").read_text()
+    assert not re.search(r"SR\d{6,}", page) and not re.search(r"20\d\d-\d\d-\d\d", page)
+    places = {"WESTWOOD", "PRICE HILL", "HYDE PARK", "NORTHSIDE", "COLLEGE HILL"}
+    assert not [p for p in places if p in page.upper()]
+
+
+def test_survey_figures_match_the_cards():
+    import json
+    from pathlib import Path
+    s = json.loads(Path("data/work/residents_result.json").read_text())
+    assert len(s["cards"]) == s["people"] == 240
+    for name in ("blind", "briefed"):
+        assert sum(c[name]["fixed"] == c["fixed"] for c in s["cards"]) == s["who"][name]["fixed"]["right"]
+        assert sum(c[name]["overall"] == c["overall"] for c in s["cards"]) == s["who"][name]["overall"]["right"]
+    assert abs(sum(c["fixed"] == "Yes" for c in s["cards"]) / 240 - s["real"]["fixed"]) < 1e-9
