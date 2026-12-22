@@ -1,50 +1,46 @@
 # Closed is not fixed
 
-**A city closed 76% of these requests on time. For 31% of them, the resident said the problem was not fixed.** This page shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents.
+**A city says a request is closed. Is the problem fixed? In 25,104 real survey answers from Cincinnati, 76% of the requests were closed on time. But for 31% of all the requests, the resident said "not fixed".**
 
-It uses 25,104 real survey answers about requests such as litter, potholes and missed trash, published by the City of Cincinnati.
+The requests are about litter, potholes, missed trash and more, from October 2015 to August 2021. This project shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents. **The simple rule is hard to beat.**
 
-![100 requests closed on time turn orange one by one when the residents answer. Then 240 AI residents answer the survey next to the real answers, and score lower than saying "fixed" every time. Last, real answers land inside the forecast ranges for 25 of 27 types of request](docs/demo.gif)
+![Of 100 requests about litter on private property, 94 were closed on time. When the residents answer, 71 turn orange: not fixed. Then 240 AI residents answer the survey next to the real answers: 154 are right, against 174 for saying "fixed" every time. Last, the real answers land inside the forecast range for 25 of 27 types of request](docs/demo.gif)
 
-To try it, open `page/index.html` in a browser. There is nothing to install, and the page sends nothing.
+*First, litter on private property: 94% closed on time, 71% not fixed. Then the AI residents, then the forecast.*
+
+**Try it:** download this repository (**Code**, then **Download ZIP**), unzip it, and open `page/index.html` in a browser. There is nothing to install, and the page sends nothing.
 
 ## What it shows
 
-- **On time does not mean fixed.** For litter on private property, the city closed 94% of the requests on time. 71% of the residents said "not fixed".
-- **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
-- **A forecast that could fail.** The forecasts and the pass marks were saved first. Then the last year was opened, once.
+- **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
+- **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 - **Your own file.** Drop a CSV with three columns and get the same view for your customers. The file stays in the browser.
 
 ## Results
 
-| Test | Result | Pass mark | |
-|---|---|---|---|
-| Forecast the share of "not fixed" for 27 types of request, for the year ahead | Off by **6.1 points** on average; **25 of 27** ranges held | At most half the error of the city average (16.8 points), and 80% of the ranges | Passed |
-| Choose which 547 residents to call back first | Machine learning reached **384** unhappy residents, a simple list by request type **347** | 10% more than the simple list | Passed, but not steady |
-| Say "fixed" or "not fixed" for each of 240 residents | AI with past answers: **177** right. AI with the request only: **154** | Better than a simple rule: **193** | Failed |
+| Question | Result | Target, set before |
+|---|---|---|
+| What share of each type will be "not fixed" in the sealed year? | Forecast off by **6.1 points** on average. One average for the whole city: 16.8 | At most half of 16.8, and 80% of the ranges right: **both met** |
+| Which 547 of 5,404 residents should the city call first? | Unhappy residents found by machine learning: **384**. By a simple list, worst types first: **347** | 10% more: **just met** |
+| Will this resident say "fixed"? (240 people, March to August 2021) | Right answers from AI: **154**. From AI that saw past answers: **177**. From a simple rule, the most common past answer: **193** | AI with past answers clearly beats the rule: **not met** |
 
 **The simple list is still the safer choice.** Machine learning found 10.7% more unhappy residents, but almost all of that gain came from June to September. In earlier years, the same comparison ran from 4.5% fewer to 7.9% more.
 
 ## How the test works
 
-```mermaid
-flowchart LR
-  A[Survey file] --> B["October 2015 to August 2021<br/>learn"]
-  A --> C["October 2021 to September 2022<br/>sealed"]
-  B --> D["Rules, models,<br/>forecasts"]
-  D --> E["Forecasts and pass marks<br/>committed"]
-  E --> F{"Sealed year<br/>opened once"}
-  C --> F
-  F --> G[Page]
-```
+1. **Learn** from requests closed between October 2015 and August 2021.
+2. **Save** the forecasts and the targets in git.
+3. **Open** the sealed year once, and report every result.
 
-[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. The exact instructions given to the AI residents are in [`residents/PROMPT.md`](residents/PROMPT.md).
+The AI residents had a separate test, on 240 requests closed from March to August 2021.
+
+[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year. The exact instructions given to the 240 AI residents are in [`residents/PROMPT.md`](residents/PROMPT.md).
 
 **Stack:** Python, pandas, scikit-learn, and one HTML page with no library.
 
 ## Run it
 
-Python 3.14 and Node 24 were used.
+The page needs no install. To run the tests, you need Python 3.12 or newer, and Node (tested with Python 3.14 and Node 24). In the downloaded folder:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
@@ -53,7 +49,7 @@ python -m pytest -q test
 node --test test/own.test.mjs
 ```
 
-To rebuild everything from the city's file (11.6 MB):
+To check the sealed year and build the page again from the city's file (11.6 MB):
 
 ```sh
 sh src/download.sh
@@ -62,15 +58,19 @@ python src/exam.py check   # compute the sealed year again and compare
 python src/page.py         # build the page
 ```
 
+The forecasts and the AI scores are read from saved files. To compute them again, run `src/forecast.py freeze`, `src/residents.py score`, `src/personas.py` and `src/after.py` before `src/page.py`. The AI answers are saved in `residents/`.
+
 ## Limits
 
-- The survey only speaks for people who answered it, and almost all of them used the website or the app.
+- The city sends the survey only to people who left an e-mail address, and it only speaks for those who answered. Almost all of them used the website or the app.
+- The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
-- The sealed year was a separate file, not a lock. The code never used it before the forecasts were saved, but its overall share of unhappy answers had been seen.
-- The AI residents ran once, with one model. They were told to answer as one person, which makes a simple rule harder to beat.
+- The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
+- The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
+- The 240 AI residents ran once, with one model. An earlier test, on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat.
 
 ## Background
 
-AI agents wrote the code and the test protocol. A separate agent recomputed the sealed year from the raw file with its own code and found the same results. I set the goal and the limits: real public data, everything local, no paid API call.
+AI agents wrote the code and the test protocol. A separate agent recomputed the sealed year from the raw file with its own code, which is not in this repository. It reached the same conclusions: machine learning found 10.3% more unhappy residents, against 10.7% here. I set the goal and the limits: real public data and no paid API call.
 
-Data: [City of Cincinnati, Customer Service Requests survey](https://data.cincinnati-oh.gov/d/umfh-cri7), public domain. Code: [MIT license](LICENSE).
+Data: City of Cincinnati, [Customer Service Requests (CSR) Survey Feedback Responses](https://data.cincinnati-oh.gov/d/umfh-cri7), public domain, downloaded on 22 December 2026. This is an independent project: the City took no part in it. Code: [MIT license](LICENSE).

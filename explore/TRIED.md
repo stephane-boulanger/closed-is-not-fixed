@@ -1,6 +1,6 @@
 # Ideas tried on the rolling windows
 
-Exam file never opened. Only `data/work/learn.csv` (closed before 2021-09-01) is read, except where a line says otherwise.
+All these runs were made before the sealed year was opened; its result is in [`PROTOCOL.md`](../PROTOCOL.md). They read only `data/work/learn.csv` (closed before 2021-09-01), except where a line says otherwise. Rule 2 is the simple list, the trees are the machine learning model, and a window is a six-month practice period.
 
 ## Rules set before the first run
 - At most 15 ideas. Every one is listed here, kept or not.

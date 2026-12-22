@@ -79,3 +79,5 @@ Requests closed from 2021-10-01 to 2022-09-30. Full output in `page/exam.json`.
 - At 5 % of calls the gain is 13.6 %, at 20 % it is 3.7 %.
 - Calls are 10 % of the requests that got a survey answer. The city cannot know at closing time who will answer, so this measures the ranking, not a real call campaign.
 - The forecast ranges are wide: about 14 points on each side on average.
+- **Result of the first AI test** (400 requests, points 1 and 3; left out until now, no target had been set): AUC 0.671 for the AI residents, 0.789 for the rule and for the trees. Among the first 40 people on each list, 19 were unhappy for the AI, 34 for the rule, 32 for the trees, about 14 by chance.
+- Added later: "Private, local" at the top describes the project on the day this was written. The AI residents ran on Claude, an online model; their sheets held no request number, district or address.
