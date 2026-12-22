@@ -1,4 +1,4 @@
-"""Closed on time against fixed, by type of request. Learning years only: the exam year is dropped on load."""
+"""Closed on time against fixed, by type of request. Learning years by default: later years are dropped on load."""
 import json
 
 import numpy as np
@@ -9,12 +9,12 @@ from prepare import LEARN_END
 MIN_ANSWERS = 150
 
 
-def load():
+def load(start="2015-10-01", end=LEARN_END):
     raw = pd.read_csv("data/raw/survey.csv", dtype=str)
-    raw = raw[(raw.date_closed >= "2015-10-01") & (raw.date_closed < LEARN_END)]
+    raw = raw[(raw.date_closed >= start) & (raw.date_closed < end)]
     fixed = raw.csr_svy_rslvd.str.strip().str.lower().map({"yes": 1, "no": 0})
     closed, plan, made = (pd.to_datetime(raw[c]) for c in ["date_closed", "planned_end_date", "date_created"])
-    d = raw[["sr_number", "sr_type_desc", "user_id"]].assign(fixed=fixed, on_time=(closed <= plan).astype(int), year=closed.dt.year,
+    d = raw[["sr_number", "sr_type_desc", "user_id"]].assign(fixed=fixed, closed=closed, on_time=(closed <= plan).astype(int), year=closed.dt.year,
                                                   days=(closed - made).dt.days, plan_days=(plan - made).dt.days).dropna(subset=["fixed"])
     d = d[d.groupby("sr_number").fixed.transform("nunique") == 1].drop_duplicates("sr_number")
     return d.astype({"fixed": int})

@@ -51,11 +51,11 @@ def linear(x, y, new, words=WORDS):
     return make_pipeline(prep, LogisticRegression(alpha=1 / 0.3, max_iter=3000)).fit(x, y).predict_proba(new)[:, 1]
 
 
-def trees(x, y, new, words=WORDS):
+def trees(x, y, new, words=WORDS, numbers=NUMBERS, seed=311):
     prep = make_column_transformer((OrdinalEncoder(min_frequency=20, handle_unknown="use_encoded_value", unknown_value=-1), words),
-                                   ("passthrough", NUMBERS))
+                                   ("passthrough", numbers))
     model = HistGradientBoostingClassifier(learning_rate=0.05, max_iter=250, max_leaf_nodes=15, min_samples_leaf=40,
-                                           l2_regularization=1.0, categorical_features=list(range(len(words))), random_state=311)
+                                           l2_regularization=1.0, categorical_features=list(range(len(words))), random_state=seed)
     return make_pipeline(prep, model).fit(x, y).predict_proba(new)[:, 1]
 
 

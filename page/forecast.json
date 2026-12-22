@@ -1,0 +1,234 @@
+[
+ {
+  "name": "Residential building problem",
+  "city": "BUILDING, RESIDENTIAL",
+  "low": 53.3,
+  "forecast": 69.7,
+  "high": 86.1,
+  "average": 31.3
+ },
+ {
+  "name": "Overflowing corner can",
+  "city": "CORNER CAN, OVERFLOWING",
+  "low": 18.3,
+  "forecast": 36.6,
+  "high": 54.9,
+  "average": 31.3
+ },
+ {
+  "name": "Dead animal",
+  "city": "DEAD ANIMAL",
+  "low": 0,
+  "forecast": 11.2,
+  "high": 23.9,
+  "average": 31.3
+ },
+ {
+  "name": "Other city request",
+  "city": "DEFAULT, CITY",
+  "low": 51.8,
+  "forecast": 65.3,
+  "high": 78.8,
+  "average": 31.3
+ },
+ {
+  "name": "Junk vehicle or police request",
+  "city": "DEFAULT, POLICE (AND JUNK VEH)",
+  "low": 18.7,
+  "forecast": 30.7,
+  "high": 42.8,
+  "average": 31.3
+ },
+ {
+  "name": "Dumping on private property",
+  "city": "DUMPING, PRV PROP <2500 SQ FT",
+  "low": 47.7,
+  "forecast": 60.6,
+  "high": 73.5,
+  "average": 31.3
+ },
+ {
+  "name": "Graffiti",
+  "city": "GRAFFITI, REMOVAL",
+  "low": 9.3,
+  "forecast": 23.4,
+  "high": 37.6,
+  "average": 31.3
+ },
+ {
+  "name": "Clogged storm drain",
+  "city": "INLETS, CLOGGED",
+  "low": 35.6,
+  "forecast": 54.3,
+  "high": 73.0,
+  "average": 31.3
+ },
+ {
+  "name": "Street light",
+  "city": "LIGHT, REPAIR",
+  "low": 19.1,
+  "forecast": 32.7,
+  "high": 46.4,
+  "average": 31.3
+ },
+ {
+  "name": "Litter on private property",
+  "city": "LITTER, PRIVATE PROPERTY",
+  "low": 58.8,
+  "forecast": 71.5,
+  "high": 84.1,
+  "average": 31.3
+ },
+ {
+  "name": "Bulky item pickup",
+  "city": "METAL FURNITURE, SPEC COLLECTN",
+  "low": 1.3,
+  "forecast": 12.6,
+  "high": 24.0,
+  "average": 31.3
+ },
+ {
+  "name": "Parking on a front lawn",
+  "city": "PARKING, GRASS FRONT YD RES",
+  "low": 36.5,
+  "forecast": 55.2,
+  "high": 73.9,
+  "average": 31.3
+ },
+ {
+  "name": "Pothole",
+  "city": "POTHOLE, REPAIR",
+  "low": 22.3,
+  "forecast": 34.5,
+  "high": 46.7,
+  "average": 31.3
+ },
+ {
+  "name": "New recycling cart",
+  "city": "RECYCLING, NEW 96 GALLON CART",
+  "low": 0,
+  "forecast": 5.8,
+  "high": 18.0,
+  "average": 31.3
+ },
+ {
+  "name": "Missed recycling",
+  "city": "RECYCLING, REQUEST TO COLLECT",
+  "low": 0,
+  "forecast": 8.1,
+  "high": 19.9,
+  "average": 31.3
+ },
+ {
+  "name": "Trash service complaint",
+  "city": "SERVICE COMPLAINT, TRASH",
+  "low": 29.8,
+  "forecast": 47.2,
+  "high": 64.7,
+  "average": 31.3
+ },
+ {
+  "name": "Missing street sign",
+  "city": "SIGN, DOWN/MISSING",
+  "low": 3.8,
+  "forecast": 16.3,
+  "high": 28.7,
+  "average": 31.3
+ },
+ {
+  "name": "New or changed street sign",
+  "city": "SIGN, GRND MNTED NEW/CHANG/REM",
+  "low": 51.1,
+  "forecast": 66.8,
+  "high": 82.5,
+  "average": 31.3
+ },
+ {
+  "name": "Broken traffic signal",
+  "city": "SIGNAL, TRAF/PED/SCHOOL REPAIR",
+  "low": 8.3,
+  "forecast": 23.1,
+  "high": 37.9,
+  "average": 31.3
+ },
+ {
+  "name": "Slippery street",
+  "city": "SLIPPERY STREETS, REQUEST",
+  "low": 8.8,
+  "forecast": 22.3,
+  "high": 35.7,
+  "average": 31.3
+ },
+ {
+  "name": "Street cleaning",
+  "city": "STREET CLEANING",
+  "low": 25.9,
+  "forecast": 41.9,
+  "high": 57.9,
+  "average": 31.3
+ },
+ {
+  "name": "Tall grass on private property",
+  "city": "TALL GRASS/WEEDS, PRIVATE PROP",
+  "low": 57.8,
+  "forecast": 70.1,
+  "high": 82.5,
+  "average": 31.3
+ },
+ {
+  "name": "Tall grass on public property",
+  "city": "TALL GRASS/WEEDS, PS PROPERTY",
+  "low": 29.2,
+  "forecast": 45.4,
+  "high": 61.5,
+  "average": 31.3
+ },
+ {
+  "name": "Tire pickup",
+  "city": "TIRES, SPECIAL COLLECTION",
+  "low": 7.0,
+  "forecast": 21.6,
+  "high": 36.2,
+  "average": 31.3
+ },
+ {
+  "name": "Trash cart registration",
+  "city": "TRASH CART, REGISTRATION",
+  "low": 38.2,
+  "forecast": 56.9,
+  "high": 75.5,
+  "average": 31.3
+ },
+ {
+  "name": "Trash set out wrongly",
+  "city": "TRASH, IMPROPER SET OUT",
+  "low": 48.2,
+  "forecast": 62.3,
+  "high": 76.3,
+  "average": 31.3
+ },
+ {
+  "name": "Missed trash collection",
+  "city": "TRASH, REQUEST FOR COLLECTION",
+  "low": 18.9,
+  "forecast": 30.9,
+  "high": 42.8,
+  "average": 31.3
+ },
+ {
+  "name": "Fallen tree limbs",
+  "city": "TREE, LIMBS, DOWN  ROW",
+  "low": 15.1,
+  "forecast": 33.0,
+  "high": 50.8,
+  "average": 31.3
+ },
+ {
+  "name": "Yard waste collection",
+  "city": "YARD WASTE,RTC",
+  "low": 12.2,
+  "forecast": 24.1,
+  "high": 36.0,
+  "average": 31.3
+ }
+]

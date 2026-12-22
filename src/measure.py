@@ -4,9 +4,9 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 
-def called(score, month, budget=0.10):
+def called(score, month, budget=0.10, draw=311):
     """Top share of each month, rounded up. Equal scores are ordered by a fixed draw, not by file order."""
-    tie = np.random.default_rng(311).random(len(score))
+    tie = np.random.default_rng(draw).random(len(score))
     order = pd.DataFrame({"s": -np.asarray(score, float), "t": tie, "m": np.asarray(month)}).sort_values(["m", "s", "t"])
     size = order.groupby("m").m.transform("size")
     picked = np.zeros(len(score), bool)
