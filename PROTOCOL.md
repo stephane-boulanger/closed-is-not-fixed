@@ -45,3 +45,4 @@ Only residents who used the web site or the app and chose to answer. It says not
 ## Changes after the first rehearsal (2026-12-22, exam still sealed)
 1. The side test on AI personas moves from the exam year to the last rolling window (closed 2021-03-01 to 2021-08-31), so the exam file stays unopened while the model is still being improved. Same size, same seed.
 2. New features may be tried on the rolling windows. Each one tried is written down, kept or not.
+3. AI residents (Claude Sonnet 5.6, four agents, 100 requests each): one agent renumbered its sheet from 1 to 100. Its answers were thrown away before any score was computed, and the sheet was given to a new agent. Transcripts checked: each agent opened its own sheet and nothing else.
