@@ -1,0 +1,37 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { test } from "node:test"
+
+const source = readFileSync(new URL("../page/own.js", import.meta.url), "utf8")
+const { readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv } = new Function(source + "; return { readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv }")()
+const guessed = text => { const f = readCsv(text), g = guessColumns(f), yes = c => new Set(guessYes([...new Set(f.rows.map(r => r[c]))])); return countFile(f.rows, { ...g, timeYes: yes(g.time), fixedYes: yes(g.fixed) }) }
+
+test("reads quotes, line breaks inside quotes, and any separator or line ending", () => {
+  assert.deepEqual(readCsv('\uFEFFa;b\r\n"x; ""y""";"two\nlines"\r\n\r\n').rows, [['x; "y"', "two\nlines"]])
+  assert.deepEqual(readCsv("a\tb\r1\t2\r3\t").rows, [["1", "2"], ["3", ""]])
+  assert.deepEqual(readCsv(""), { head: [], rows: [] })
+})
+test("guesses columns and yes values, in English and in French", () => {
+  assert.deepEqual(guessColumns(readCsv("id,reason,closed on time,fixed\n1,a,yes,no\n2,b,no,yes")), { time: 2, fixed: 3, type: 1 })
+  assert.deepEqual(guessColumns(readCsv("Motif;Dans les délais;Résolu\na;oui;non\nb;non;oui")), { time: 1, fixed: 2, type: 0 })
+  assert.deepEqual(guessYes(["Oui", "Non"]), ["Oui"])
+  assert.deepEqual(guessYes(["5", "1", "3", "4", "2"]), ["5", "4"])
+  assert.deepEqual(guessYes(["blue", "red"]), [])
+})
+test("counts by type, leaves out empty cells, and ranks rare types carefully", () => {
+  const rows = [...Array(100).fill("a,yes,no"), ...Array(100).fill("b,no,yes"), "c,yes,no", "d,,yes", ",yes,yes"]
+  const r = guessed("type,on time,fixed\n" + rows.join("\n"))
+  assert.equal(r.skipped, 2); assert.equal(r.all.n, 201); assert.equal(r.all.both, 101)
+  assert.deepEqual(r.kinds.map(k => k.name), ["a", "c", "b"]); assert.equal(r.kinds[1].few, true)
+})
+test("a type named like a built-in word is only a name", () => {
+  assert.deepEqual(guessed("type,on time,fixed\n__proto__,yes,no\nconstructor,yes,yes").kinds.map(k => k.n), [1, 1])
+})
+test("the squares always add up to 100", () => {
+  for (let time = 0; time <= 23; time++) for (let open = 0; open <= 23; open++) for (let both = Math.max(0, time + open - 23); both <= Math.min(time, open); both++) {
+    const s = Object.values(hundredSquares(23, time, open, both)); assert.equal(s.reduce((a, b) => a + b), 100); assert.ok(s.every(v => v >= 0)) }
+})
+test("the sample is fictional, fixed and readable", () => {
+  assert.equal(sampleCsv(), sampleCsv())
+  const r = guessed(sampleCsv()); assert.equal(r.all.n, 900); assert.equal(r.skipped, 0); assert.equal(r.kinds.length, 7); assert.equal(r.kinds.filter(k => k.few).length, 1)
+})

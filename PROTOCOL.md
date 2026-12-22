@@ -72,3 +72,10 @@ Requests closed from 2021-10-01 to 2022-09-30. Full output in `page/exam.json`.
 - **B. Passed.** Mean error 6.1 points against 16.8 for the city average; 25 of 27 ranges held. Missed: graffiti (23 % forecast, 41 % real) and slippery street (22 %, 46 %). Two types had fewer than 30 answers and are not scored.
 - **C. Holds.** On time minus late, inside the same type: -4.2 points, 95 % interval -7.3 to -1.1. Requests closed on time were called fixed a little less often.
 - **D.** 5,403 answers: 61.9 % closed on time, 32.2 % not fixed, 23.7 % both.
+
+## Checks made after the exam (they decide nothing)
+- **An independent recomputation**, from the raw file and with other code, found the same figures: gain 10.3 % (4.1 to 15.6), same 27 types, same misses, no leak.
+- **The gain of the trees is not steady** (`src/after.py`, `page/after.json`). In the sealed year, 33 of the 37 extra people were found from June to September; the other eight months brought 4. The same comparison on earlier October-September years gives -4.5 %, +7.9 %, +2.9 % and +2.9 % (the last one has eleven months). Without the facts built on the closing date the gain is 9.3 %, below the bar. Another set of ten seeds can fall just under 10 %.
+- At 5 % of calls the gain is 13.6 %, at 20 % it is 3.7 %.
+- Calls are 10 % of the requests that got a survey answer. The city cannot know at closing time who will answer, so this measures the ranking, not a real call campaign.
+- The forecast ranges are wide: about 14 points on each side on average.
