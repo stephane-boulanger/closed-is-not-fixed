@@ -1,0 +1,47 @@
+# Test protocol, written before any model was trained
+
+Written 2026-12-22. Private, local, no paid API call. Changes after the first run are listed at the end, never edited in place.
+
+## Question
+The city closes a request. Which residents should it call back first, because they will say they are unhappy? Does a model find more of them than a rule a team could build in a spreadsheet?
+
+## Data
+- Cincinnati "Customer Service Requests (CSR) Survey Feedback Responses" (`umfh-cri7`, Public Domain), 31,625 rows, downloaded 2026-12-22 without address, map position or postcode. SHA-256 `9da9767c0cfcb27ab53efc84b1aad8f3a8a79493835fbda6a44d877feeb79bbe`.
+- Kept: closed from 2015-10-01 to 2022-09-30, with an answer to the overall satisfaction question. One row per request number; requests with contradictory answers are dropped.
+- Unhappy = "Unsatisfied" or "Very Unsatisfied".
+
+## Time
+- Learning: closed before 2021-09-01. Then a 30-day gap, because the file does not say when an answer arrived.
+- Exam: closed from 2021-10-01 to 2022-09-30. Sealed in its own file, opened once.
+- Choices (rule, model, settings) use four rolling windows inside the learning years, starting 2019-09-01, 2020-03-01, 2020-09-01 and 2021-03-01, six months each, each trained on requests closed at least 30 days earlier.
+
+## What may be used
+Known on the closing day: request type, team, department, channel, dates and hour of the request, closing date, planned dates and delays.
+Never used: any `csr_svy_*` answer, `date_status_change` and `time_status_change` (they can move after the survey), request number.
+Neighborhood is left out of the main model: it can stand in for income or origin. Its effect is reported once, separately.
+
+## Contestants
+- Chance: the average share of unhappy people.
+- Rule 1, lateness: the most days past the planned date first.
+- Rule 2, type: past share of unhappy people for that request type, pulled towards the average for rare types (20 pseudo-answers).
+- Rule 3, type and timing: the same, by type and by closing time against plan (more than 14 days early, early, on time or late), pulled towards Rule 2.
+- Model 1: logistic regression. Model 2: gradient-boosted trees.
+- The best rule and the best model on the rolling windows go to the exam. Nothing else does.
+
+## Measure
+Each calendar month the team can call 10 % of the closed requests (rounded up). Main figure: unhappy people found among those calls over the 12 exam months.
+Also reported: 5 % and 20 %, AUC, and AUC inside the same request type (can it tell two similar requests apart?).
+
+## Decision
+- **The model earns its place** if it finds at least 10 % more unhappy people than the best rule, and the 95 % interval of the difference (2,000 paired resamples within months) stays above zero.
+- Otherwise the tool ships the rule, and says so.
+
+## Side test: AI personas
+400 exam requests drawn at random (seed 311). AI agents play the resident from the same facts, with no past answers, and give the chance of being unhappy. AUC compared with the chosen rule and model on the same 400 requests. This does not change the decision above.
+
+## Known limits
+Only residents who used the web site or the app and chose to answer. It says nothing proven about people who stayed silent. The quarterly share of unhappy answers was seen for all years before this protocol was written; no link between a feature and an answer was looked at in the exam year.
+
+## Changes after the first rehearsal (2026-12-22, exam still sealed)
+1. The side test on AI personas moves from the exam year to the last rolling window (closed 2021-03-01 to 2021-08-31), so the exam file stays unopened while the model is still being improved. Same size, same seed.
+2. New features may be tried on the rolling windows. Each one tried is written down, kept or not.
