@@ -64,3 +64,10 @@ Only residents who used the web site or the app and chose to answer. It says not
     - **B. Forecast of "not fixed" for 29 types**, in `page/forecast.json`: one forecast and one 90 % range each. Method: the average of all past years, the simplest of the three tried and the one with the smallest error (6.1 points on 71 past forecasts, against 19.6 for the city average). A type is scored if it gets at least 30 answers. **It passes** if the mean error is at most half that of the city average **and** at least 80 % of the ranges hold. In the rehearsal the error passed (7.0 against 20.4) and the ranges did not (19 of 25), so this can fail.
     - **C. Claim:** on average, inside the same type, requests closed on time are not called fixed more often than late ones. It fails if the 95 % interval of "on time minus late" lies entirely above zero.
     - **D. The headline figures** of the page for the sealed year: closed on time, not fixed, both. No target.
+
+## Exam result (opened once, right after commit `f7dc414`)
+Requests closed from 2021-10-01 to 2022-09-30. Full output in `page/exam.json`.
+- **A.** 5,404 requests, 1,875 unhappy, 547 calls. Unhappy people found: rule 346.9 (average over random orders), trees 384, chance 189.8. The trees find 10.7 % more, 95 % interval 4.5 % to 16.5 %. **By the rule written in advance, the model earns its place, by a small margin.** The interval includes gains below 10 %, and the gain on earlier years was 3 to 4 %, so one good year is not proof of a steady gain. Without the closing date facts: 379.
+- **B. Passed.** Mean error 6.1 points against 16.8 for the city average; 25 of 27 ranges held. Missed: graffiti (23 % forecast, 41 % real) and slippery street (22 %, 46 %). Two types had fewer than 30 answers and are not scored.
+- **C. Holds.** On time minus late, inside the same type: -4.2 points, 95 % interval -7.3 to -1.1. Requests closed on time were called fixed a little less often.
+- **D.** 5,403 answers: 61.9 % closed on time, 32.2 % not fixed, 23.7 % both.
