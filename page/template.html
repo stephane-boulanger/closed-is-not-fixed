@@ -57,7 +57,7 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .ai { background:#e9edf0; } .ai q { font-size:clamp(21px,2.3vw,27px); line-height:1.24; font-weight:650; letter-spacing:-.01em; margin:14px 0 18px; quotes:"“" "”"; } .real { border:2px solid var(--ink); } .real.shut { border-style:dashed; border-color:var(--quiet); }
 .said { margin-top:auto; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:15px; } .said dt { color:var(--soft); } .said dd { margin:0; font-weight:700; } .no { color:#b23c05; }
 .big { font-size:44px; line-height:1.05; font-weight:800; letter-spacing:-.03em; margin:14px 0 18px; } .shut .big { color:var(--quiet); }
-.match { font-weight:700; margin-top:12px; font-size:15px; min-height:24px; } .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:18px; } .bar .main { margin:0; min-width:206px; } .plain-btn { cursor:pointer; background:none; border:1px solid #9aa5aa; padding:0 18px; font-weight:600; } .plain-btn:hover { background:#e4e8e8; } .tally { font-weight:650; font-variant-numeric:tabular-nums; }
+.match { font-weight:700; margin-top:12px; font-size:15px; min-height:24px; } .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:18px; } .bar .main { margin:0; min-width:206px; } .plain-btn { cursor:pointer; background:none; border:1px solid #9aa5aa; padding:0 18px; font-weight:600; } .plain-btn:hover { background:#e4e8e8; } .tally { font-weight:650; font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; gap:0 22px; } .tally span + span { color:var(--soft); }
 .strip { display:grid; grid-template-columns:repeat(60,1fr); gap:3px; margin-top:18px; } .strip i { aspect-ratio:1; border-radius:2px; background:#dfe4e5; } .strip .ok { background:var(--ink); } .strip .off { background:var(--open); } .strip .here { outline:2px solid var(--clock); outline-offset:1px; }
 .sum { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; margin-top:52px; } .sum h3 { margin-bottom:14px; } .hbar { display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin-top:12px; font-size:15px; } .hbar b { font-variant-numeric:tabular-nums; } .hbar div { grid-column:1/-1; height:14px; background:#dfe4e5; border-radius:4px; } .hbar div i { display:block; height:100%; background:var(--ink); border-radius:4px; } .hbar.ai-row div i { background:#6d7a86; }
 .stack { margin-top:12px; font-size:15px; } .stack div { display:flex; gap:2px; margin-top:4px; } .stack i { height:34px; display:grid; place-items:center; font-style:normal; font-size:14px; font-weight:700; } .stack i:first-child { border-radius:4px 0 0 4px; } .stack i:last-child { border-radius:0 4px 4px 0; } .v0 { background:#17202b; color:#fff; } .v1 { background:#b9c2c9; } .v2 { background:#f3b897; } .v3 { background:#cf4a0a; color:#fff; } .legend i[class^=v] { width:14px; height:14px; border-radius:4px; }
@@ -67,7 +67,7 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .axis { display:grid; grid-template-columns:210px 1fr; gap:14px; font-size:14px; color:var(--soft); margin-top:4px; } .axis div { position:relative; height:20px; } .axis div span { position:absolute; transform:translateX(-50%); } .axis div span:first-child { transform:none; } .axis div span:last-child { transform:translateX(-100%); } .legend .rk { width:26px; height:13px; border-radius:4px; background:#c5ced4; } .legend .tk { width:3px; height:17px; background:#6d7a86; } .legend .dk { width:13px; height:13px; border-radius:50%; background:var(--ink); } .legend .dk.miss { background:var(--open); }
 .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:20px; } .three b { display:block; font-size:clamp(40px,5vw,60px); line-height:1.05; letter-spacing:-.04em; font-weight:800; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:13px; } .t .was { border-width:5px; } #map,#years { max-width:480px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env { grid-template-columns:minmax(0,1fr); } .env { gap:26px; } .env .left { position:static; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:36px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .ai { order:1; min-height:212px; } #room .bar { order:2; margin:14px 0; } #room .real { order:3; min-height:196px; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:68px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:13px; } .t .was { border-width:5px; } #map,#years { max-width:480px; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env { grid-template-columns:minmax(0,1fr); } .env { gap:26px; } .env .left { position:static; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:36px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:0; min-height:110px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .bar { order:2; margin:14px 0; } #room .real { order:3; min-height:196px; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
 @media (prefers-reduced-motion:reduce) { *, .asked .t { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -109,14 +109,14 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
 
   <section id="ai-residents">
     <h2>The AI sounds right. Is it?</h2>
-    <p>Many people never answer a survey. Could AI answer for them? To find out, 240 AI residents each took the place of a real person who did answer. The AI replied first, then we opened the real answer.</p>
+    <p>Many people never answer a survey. Could AI answer for them? To find out, 240 AI residents each took the place of a real person who did answer. The AI never saw the real answers. We compared them afterwards.</p>
     <fieldset class="know"><legend>What the AI resident knows</legend>
       <label><input type="radio" name="know" value="blind" checked><span>The request only</span></label>
       <label><input type="radio" name="know" value="briefed"><span>The request and past answers</span></label></fieldset>
     <div class="board room" id="room">
-      <div class="facts" id="facts"></div>
+      <div class="facts" id="facts" aria-live="polite" aria-atomic="true"></div>
       <div class="two">
-        <div class="seat ai"><h3>AI resident</h3><q id="why"></q><dl class="said" id="aiSaid"></dl></div>
+        <div class="seat ai" id="ai" aria-live="polite" aria-atomic="true"><h3>AI resident</h3><q id="why"></q><dl class="said" id="aiSaid"></dl></div>
         <div class="seat real shut" id="real" aria-live="polite"><h3>Real resident</h3><p class="big" id="truth"></p><dl class="said" id="realSaid"></dl><p class="match" id="match"></p></div>
       </div>
       <div class="bar"><button class="main" id="open" type="button"></button><button class="plain-btn" id="all" type="button"></button><span class="tally" id="tally"></span></div>
@@ -154,7 +154,8 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
     <ul class="plain">
       <li>People who did not answer the survey are not counted, and nothing here speaks for them. Almost all answers come from people who used the website or the app.</li>
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
-      <li>The AI wrote the reasons in quotes. They are not real comments. Each AI agent (Claude Sonnet 5.6) played 60 residents in a row, once. The survey questions are in our own words.</li>
+      <li>The AI wrote the reasons in quotes. They are not real comments. Each AI agent (Claude Sonnet 5.6) played 60 residents in a row, once (100 in the second test). The survey questions are in our own words.</li>
+      <li>The AI was told to answer as one person, not to give the most common answer. That makes it harder to beat a simple rule person by person. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
       <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
       <li>The first two parts use requests closed from October 2015 to August 2021. The sealed year is October 2021 to September 2022. It was opened once.</li>
     </ul>
@@ -290,29 +291,31 @@ choose(now)
   const squares = S.cards.map(() => el("i")); $("strip").append(...squares)
   function paint(from = 0) { const seen = at + open; for (let i = from; i < squares.length; i++) squares[i].className = (i < seen ? right(i) ? "ok" : "off" : "") + (i === at ? " here" : "") }
   function seat(from) {
-    const c = S.cards[at], a = c[who], seen = at + open, last = at === S.cards.length - 1; let good = 0; for (let i = 0; i < seen; i++) good += right(i)
-    $("facts").replaceChildren(el("b", c.kind), el("span", `Resident ${at + 1} of ${S.cards.length}`), el("p", `Sent in ${c.month} from the ${c.sent}. Closed ${c.days <= 0 ? "the same day" : "after " + days(c.days)}, with ${c.plan} allowed.`))
+    const c = S.cards[at], a = c[who], seen = at + open, last = at === S.cards.length - 1; let good = 0, easy = 0; for (let i = 0; i < seen; i++) { good += right(i); easy += S.cards[i].fixed === "Yes" }
+    $("facts").replaceChildren(el("b", c.kind), el("span", `Resident ${at + 1} of ${S.cards.length}`), el("p", `Sent in ${c.month} from the ${c.sent}. Closed ${c.days <= 0 ? "the same day" : "after " + days(c.days)}, with ${c.plan} allowed.${who === "briefed" ? ` In the past, ${pct(c.past)} of these requests were called fixed.` : ""}`))
     $("why").textContent = a.why; $("aiSaid").replaceChildren(...said(a)); $("real").classList.toggle("shut", !open)
     $("truth").textContent = open ? c.fixed === "Yes" ? "Fixed" : "Not fixed" : "?"; $("realSaid").replaceChildren(...open ? said(c).slice(2) : []); $("match").textContent = !open ? "" : right(at) ? c.overall === a.overall ? "The AI got both answers right" : "The AI got “fixed” right, not the mood" : "The AI got it wrong"
     $("open").textContent = !open ? "Show the real answer" : last ? "Start again" : "Next resident"; $("all").textContent = run ? "Stop" : seen === S.cards.length ? "Play all again" : "Play all 240"
-    $("tally").textContent = seen ? `AI right: ${good} of ${seen}` : ""; $("strip").setAttribute("aria-label", seen ? `AI right on fixed for ${good} of the ${seen} residents seen so far` : "No answer opened yet"); paint(from) }
+    $("tally").replaceChildren(...seen ? [el("span", `AI right: ${good} of ${seen}`), el("span", `Saying “fixed” every time: ${easy}`)] : []); $("strip").setAttribute("aria-label", seen ? `AI right on fixed for ${good} of the ${seen} residents seen so far` : "No answer opened yet"); paint(from) }
   function step() { if (!open) open = true; else if (at < S.cards.length - 1) { at++; open = false } else { at = 0; open = false } }
-  function stop() { clearInterval(run); run = 0; $("real").setAttribute("aria-live", "polite") }
-  $("open").onclick = () => { stop(); step(); seat(); if (slim.matches && $("real").getBoundingClientRect().bottom > innerHeight) $("room").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
+  const live = v => ["real", "facts", "ai"].forEach(id => $(id).setAttribute("aria-live", v))
+  function stop() { clearInterval(run); run = 0; live("polite") }
+  const look = () => { if (slim.matches && $("strip").getBoundingClientRect().bottom > innerHeight) $("room").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
+  $("open").onclick = () => { stop(); step(); seat(); look() }
   $("all").onclick = () => {
     if (run) { stop(); return seat() }
     if (at + open === S.cards.length) { at = 0; open = false }
-    if (calm.matches) { at = S.cards.length - 1; open = true; return seat() }
-    $("real").setAttribute("aria-live", "off"); open = true
-    run = setInterval(() => { if (at === S.cards.length - 1) { stop(); return seat() } at++; seat(at - 1) }, 38); seat() }
+    if (calm.matches) { at = S.cards.length - 1; open = true; seat(); return look() }
+    live("off"); open = true
+    run = setInterval(() => { if (at === S.cards.length - 1) { stop(); return seat() } at++; seat(at - 1) }, 38); seat(); look() }
   document.querySelectorAll("[name=know]").forEach(r => r.onchange = () => { who = r.value; seat() }); document.querySelector("[name=know]").checked = true
-  const names = [["blind", "AI, the request only"], ["briefed", "AI, with past answers"], ["simple", "Simple rule: most common past answer"]]
-  $("bars").append(...names.map(([k, name]) => { const r = el("div", null, "hbar" + (k === "simple" ? "" : " ai-row")), t = el("div"), f = el("i"); f.style.width = 100 * S.who[k].fixed.right / S.people + "%"; t.append(f); r.append(el("span", name), el("b", S.who[k].fixed.right), t); return r }))
-  $("stacks").append(...[["Real residents", S.real.overall], ["AI, the request only", S.who.blind.saysOverall], ["AI, with past answers", S.who.briefed.saysOverall], ["No AI: past answers for the same kinds of request", S.past.overall]].map(([name, o]) => { const s = el("div", null, "stack"), b = el("div"); b.append(...L.map((v, i) => { const x = el("i", pct(100 * o[v]), "v" + i); x.style.flex = o[v]; return x })); s.append(el("span", name), b); return s }))
+  const names = [["blind", "AI that saw only the request"], ["always", "No AI: say “fixed” every time"], ["briefed", "AI with past answers"], ["simple", "Simple rule: most common past answer for that kind of request"]]
+  $("bars").append(...names.map(([k, name]) => { const r = el("div", null, "hbar" + (k[0] === "b" ? " ai-row" : "")), t = el("div"), f = el("i"); f.style.width = 100 * S.who[k].fixed.right / S.people + "%"; t.append(f); r.append(el("span", name), el("b", S.who[k].fixed.right), t); return r }))
+  $("stacks").append(...[["Real residents", S.real.overall], ["AI that saw only the request", S.who.blind.saysOverall], ["AI with past answers", S.who.briefed.saysOverall], ["No AI: past answers for the same kinds of request", S.past.overall]].map(([name, o]) => { const s = el("div", null, "stack"), b = el("div"); b.append(...L.map((v, i) => { const x = el("i", pct(100 * o[v]), "v" + i); x.style.flex = o[v]; return x })); b.setAttribute("role", "img"); b.setAttribute("aria-label", name + ": " + L.map(v => pct(100 * o[v]) + " " + v.toLowerCase()).join(", ")); s.append(el("span", name), b); return s }))
   $("levels").append(...L.map((v, i) => { const s = el("span"); s.append(el("i", null, "v" + i), low(v)); return s }))
-  $("mood").textContent = `Right on the exact mood, four levels: ${names.map(([k]) => S.who[k].overall.right).join(", ")}, in the same order.`
+  $("mood").textContent = `Exact mood right, on four levels: AI with the request only ${S.who.blind.overall.right}, “very satisfied” every time ${S.who.always.overall.right}, AI with past answers ${S.who.briefed.overall.right}, simple rule ${S.who.simple.overall.right}.`
   const very = o => pct(100 * (o[L[0]] + o[L[3]]))
-  $("surveyText").textContent = `The AI gave a reason every time, yet it was wrong on “fixed” for ${S.people - S.who.blind.fixed.right} of ${S.people} residents. Past answers helped it, but a simple rule did better with the same past answers. As a crowd, the AI came close on “fixed” (${pct(100 * S.who.blind.saysFixed)}, against ${pct(100 * S.real.fixed)} in real answers) but was too mild on mood: ${very(S.real.overall)} of real residents were “very” satisfied or “very” unsatisfied, against ${very(S.who.blind.saysOverall)} of the AI residents.`
+  $("surveyText").textContent = `The reasons sound real. But the AI that saw only the request was right on “fixed” for ${S.who.blind.fixed.right} of ${S.people} residents. Saying “fixed” every time gets ${S.who.always.fixed.right}. Past answers took the AI to ${S.who.briefed.fixed.right}, but a simple rule with the same past answers got ${S.who.simple.fixed.right}. As a crowd, the first AI looks close: ${pct(100 * S.who.blind.saysFixed)} “fixed”, against ${pct(100 * S.real.fixed)} in real answers. That is because its mistakes cancel out: ${S.who.blind.wrong["said fixed"]} one way, ${S.who.blind.wrong["said not fixed"]} the other. It was also too mild: ${very(S.who.blind.saysOverall)} “very” satisfied or “very” unsatisfied, against ${very(S.real.overall)} of real residents.`
   seat() }
 </script>
 </body>

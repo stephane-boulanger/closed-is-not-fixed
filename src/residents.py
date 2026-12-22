@@ -68,6 +68,7 @@ if __name__ == "__main__":
     truth = {"fixed": who.fixed.to_numpy(), "overall": who.overall.to_numpy()}
     guess = {name: {q: np.array([rows[i][q] for i in range(PEOPLE)]) for q in truth} for name, rows in given.items()}
     guess["simple"] = {"fixed": np.where(yes.yes[who.kind].to_numpy() >= .5, "Yes", "No"), "overall": mood.loc[who.kind].idxmax(axis=1).to_numpy()}
+    guess["always"] = {"fixed": np.full(PEOPLE, "Yes"), "overall": np.full(PEOPLE, LEVELS[0])}
     out["real"] = {"fixed": float((truth["fixed"] == "Yes").mean()), "overall": share(truth["overall"])}
     out["past"] = {"fixed": float(yes.yes[who.kind].mean()), "overall": mood.loc[who.kind].mean().round(4).to_dict()}
     draw = [np.random.default_rng(i).integers(0, PEOPLE, PEOPLE) for i in range(2000)]
@@ -76,12 +77,14 @@ if __name__ == "__main__":
         hit = {q: g[q] == truth[q] for q in truth}
         out["who"][name] = {q: {"right": int(h.sum()), "range": [round(100 * float(np.percentile([h[i].mean() for i in draw], p)), 1) for p in (2.5, 97.5)]} for q, h in hit.items()}
         out["who"][name] |= {"saysFixed": float((g["fixed"] == "Yes").mean()), "saysOverall": share(g["overall"]), "crowdGap": round(gap(share(g["overall"])), 1)}
-        if name != "simple":
-            both = [hit["fixed"][i].mean() - (guess["simple"]["fixed"] == truth["fixed"])[i].mean() for i in draw]
-            out["who"][name]["minusSimple"] = [round(100 * float(v), 1) for v in np.percentile(both, [2.5, 97.5])]
+        for other in ("simple", "always"):
+            both = [hit["fixed"][i].mean() - (guess[other]["fixed"] == truth["fixed"])[i].mean() for i in draw]
+            out["who"][name]["minus " + other] = [round(100 * float(v), 1) for v in np.percentile(both, [2.5, 97.5])]
+        wrong = ~hit["fixed"]
+        out["who"][name]["wrong"] = {"said fixed": int((wrong & (g["fixed"] == "Yes")).sum()), "said not fixed": int((wrong & (g["fixed"] == "No")).sum())}
     out["past"]["crowdGap"] = round(gap(out["past"]["overall"]), 1)
     # Coarse facts only: no request number, no district, no date
-    out["cards"] = [{"kind": r.kind, "month": r.month, "sent": r.sent, "days": r.days, "plan": r.plan, "fixed": r.fixed, "overall": r.overall}
+    out["cards"] = [{"kind": r.kind, "month": r.month, "sent": r.sent, "days": r.days, "plan": r.plan, "fixed": r.fixed, "overall": r.overall, "past": round(100 * float(yes.yes[r.kind]))}
                     | {name: rows[r.id - 1] for name, rows in given.items()} for r in who.itertuples()]
     Path("data/work/residents_result.json").write_text(json.dumps(out))
     print(json.dumps({k: v for k, v in out.items() if k != "cards"}, indent=1))
