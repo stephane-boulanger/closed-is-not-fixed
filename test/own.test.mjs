@@ -281,13 +281,16 @@ test("the forecast that failed its check counts what its rule says, on an exampl
 
 // The page's own script for the visitor's file, with a small stand-in for the browser: drop a file, type a number, change a choice, read what is shown
 function visitor() {
-  const nodes = {}, saved = [], made = () => ({ kids: [], style: { setProperty() {} }, setAttribute(name, value) { this[name] = value }, append(...kids) { this.kids.push(...kids) }, replaceChildren(...kids) { this.kids = kids }, replaceWith() {}, addEventListener() {}, click() { saved.push([this.download, this.href]) }, get parentNode() { return this.up ??= made() } })
-  const $ = id => nodes[id] ??= made(), lines = readFileSync(new URL("../page/template.html", import.meta.url), "utf8").split("<script>")[1], start = ["const D =", "const el =", "const calm ="].map(s => lines.split("\n").find(l => l.startsWith(s))).join("\n") + "\n" + lines.match(/function wall[^]*?\n}\n/)[0]
-  new Function("document", "matchMedia", "URL", "Blob", "setTimeout", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])({ getElementById: $, createElement: made }, () => ({ matches: false }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {})
+  const nodes = {}, saved = [], made = () => ({ kids: [], className: "", get children() { return this.kids }, get lastChild() { return this.kids.at(-1) }, focus() {}, style: { setProperty() {} },
+    get classList() { const has = c => this.className.split(" ").includes(c), set = (c, on) => { this.className = this.className.split(" ").filter(x => x && x !== c).concat(on ? c : []).join(" ") }; return { add: c => set(c, true), toggle: (c, on = !has(c)) => set(c, on) } },
+    setAttribute(name, value) { this[name] = value }, append(...kids) { this.kids.push(...kids) }, replaceChildren(...kids) { this.kids = kids }, replaceWith() {}, addEventListener() {}, click() { saved.push([this.download, this.href]) }, get parentNode() { return this.up ??= made() } })
+  const $ = id => nodes[id] ??= made(), lines = readFileSync(new URL("../page/template.html", import.meta.url), "utf8").split("<script>")[1], start = ["const D =", "const el =", "const calm ="].map(s => lines.split("\n").find(l => l.startsWith(s))).join("\n") + "\n" + lines.match(/function wall[^]*?(?=\/\/ The opening:)/)[0]
+  new Function("document", "matchMedia", "URL", "Blob", "setTimeout", "cancelAnimationFrame", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])({ getElementById: $, createElement: made }, query => ({ matches: query.includes("motion") }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {}, () => {})
   return {
     $, read: id => $(id).textContent, save: () => { $("callsFile").onclick(); return saved.at(-1).map(String) },
     calls: () => $("tell").kids.flatMap(p => p.kids?.length ? [[p.kids[0].textContent, p.kids[2].textContent, p.kids[2].kids[0].textContent]] : []), bold: () => $("tell").kids.at(-1).textContent,
-    squares: () => ["", " open"].flatMap(open => ["", " late"].map(late => $("ownWall").kids.filter(t => t.className === "t" + late + open).length)), // fixed: on time, late; not fixed: on time, late
+    squares: () => ["", " open"].flatMap(open => ["", " late"].map(late => $("ownWall").kids.filter(t => t.className.replace(/ (miss|no)\b/g, "") === "t" + late + open).length)), // fixed: on time, late; not fixed: on time, late
+    flips: () => $("ownWall").kids.filter(t => / miss\b/.test(t.className)).length, guess: n => $("ownGuess").oninput({ target: { value: String(n) } }), press: () => $("ownAsk").onclick(), types: () => $("ownList").kids.map(r => r.kids[0].textContent),
     type: n => { $("callsN").value = String(n); $("callsN").oninput(); $("callsN").onchange() },
     // the small menus: what each value starts on, and a choice of the visitor. key: 2 for "on time", 4 for the answer
     menus: (key = 4) => Object.fromEntries($("choices").kids[key].kids.map(l => [l.textContent.slice(1, -1), l.kids[0].kids[l.kids[0].selectedIndex].textContent])),
@@ -310,17 +313,27 @@ test("the test of the order and the bold line are there only when a call goes to
   await drop("type,fixed\n" + answered(["a", 0, 40], ["b", 0, 40]).join("\n")); assert.match(read("ownWhy"), /nobody to call back/); assert.equal(bold(), "")
   await drop("type,fixed\n" + answered(["a", 14, 0], ["b", 0, 15]).join("\n")); assert.match(read("ownWhy"), /^With 29 answers, the types cannot be compared yet\./); await drop("type,fixed\n" + answered(["a", 8, 8], ["b", 7, 7]).join("\n")); assert.match(read("ownWhy"), /^With 30 answers, chance alone could explain/)
 })
-test("the page draws the visitor's answers as 100 squares, with the number to remember", async () => {
-  const { $, read, squares, drop } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"); $("sample").onclick()
-  assert.deepEqual([read("ownBig"), read("ownBoth"), squares()], [32, "of 100 requests with a clear answer were closed on time and are still not fixed for the customer", [46, 14, 32, 8]])
-  assert.equal($("ownWall")["aria-label"], "100 requests: 40 not fixed, 32 of them closed on time")
-  const file = name => readFileSync(new URL(name, import.meta.url), "utf8"); assert.ok(file("../README.md").includes(`100 squares: ${read("ownBig")} were closed on time and are not fixed`))
-  assert.ok(file("../page/template.html").includes('<i class="key ok"></i>Fixed</span><span><i class="key open"></i>Not fixed</span><span id="ownCorner"><i class="corner"></i>Closed on time</span>')); assert.match(file("../page/template.html"), /@media \(max-width:860px\).*#ownWall, #ownWall \+ \.legend \{ display:none; \}/)
-  const says = (value, text) => { const s = $("choices").kids[2].kids.find(l => l.textContent === `“${value}”`).kids[0]; s.selectedIndex = s.kids.findIndex(o => o.textContent === text); s.onchange(); return read("ownBig") } // the values of the "on time" column
-  assert.deepEqual([says("yes", "Late"), says("no", "On time")], [40, 8]) // no value means "on time": the share not fixed. Then the two are swapped
-  await drop(few(29)); assert.deepEqual([$("own100").hidden, $("ownCalls").hidden], [true, false]); await drop(few(30)); assert.deepEqual([$("own100").hidden, read("ownBig")], [false, 17])
-  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), squares(), $("ownCorner").hidden], [50, "of 100 requests with a clear answer are counted as not fixed", [0, 50, 0, 50], true])
-  await drop(few(80).replaceAll("a,no", "a,")); assert.match(read("ownBoth"), /^of 100 requests with a clear answer \(40 with an “on time” value\) were closed/); await drop("nothing"); assert.equal($("ownCalls").hidden, true)
+test("the visitor's answers as 100 squares: with an \"on time\" column, a guess first, and nothing that gives the answer away", async () => {
+  const { $, read, squares, drop, press, guess, flips, types, type, calls, save, says } = visitor(), guessing = () => [$("ownPlay").hidden, $("ownSaid").hidden, types().includes("All types")]; $("sample").onclick()
+  assert.deepEqual([$("ownGuess").value, $("own100").hidden, $("own100").className, $("ownWall").className], [78, false, "board", "wall play"]); assert.deepEqual(guessing(), [false, true, false]); assert.deepEqual(squares(), [46, 14, 32, 8])
+  assert.deepEqual([$("ownWall")["aria-label"], $("ownLegend").kids.map(s => s.kids[1])], ["100 requests: 78 closed on time", ["Closed on time", "Closed late"]]); assert.equal(calls().length, 2); assert.equal(save()[0], "call-list-600.csv") // the list never waits
+  press(); assert.deepEqual([flips(), read("ownBig"), read("ownBoth"), read("ownTold")], [18, 32, "of 100 requests with a clear answer were closed on time and are still not fixed for the customer", "On time: 78. Fixed: 60, so 18 squares flipped."])
+  assert.deepEqual([guessing(), $("own100").className, types().at(-1), $("ownWall")["aria-label"]], [[true, false, true], "board asked", "All types", "100 requests: 40 not fixed, 32 of them closed on time"]); assert.deepEqual($("ownLegend").kids.map(s => s.kids[1]), ["Fixed", "Not fixed", "Closed on time"])
+  press(); guess(3); type(100); assert.deepEqual([flips(), guessing()], [18, [true, false, true]]) // a second press, a late guess or another number of calls changes nothing
+  for (const [n, told] of [[0, "You said 0. Fixed: 60, so 60 squares flipped."], [60, "You said 60. Exactly right, no square flipped."], [61, "You said 61. Fixed: 60, so 1 square flipped."], [100, "You said 100. Fixed: 60, so 40 squares flipped."]]) {
+    $("sample").onclick(); guess(n); type(300); assert.deepEqual([$("ownGuess").value, $("ownWall").className, $("ownWall").kids.filter(t => / no\b/.test(t.className)).length, guessing()], [n, "wall play mine", 100 - n, [false, true, false]]); press(); assert.deepEqual([flips(), read("ownTold")], [Math.abs(n - 60), told]) }
+  says("yes", "Late", 2); assert.deepEqual([read("ownBig"), guessing(), $("own100").className], [40, [true, false, true], "board asked still"]); says("no", "On time", 2); assert.deepEqual([read("ownBig"), $("ownGuess").value, guessing()], [8, 22, [false, true, false]]) // no value means "on time": the share not fixed, at once. Then the two are swapped: a new guess
+})
+test("without an \"on time\" column the squares are there at once, and below 30 usable answers there are none", async () => {
+  const { $, read, squares, drop, press, types } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"), file = name => readFileSync(new URL(name, import.meta.url), "utf8")
+  await drop(few(29)); assert.deepEqual([$("own100").hidden, $("ownCalls").hidden, types().at(-1)], [true, false, "All types"]); await drop(few(30)); assert.deepEqual([$("own100").hidden, $("ownPlay").hidden, read("ownBig")], [false, false, 17])
+  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), read("ownTold"), squares(), $("ownPlay").hidden, $("own100").className, types().at(-1), $("ownLegend").kids.length], [50, "of 100 requests with a clear answer are counted as not fixed", "", [0, 50, 0, 50], true, "board asked still", "All types", 2])
+  await drop(few(80).replaceAll("a,no", "a,")); press(); assert.match(read("ownBoth"), /^of 100 requests with a clear answer \(40 with an “on time” value\) were closed/); await drop("nothing"); assert.equal($("ownCalls").hidden, true)
+  $("sample").onclick(); assert.ok(file("../README.md").includes(`100 squares: ${read("ownBig")} were closed on time and are not fixed`))
+})
+test("the guess and the flip are written once, for the opening and for the visitor's file", () => {
+  const page = readFileSync(new URL("../page/template.html", import.meta.url), "utf8"), times = text => page.split(text).length - 1
+  assert.deepEqual([times('classList.add("miss")'), times('classList.toggle("no"'), times("flipOrder("), times("requestAnimationFrame(")], [1, 1, 1, 1]); assert.deepEqual([times("  flip($("), times("; flip(w, ")], [1, 1])
 })
 test("the page says how it reads a score, and what the calls shown answered", async () => {
   const { $, type, drop, calls, save } = visitor(), bad = [["Battery", 5], ["Screen", 1]].flatMap(([kind, n]) => Array.from({ length: 200 }, (_, i) => `${kind},${i % 8 < n ? 1 + i % 2 : 4 + i % 2}`)); await drop("type,csat score\n" + bad.join("\n") + "\nBattery,".repeat(300))
@@ -348,7 +361,7 @@ test("scores that cannot be read and a title that says the opposite: every value
   const { $, read, menus, says, drop } = visitor(), file = (head, v) => `type,${head}\n` + Array.from({ length: 60 }, (_, i) => `${"AB"[i % 2]},${v[i % v.length]}`).join("\n"), all = key => [...new Set(Object.values(menus(key)))]
   for (const [head, v] of [["csat score", [1, 2, 3, 4, 5, 99]], ["csat score", ["1 - Very dissatisfied", "2", "3", "4", "5 - Very satisfied"]], ["customer effort score", [1, 2, 3, 4, 5]]]) { await drop(file(head, v)); assert.deepEqual([all(4), $("ownCalls").hidden, $("ownTypes").hidden], [["Choose"], true, true], v.join()) }
   await drop("type,SLA breached,fixed\n" + Array.from({ length: 60 }, (_, i) => `${"AB"[i % 2]},${i % 3 ? "No" : "Yes"},${i % 4 ? "Yes" : "No"}`).join("\n")); assert.deepEqual([all(2), menus(4), $("ownCalls").hidden], [["Choose"], { No: "Not fixed", Yes: "Fixed" }, true])
-  assert.equal(read("ownNote"), "Say below what “Yes” and “No” mean in “SLA breached”, or choose “My file does not say”."); says("Yes", "Late", 2); assert.equal($("ownCalls").hidden, true); says("No", "On time", 2); assert.equal($("ownCalls").hidden, false)
+  assert.equal(read("ownNote"), "Say below what “No” and “Yes” mean in “SLA breached”, or choose “My file does not say”."); says("Yes", "Late", 2); assert.equal($("ownCalls").hidden, true); says("No", "On time", 2); assert.equal($("ownCalls").hidden, false)
   await drop("type,closed on time,fixed\n" + ["Yes", "No", "Cancelled"].flatMap(t => Array(10).fill(`a,${t},no\na,${t},yes`)).join("\n")); assert.deepEqual(menus(2), { Cancelled: "Choose", No: "Late", Yes: "On time" }); says("Cancelled", "Not known", 2); assert.match(read("ownBoth"), /\(40 with an “on time” value\)/)
 })
 test("a plain yes or no, a 1 to 5 score and an NPS give the same downloaded lists as before the page asked", () => {
