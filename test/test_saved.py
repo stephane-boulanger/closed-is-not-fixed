@@ -61,7 +61,7 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
     run = read("residents/run.json")
     agents, model = run["agents"], "{} {} {}.{}".format(*run["model"].title().split("-"))
     assert sha(text("residents/PROMPT.md")) == run["prompt sha256"]
-    assert f"{model} answered the survey" in text("README.md") and f"Each AI agent ({model}) played" in text("page/index.html")
+    assert f"{model} answered the survey" in text("README.md") and f"Each AI agent ({model}) answered for" in text("page/index.html")
     assert [a["agent"] for a in agents] == [f"{name}-{k}" for name in given for k in (1, 2, 3, 4)]
     for a in agents:
         name, k = a["agent"].split("-")
@@ -98,7 +98,8 @@ def test_the_readme_gives_the_saved_figures():
         f"land {in_range}](docs/demo.gif)",
         f"They are {whole(points)} points apart on average, over {types} types of request",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
-        f"**With {data['learn']['ahead from']} real answers, a simple list beats the AI.** In a new test with {len(read('residents/odds-score.json')['people'])} other people",
+        f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
+        f"With {data['learn']['ahead from']} answers, its lead comes from one type of request, bulky item pickup",
         f"in place of {n} real people. Knowing only the request, it was right {right['blind']} times; saying \"fixed\" every time is right {right['always']} times",
         f"fell {in_range}. The ranges are wide: about {side} points on each side",
         f"Forecast off by **{f['mean error']} points** on average. One average for the whole city: {f['mean error, city average']} | At most half of {f['mean error, city average']}, and 80% of the ranges right: **both met**",
@@ -123,7 +124,13 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     very = [100 * (o["Very Satisfied"] + o["Very Unsatisfied"]) for o in (survey["who"]["blind"]["saysOverall"], survey["real"]["overall"])]
     gaps = [(k["n"], abs(k["onTime"] - k["fixed"])) for k in data["kinds"]]
     wrong = survey["who"]["blind"]["wrong"]
-    assert wrong["said fixed"] + wrong["said not fixed"] == size - survey["who"]["blind"]["fixed"]["right"] == 86 and abs(86 / size - 1 / 3) < .03  # "about one person in three"
+    assert wrong["said fixed"] + wrong["said not fixed"] == size - survey["who"]["blind"]["fixed"]["right"] == 86 and abs(86 / size - 1 / 3) < .03  # "one person in three"
+    # what the page shows: the template prints these figures and computes none of them
+    (fixed, mild), (really, strong) = ((whole(100 * np.mean([a["fixed"] == "Yes" for a in who])), whole(100 * np.mean(["Very" in a["overall"] for a in who]))) for who in ([c["blind"] for c in cards], cards))
+    assert data["points"] == whole(np.mean([g for _, g in gaps]))
+    assert data["crowd"] == {"fixed": fixed, "very": mild, "really fixed": really, "really very": strong, "wrong": 86, "one way": wrong["said fixed"], "the other": wrong["said not fixed"],
+                             "called": k, "rightly": sum(c["fixed"] == "No" for c in called), "luck": round(k * share), "give or take": round(luck)}
+    assert "wrong for one person in three</h3>" in text("page/template.html")
     for sentence in (
         f"The average distance is {np.mean([g for _, g in gaps]):.1f} points",
         f"If each answer counted the same, it would be {np.average([g for _, g in gaps], weights=[n for n, _ in gaps]):.1f}",

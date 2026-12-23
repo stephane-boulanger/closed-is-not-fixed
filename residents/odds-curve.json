@@ -1,8 +1,11 @@
 {
+ "people": 480,
  "AI plays the resident": 0.516546,
  "AI gives the odds": 0.552607,
+ "AI gives the odds, without bulky item pickup": 0.573204,
  "past answers": 18838,
  "ahead from": 50,
+ "ahead from, types drawn again too": 1000,
  "curve": [
   {
    "answers": 10,
@@ -14,7 +17,18 @@
    "lead over the better AI": [
     -0.037629,
     0.072004
-   ]
+   ],
+   "lead, range over types": [
+    -0.143861,
+    0.072905
+   ],
+   "without bulky item pickup": {
+    "auc": 0.529165,
+    "lead over the better AI": [
+     -0.103795,
+     0.017205
+    ]
+   }
   },
   {
    "answers": 20,
@@ -26,7 +40,18 @@
    "lead over the better AI": [
     0.001961,
     0.118247
-   ]
+   ],
+   "lead, range over types": [
+    -0.127513,
+    0.118236
+   ],
+   "without bulky item pickup": {
+    "auc": 0.545556,
+    "lead over the better AI": [
+     -0.086292,
+     0.033096
+    ]
+   }
   },
   {
    "answers": 50,
@@ -38,7 +63,18 @@
    "lead over the better AI": [
     0.031678,
     0.152248
-   ]
+   ],
+   "lead, range over types": [
+    -0.098562,
+    0.150592
+   ],
+   "without bulky item pickup": {
+    "auc": 0.571712,
+    "lead over the better AI": [
+     -0.058422,
+     0.05711
+    ]
+   }
   },
   {
    "answers": 100,
@@ -50,7 +86,18 @@
    "lead over the better AI": [
     0.051462,
     0.174094
-   ]
+   ],
+   "lead, range over types": [
+    -0.072891,
+    0.169552
+   ],
+   "without bulky item pickup": {
+    "auc": 0.598448,
+    "lead over the better AI": [
+     -0.032183,
+     0.084974
+    ]
+   }
   },
   {
    "answers": 200,
@@ -62,7 +109,18 @@
    "lead over the better AI": [
     0.065214,
     0.190207
-   ]
+   ],
+   "lead, range over types": [
+    -0.049932,
+    0.182456
+   ],
+   "without bulky item pickup": {
+    "auc": 0.620772,
+    "lead over the better AI": [
+     -0.009788,
+     0.107699
+    ]
+   }
   },
   {
    "answers": 500,
@@ -74,7 +132,18 @@
    "lead over the better AI": [
     0.07989,
     0.207379
-   ]
+   ],
+   "lead, range over types": [
+    -0.019213,
+    0.195061
+   ],
+   "without bulky item pickup": {
+    "auc": 0.649887,
+    "lead over the better AI": [
+     0.018066,
+     0.13845
+    ]
+   }
   },
   {
    "answers": 1000,
@@ -86,7 +155,18 @@
    "lead over the better AI": [
     0.092271,
     0.220548
-   ]
+   ],
+   "lead, range over types": [
+    0.00186,
+    0.208261
+   ],
+   "without bulky item pickup": {
+    "auc": 0.674266,
+    "lead over the better AI": [
+     0.04089,
+     0.165271
+    ]
+   }
   },
   {
    "answers": 2000,
@@ -98,7 +178,18 @@
    "lead over the better AI": [
     0.103911,
     0.229774
-   ]
+   ],
+   "lead, range over types": [
+    0.017904,
+    0.222046
+   ],
+   "without bulky item pickup": {
+    "auc": 0.692498,
+    "lead over the better AI": [
+     0.057005,
+     0.186328
+    ]
+   }
   },
   {
    "answers": 3000,
@@ -110,7 +201,18 @@
    "lead over the better AI": [
     0.105838,
     0.235236
-   ]
+   ],
+   "lead, range over types": [
+    0.022097,
+    0.22826
+   ],
+   "without bulky item pickup": {
+    "auc": 0.698785,
+    "lead over the better AI": [
+     0.060221,
+     0.192775
+    ]
+   }
   }
  ]
 }

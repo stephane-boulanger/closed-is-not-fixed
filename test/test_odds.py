@@ -124,6 +124,17 @@ def test_the_list_learns_from_answers_in_a_row_and_must_stay_ahead():
     assert wrong["curve"][2]["auc"] == 0 and wrong["ahead from"] is None
 
 
+def test_a_lead_that_comes_from_one_big_type_does_not_hold_when_the_types_are_drawn_again():
+    """Fictional city: bulky items are always unhappy. In types a to g, one resident in two is, so nobody can tell them apart."""
+    names, big = ["Bulky item pickup", *"abcdefg"], lambda kind: kind == "Bulky item pickup"
+    turn = [(k, 1. if big(k) else float(i % 2)) for i in range(40) for k in names]
+    rows = [{"kind": k, "overall": "Unsatisfied" if big(k) or i % 2 else "Satisfied", "fixed": "Yes", "past fixed": 1, "past unhappy": 0} for k in names for i in range(40 if big(k) else 10)]
+    given = {"A": [{"overall": "Very Satisfied" if big(r["kind"]) else "Satisfied", "fixed": "Yes"} for r in rows], "B": [{"chance": 50, "fixed": "Yes"}] * len(rows)}
+    s = curve(np.array([k for k, _ in turn]), np.array([u for _, u in turn]), rows, given, sizes=(16,), starts=5)
+    assert s["ahead from"] == 16 and s["ahead from, types drawn again too"] is None
+    assert s["curve"][0]["lead, range over types"][0] == 0 and s["curve"][0]["without bulky item pickup"] == {"auc": .5, "lead over the better AI": [0, 0]}
+
+
 def test_the_saved_curve_uses_the_fair_test_and_is_the_one_in_the_protocol():
     c, s, protocol = read("odds-curve.json"), read("odds-score.json"), (ROOT / "PROTOCOL.md").read_text()
     at, n = {r["answers"]: r for r in c["curve"]}, c["ahead from"]
@@ -136,5 +147,28 @@ def test_the_saved_curve_uses_the_fair_test_and_is_the_one_in_the_protocol():
         f"With 10 answers, the average is {at[10]['auc']:.3f}, but the band goes from {span(at[10]['band'])}",
         f"still below both AI versions ({at[20]['band'][0]:.3f})",
         f"100 answers: {at[100]['auc']:.3f}. 1,000: {at[1000]['auc']:.3f}. 3,000: {at[3000]['auc']:.3f} ({span(at[3000]['band'])}). With all {c['past answers']:,} past answers, the list of the fair test scored {s['auc']['simple list']['value']:.3f}",
+    ):
+        assert sentence in protocol, sentence
+
+
+def test_the_figures_added_after_the_review_of_the_curve_follow_from_the_saved_files():
+    c, people, given, protocol = read("odds-curve.json"), read("odds-score.json")["people"], read("odds-answers.json"), (ROOT / "PROTOCOL.md").read_text()
+    at, n, odds = {r["answers"]: r for r in c["curve"]}, c["ahead from, types drawn again too"], c["AI gives the odds, without bulky item pickup"]
+    types, rest = {k: r["lead, range over types"] for k, r in at.items()}, {k: r["without bulky item pickup"] for k, r in at.items()}
+    assert c["people"] == len(people) and [k for k in types if types[k][0] > 0] == [n, 2000, 3000]
+    # "level" with 50 answers, on the page and here
+    assert abs(rest[50]["auc"] - odds) < .005 and [k for k in rest if rest[k]["lead over the better AI"][0] > 0] == [500, n, 2000, 3000]
+    sad = np.array([r["overall"] in LEVELS[2:] for r in people])
+    first = lambda s: "{:.1f}{}{:.1f}".format(100 * (s[sad][:, None] > s[~sad]).mean(), "{}", 100 * (s[sad][:, None] == s[~sad]).mean())
+    cards = json.loads((ROOT / "page/residents.json").read_text())["cards"]
+    briefed = score([k | {"past fixed": 1, "past unhappy": 0} for k in cards], {"A": [k["briefed"] for k in cards], "B": [{"chance": 0, "fixed": "Yes"}] * 240})["auc"]["A"]
+    for sentence in (
+        f"the lead over the better AI version is {span(types[50])} with 50 answers, {span(types[500])} with 500, and {span(types[n])} with {n:,}",
+        f"**With the condition of the fair test, N is {n:,}, not {c['ahead from']}.**",
+        f"Without the {sum(r['kind'] == 'Bulky item pickup' for r in people)} residents who asked for a bulky item pickup, the list scores {rest[50]['auc']:.3f} and the AI that gives the odds {odds:.3f}: level",
+        "is {} with 50 answers, {} with 200, and {} with 500".format(*(span(rest[k]["lead over the better AI"]) for k in (50, 200, 500))),
+        first(np.array([LEVELS.index(r["overall"]) for r in given["A"]])).format(" and gives a tie in "),
+        first(np.array([r["chance"] for r in given["B"]])).format(" and "),
+        f"point 8 scores {briefed['value']:.3f} ({span(briefed['range'])}) on this measure",
     ):
         assert sentence in protocol, sentence

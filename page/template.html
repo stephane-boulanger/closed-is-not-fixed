@@ -27,7 +27,7 @@ select { width:100%; max-width:380px; margin-top:6px; padding:0 12px; background
 .scores b { display:block; font-size:clamp(44px,5.4vw,64px); line-height:1; letter-spacing:-.04em; font-weight:800; font-variant-numeric:tabular-nums; }
 .scores span { display:flex; gap:8px; align-items:center; font-size:15px; font-weight:600; }
 .wait b { color:var(--quiet); }
-#board { --row:clamp(19px,calc((100svh - 376px)/10),32px); padding:18px 24px; } #board h3 { margin-bottom:8px; } #board .scores { grid-template-columns:repeat(3,auto); justify-content:space-between; margin-bottom:12px; } #board .scores b { font-size:52px; }
+#board { --row:clamp(19px,calc((100svh - 376px)/10),32px); padding:18px 24px; } #board h3 { margin-bottom:8px; } #board .scores { grid-template-columns:repeat(3,auto); justify-content:space-between; margin-bottom:12px; } #board .scores b { font-size:52px; } #said { grid-column:3; }
 #wall .t { aspect-ratio:auto; height:var(--row); } #wall.play .t { cursor:pointer; } #wall.mine .t { background:#dfe4e5; border-color:#dfe4e5; color:#4d5863; transition:none; } #wall.mine .t.no { background:var(--card); border-color:var(--open); color:var(--open); } #wall.mine .t i { transition:none; } #wall.mine .city { opacity:0; } #wall.mine .mine, #wall.mine .t:not(.late) .was { opacity:1; }
 .asked #wall .t { --at:calc(var(--k,0)*22ms); } .asked #wall .t:not(.miss) { animation:none; }
 .under { min-height:76px; margin-top:12px; display:grid; align-content:center; } .under p, .under label { margin:0; } #guess { display:block; width:100%; height:44px; margin:0; accent-color:var(--ink); cursor:pointer; outline-offset:0; } #verdict strong { display:block; font-size:18px; line-height:1.3; } #verdict small { display:block; font-size:15px; margin-top:4px; color:var(--soft); }
@@ -75,9 +75,10 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:48px; margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:150px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
 .own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
 @media (max-width:860px) { main { padding-top:14px; } .hero { gap:10px; } .hero > div:first-child { display:contents; } .hero h1 { font-size:min(9.6vw,64px); white-space:nowrap; } .hero #lead { margin-top:0; font-size:15.5px; line-height:1.4; } .hero .board { order:1; } .hero label[for=kind] { order:2; margin-top:12px; } .hero #kind { order:3; margin-top:-6px; } .hero .links { order:4; margin-top:4px; }
   #board { --row:clamp(18px,calc((100svh - 376px)/10),30px); padding:10px 14px 12px; } #board h3 { font-size:17px; margin-bottom:4px; } #board .scores { margin-bottom:8px; gap:8px; } #board .scores b { font-size:32px; } #board .scores span { font-size:13px; gap:6px; white-space:nowrap; } .wall { gap:3px; } .under { min-height:68px; margin-top:6px; } .under label { font-size:15.5px; } #guess { height:40px; } #verdict strong { font-size:15.5px; } #verdict small { font-size:14px; margin-top:2px; } #ask { margin-top:4px; } }
+@media (max-width:350px) { #board { --row:17px; } #board .scores { gap:4px; } #board .scores span { font-size:12px; gap:4px; } }
 @media (prefers-reduced-motion:reduce) { *, .asked .t { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -129,11 +130,11 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
         <div class="seat ai" id="ai" aria-live="polite" aria-atomic="true"><h3>AI resident</h3><q id="why"></q><dl class="said" id="aiSaid"></dl></div>
         <div class="seat real shut" id="real" aria-live="polite"><h3>Real resident</h3><div class="say-it" id="sayIt" role="group" aria-labelledby="sayText"><p id="sayText">Your turn: what did this person say?</p><button class="main" data-say="Yes" type="button">Fixed</button><button class="main" data-say="No" type="button">Not fixed</button></div><p class="big" id="truth"></p><dl class="said" id="realSaid"></dl><p class="match" id="match"></p></div>
       </div>
-      <div class="bar"><button class="main" id="open" type="button"></button><button class="plain-btn" id="all" type="button"></button><span class="tally" id="tally"></span></div>
+      <div class="bar"><button class="plain-btn" id="all" type="button"></button><button class="main" id="open" type="button"></button><span class="tally" id="tally"></span></div>
       <div class="strip" id="strip" role="img"></div>
       <div class="legend"><span><i class="key" style="background:var(--ink)"></i>AI right on “fixed”</span><span><i class="key open"></i>AI wrong</span></div>
     </div>
-    <h3 class="sub">Right on average, wrong about one person in three</h3>
+    <h3 class="sub">Request only: right on average, wrong for one person in three</h3>
     <div class="three" id="crowd"></div>
     <p id="ruleText" style="margin-top:22px"></p>
     <div class="pair flip">
@@ -190,8 +191,8 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
     <ul class="plain">
       <li>People who did not answer the survey are not counted, and nothing here speaks for them. Almost all answers come from people who used the website or the app.</li>
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
-      <li>The AI wrote the reasons in quotes. They are not real comments. Each AI agent (Claude Sonnet 5.6) played 60 residents in a row, once (100 in the earlier test). The survey questions are in our own words.</li>
-      <li>The AI was told to answer as one person, not to give the most common answer. That makes it harder to beat a simple rule person by person. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
+      <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once (100 in the earlier test). The survey questions are in our own words.</li>
+      <li>When it played a resident, the AI was told to answer as one person, not to give the most common answer. That makes a simple rule harder to beat. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
       <li>The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.</li>
       <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
       <li>The first two parts use requests closed from October 2015 to August 2021. The sealed year is October 2021 to September 2022. It was opened once.</li>
@@ -223,13 +224,13 @@ function wall(node, list) {
 }
 // The opening: two guesses, or any type from the menu. The squares are sorted, fixed first: the ones that flip are those the visitor got wrong.
 const onTime = k => k.tickets["11"] + k.tickets["10"], fixed = k => k.tickets["11"] + k.tickets["01"]
-let now, guess, moved, asked, shown = 0, left = guided, run
+let now, guess, moved, asked, shown = -1e3, left = guided, run
 function board() {
   const t = now.tickets, seen = asked || moved, free = guess == null
   $("board").classList.toggle("asked", asked); $("wall").classList.toggle("play", !asked); $("wall").classList.toggle("mine", moved && !asked); $("said").classList.toggle("wait", !asked); $("mineBox").classList.toggle("wait", !moved)
-  $("title").textContent = now.name; $("onTime").textContent = onTime(now); $("mineBox").hidden = free; $("mine").textContent = guess; $("real100").textContent = asked ? fixed(now) : "?"
-  $("play").hidden = asked; $("verdict").replaceChildren(); $("guess").value = guess; $("guess").setAttribute("aria-valuetext", `${guess} of 100 fixed`); $("kind").value = free ? now.name : ""
-  $("ask").textContent = !asked ? "Ask the residents" : left.length ? `Next: ${left[0].name.toLowerCase()}` : `See all ${D.kinds.length} types`
+  $("title").textContent = now.name; $("onTime").textContent = onTime(now); $("mineBox").hidden = free || asked && !moved; $("mine").textContent = moved ? guess : "?"; $("real100").textContent = asked ? fixed(now) : "?"
+  $("play").hidden = asked; $("verdict").replaceChildren(); $("guess").value = guess; $("guess").setAttribute("aria-valuetext", `${guess} of 100 fixed`); $("kind").value = asked ? now.name : ""
+  if (!asked) $("ask").textContent = "Ask the residents"
   $("legend").replaceChildren(...(seen ? [["key ok", "Fixed"], ["key open", "Not fixed"], ["corner", "Closed on time"]] : [["key", "Closed on time"], ["key late", "Closed late"]]).map(([cls, text]) => { const s = el("span"); s.append(el("i", null, cls), text); return s }))
   $("based").textContent = `Based on ${many(now.n)} answers.${free ? "" : " Two types, chosen for contrast."}`
   $("wall").setAttribute("aria-label", `100 requests: ${onTime(now)} closed on time` + (asked ? `, ${fixed(now)} fixed, ${t["10"]} closed on time and not fixed` : ""))
@@ -238,11 +239,12 @@ function verdict() {
   const t = now.tickets, gap = Math.abs(guess - fixed(now)), flips = gap ? `${gap} ${gap === 1 ? "square" : "squares"} flipped.` : "Exactly right, no square flipped."
   $("verdict").replaceChildren(el("strong", t["10"] >= t["01"] ? `${t["10"]} of 100 were closed on time, and are still not fixed for the resident` : `${t["01"]} of 100 were closed late, and residents still call them fixed`),
     el("small", guess == null ? `Typical time to close: ${days(now.days)}, with ${now.plan} allowed.` : moved ? `You said ${guess}. ${flips}` : `${guess} on time, ${fixed(now)} fixed: ${flips}`))
+  $("ask").textContent = left.length ? `Next: ${left[0].name.toLowerCase()}` : `See all ${D.kinds.length} types`
 }
 // With a guess to make, or with the answer at once
 function show100(k, answer = false) { cancelAnimationFrame(run); now = k; asked = answer; moved = false; guess = answer ? null : onTime(k); wall($("wall"), tickets(k).sort((a, b) => b[1] - a[1])); $("board").classList.toggle("still", answer); board(); if (answer) verdict() }
 function setGuess(v) {
-  guess = v; moved = true; board()
+  guess = v; moved = true; shown = -1e3; board()
   ;[...$("wall").children].forEach((t, i) => { t.classList.toggle("no", i >= v); t.lastChild.textContent = i < v ? "✓" : "✕" })
 }
 function reveal() {
@@ -254,14 +256,20 @@ function reveal() {
 }
 $("guess").oninput = e => setGuess(+e.target.value)
 $("wall").onclick = e => { const t = e.target.closest(".t"); if (t && !asked) setGuess([...$("wall").children].indexOf(t) + 1) }
-$("ask").onclick = () => { if (!asked) reveal(); else if (performance.now() - shown < 500) return; else if (left.length) show100(left[0]); else { const h = document.querySelector("#types h2"); h.focus({ preventScroll: true }); h.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) } }
-$("kind").onchange = e => { const k = all.find(k => k.name === e.target.value); if (!k) left = guided; show100(k ?? guided[0], !!k) }
+// A double click skips nothing: the button waits half a second after each step, and for the sentence under the squares
+$("ask").onclick = () => {
+  if (performance.now() - shown < 500 || asked && !$("verdict").hasChildNodes()) return
+  if (!asked) reveal()
+  else if (left.length) { show100(left[0]); shown = performance.now(); $("guess").focus({ preventScroll: true }) }
+  else { const h = document.querySelector("#types h2"); h.focus({ preventScroll: true }); h.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
+}
+$("kind").onchange = e => { const k = all.find(k => k.name === e.target.value); left = k ? left.filter(g => g !== k) : guided; show100(k ?? guided[0], !!k) }
 show100(guided[0])
 
 // All types at once
-const points = D.kinds.reduce((s, k) => s + Math.abs(k.onTime - k.fixed), 0) / D.kinds.length, numbers = (id, list) => $(id).append(...list.map(([n, t]) => { const d = el("div"); d.append(el("b", n), el("span", t)); return d }))
+const numbers = (id, list) => $(id).append(...list.map(([n, t]) => { const d = el("div"); d.append(el("b", n), el("span", t)); return d }))
 $("wholeText").textContent = `Litter and street signs were chosen for contrast. Here are all ${many(D.all.n)} answers. Each dot is a type of request. On average, inside the same type, requests closed on time are not called fixed more often than late ones.`
-numbers("whole", [[pct(D.all.onTime), "of the requests were closed on time"], [pct(100 - D.all.fixed), "were not fixed, residents say"], [Math.round(points), `points between “on time” and “fixed”, on average, over ${D.kinds.length} types`]])
+numbers("whole", [[pct(D.all.onTime), "of the requests were closed on time"], [pct(100 - D.all.fixed), "were not fixed, residents say"], [D.points, `points between “on time” and “fixed”, on average, over ${D.kinds.length} types`]])
 // A click on a type shows it here, and leaves the reader where they are
 function pick(k) {
   document.querySelectorAll("[data-name]").forEach(g => { g.classList.toggle("on", g.dataset.name === k.name); if (g.tagName === "BUTTON") g.setAttribute("aria-pressed", g.dataset.name === k.name) })
@@ -330,7 +338,7 @@ $("callsText").textContent = `The AI residents came close on the overall mood: $
 
 // How many real answers does the simple list need to pass the AI? Its average, with the middle 8 starts out of 10
 function learn() {
-  const m = $("learn"), s = slim.matches, C = D.learn, W = s ? 300 : 500, X = n => 40 + Math.log10(n / 10) / Math.log10(300) * W, Y = v => 292 - (100 * v - 38) * 6.2, end = X(3000), played = C["AI plays the resident"], odds = C["AI gives the odds"], from = C["ahead from"], at = C.curve.find(r => r.answers === from)
+  const m = $("learn"), s = slim.matches, C = D.learn, W = s ? 300 : 500, X = n => 40 + Math.log10(n / 10) / Math.log10(300) * W, Y = v => 292 - (100 * v - 38) * 6.2, end = X(3000), played = C["AI plays the resident"], odds = C["AI gives the odds"], from = C["ahead from, types drawn again too"], at = C.curve.find(r => r.answers === from)
   m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${W + 52} 344`)
   for (const v of [40, 50, 60, 70, 80]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v / 100), y2: Y(v / 100), stroke: "#d3d8d8" }), svg("text", { x: 32, y: Y(v / 100) + 5, "text-anchor": "end" }, v))
   for (const n of [10, 50, 200, 1000, 3000]) m.append(svg("text", { x: X(n), y: 312, "text-anchor": "middle" }, many(n)))
@@ -338,11 +346,11 @@ function learn() {
   m.append(svg("path", { d: "M" + [...C.curve.map(r => [r.answers, r.band[1]]), ...C.curve.map(r => [r.answers, r.band[0]]).reverse()].map(([n, v]) => `${X(n)} ${Y(v)}`).join("L") + "Z", fill: "#17202b", opacity: .12 }))
   for (const [v, name, dy] of [[odds, "AI gives the odds", -7], [played, "AI plays the resident", -7]]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v), y2: Y(v), stroke: "#6d7a86", "stroke-width": 2.5 }), svg("text", { x: end, y: Y(v) + dy, "text-anchor": "end", class: "name" }, `${name}: ${Math.round(100 * v)}`))
   m.append(svg("text", { x: end, y: Y(.5) + 18, "text-anchor": "end" }, "Chance: 50"), svg("polyline", { points: C.curve.map(r => `${X(r.answers)},${Y(r.auc)}`).join(" "), fill: "none", stroke: "#17202b", "stroke-width": 3 }))
-  m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from) - 6, y: Y(at.auc) - 34, "text-anchor": "middle", class: "name" }, `${from} answers: ${Math.round(100 * at.auc)}`))
-  m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
-  $("learnTitle").textContent = `With ${from} real answers, a simple list beats the AI`
-  $("learnText").textContent = "A new test, with 480 other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, then new AI agents gave the odds instead. The simple list only knows which types of request got unhappy answers so far."
-  $("learnNote").textContent = `The band holds 8 of 10 starting dates. With only 10 answers, the list can be worse than chance. Each AI score could be 5 points higher or lower. One city, one AI model, one run.`
+  m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from), y: Y(at.auc) + 40, "text-anchor": "middle", class: "name" }, `${many(from)} answers: ${Math.round(100 * at.auc)}`))
+  m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs, a tie counts as half. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
+  $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
+  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? A tie counts as half. The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
+  $("learnNote").textContent = `With ${C["ahead from"]} answers, the lead comes from bulky items: without them, the list and the AI are level. With only 10, the list can be worse than chance. The band holds 8 of 10 starting dates. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
 }
 learn()
 
@@ -412,7 +420,7 @@ learn()
 
 // The survey room: 240 AI residents, in the order they were drawn
 { const S = D.survey, L = ["Very Satisfied", "Satisfied", "Unsatisfied", "Very Unsatisfied"], low = v => v[0] + v.slice(1).toLowerCase()
-  let who = "blind", at = 0, open = false, run = 0, choice
+  let who = "blind", at = 0, open = false, run = 0, began = -1e3, choice // began: the last press, so that a double click counts once
   const right = i => S.cards[i][who].fixed === S.cards[i].fixed, said = a => [["Fixed?", a.fixed], ["Overall", low(a.overall)]].flatMap(([q, v]) => [el("dt", q), el("dd", v, /^(No|Un|Very un)/.test(v) ? "no" : "")])
   const squares = S.cards.map(() => el("i")); $("strip").append(...squares)
   function paint(from = 0) { const seen = at + open; for (let i = from; i < squares.length; i++) squares[i].className = (i < seen ? right(i) ? "ok" : "off" : "") + (i === at ? " here" : "") }
@@ -427,14 +435,14 @@ learn()
   const live = v => ["real", "facts", "ai"].forEach(id => $(id).setAttribute("aria-live", v))
   function stop() { clearInterval(run); run = 0; live("polite") }
   const look = id => $(id).scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" })
-  document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => { stop(); choice = b.dataset.say; open = true; seat(); $("open").focus({ preventScroll: true }) })
-  $("open").onclick = () => { stop(); at = (at + 1) % S.cards.length; open = false; choice = null; seat(); document.querySelector("[data-say]").focus({ preventScroll: true }); look("facts") }
+  document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => { if (performance.now() - began < 500) return; stop(); choice = b.dataset.say; open = true; seat(); $("open").focus({ preventScroll: true }) })
+  $("open").onclick = () => { stop(); began = performance.now(); at = (at + 1) % S.cards.length; open = false; choice = null; seat(); document.querySelector("[data-say]").focus({ preventScroll: true }); look("facts") }
   $("all").onclick = () => {
-    if (run) { stop(); return seat() }
+    if (run) { if (performance.now() - began > 500) { stop(); seat() } return }
     choice = null
     if (at + open === S.cards.length) { at = 0; open = false }
     if (calm.matches) { at = S.cards.length - 1; open = true; seat(); return look("strip") }
-    live("off"); open = true
+    live("off"); open = true; began = performance.now()
     run = setInterval(() => { if (at === S.cards.length - 1) { stop(); return seat() } at++; seat(at - 1) }, 38); seat(); look("strip") }
   document.querySelectorAll("[name=know]").forEach(r => r.onchange = () => { who = r.value; choice = null; seat() }); document.querySelector("[name=know]").checked = true
   const names = [["blind", "AI that saw only the request"], ["always", "No AI: say “fixed” every time"], ["briefed", "AI with past answers"], ["simple", "Simple rule: most common past answer for that kind of request"]]
@@ -442,9 +450,9 @@ learn()
   $("stacks").append(...[["Real residents", S.real.overall], ["AI that saw only the request", S.who.blind.saysOverall], ["AI with past answers", S.who.briefed.saysOverall], ["No AI: past answers for the same kinds of request", S.past.overall]].map(([name, o]) => { const s = el("div", null, "stack"), b = el("div"); b.append(...L.map((v, i) => { const x = el("i", pct(100 * o[v]), "v" + i); x.style.flex = o[v]; return x })); b.setAttribute("role", "img"); b.setAttribute("aria-label", name + ": " + L.map(v => pct(100 * o[v]) + " " + v.toLowerCase()).join(", ")); s.append(el("span", name), b); return s }))
   $("levels").append(...L.map((v, i) => { const s = el("span"); s.append(el("i", null, "v" + i), low(v)); return s }))
   $("mood").textContent = `Exact mood right, on four levels: AI with the request only ${S.who.blind.overall.right}, “very satisfied” every time ${S.who.always.overall.right}, AI with past answers ${S.who.briefed.overall.right}, simple rule ${S.who.simple.overall.right}.`
-  const very = o => pct(100 * (o[L[0]] + o[L[3]])), B = S.who.blind, no = S.cards.filter(k => k.blind.fixed === "No"), were = no.filter(k => k.fixed === "No").length, share = 1 - S.real.fixed
-  numbers("crowd", [[pct(100 * B.saysFixed), `of the AI residents say “fixed”. Real residents: ${pct(100 * S.real.fixed)}.`], [S.people - B.fixed.right, `of ${S.people} are wrong about their person: ${B.wrong["said fixed"]} one way, ${B.wrong["said not fixed"]} the other. The mistakes cancel out.`], [very(B.saysOverall), `are “very” satisfied or “very” unsatisfied. Real residents: ${very(S.real.overall)}. The AI is too mild.`]])
-  $("ruleText").replaceChildren(`When the AI said “not fixed”, it was right for ${were} of ${no.length} people. Chance gives ${Math.round(no.length * share)}, give or take ${Math.round(1.96 * Math.sqrt(no.length * share * (1 - share) * (S.people - no.length) / (S.people - 1)))}. On all ${S.people}, the AI was right ${B.fixed.right} times. Saying “fixed” every time: ${S.who.always.fixed.right}. `, el("b", `A simple rule, the most common past answer for that kind of request: ${S.who.simple.fixed.right}.`))
+  const C = D.crowd
+  numbers("crowd", [[C.fixed + "%", `of the AI residents say “fixed”. Real residents: ${C["really fixed"]}%.`], [C.wrong, `of ${S.people} are wrong about their person: ${C["one way"]} one way, ${C["the other"]} the other. The mistakes cancel out.`], [C.very + "%", `are “very” satisfied or “very” unsatisfied. Real residents: ${C["really very"]}%. The AI is too mild.`]])
+  $("ruleText").replaceChildren(`When this AI said “not fixed”, it was right for ${C.rightly} of ${C.called} people (chance: ${C.luck}, give or take ${C["give or take"]}). On all ${S.people}, it was right ${S.who.blind.fixed.right} times. Saying “fixed” every time: ${S.who.always.fixed.right}. The AI with past answers: ${S.who.briefed.fixed.right}. `, el("b", `A simple rule, the most common past answer for that kind of request: ${S.who.simple.fixed.right}.`))
   seat() }
 </script>
 </body>

@@ -14,7 +14,7 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 - **"On time" and "fixed" are two different things.** They are 33 points apart on average, over 29 types of request. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
-- **With 50 real answers, a simple list beats the AI.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. This is one city and one model, tested once, after the exam.
+- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. With 50 answers, its lead comes from one type of request, bulky item pickup. An AI with the same answers was not tested. This is one city and one model, tested once, after the exam.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 - **Your own file.** Drop a CSV with three columns and get the same view for your customers. The file stays in the browser.
 

@@ -58,14 +58,18 @@ def in_a_row(d):
     return p.kind.to_numpy(), p.overall.isin(LEVELS[2:]).to_numpy(float)
 
 
-def curve(kinds, unhappy, rows, given, sizes=(10, 20, 50, 100, 200, 500, 1000, 2000, 3000), starts=200):
-    """The simple list after n answers in a row, from many starting points, against the two saved AI versions."""
+def curve(kinds, unhappy, rows, given, sizes=(10, 20, 50, 100, 200, 500, 1000, 2000, 3000), starts=200, big="Bulky item pickup"):
+    """The simple list after n answers in a row, from many starting points, against the two saved AI versions. Then the same without the biggest type."""
     p, ai = pd.DataFrame(rows), {v: s["value"] for v, s in score(rows, given)["auc"].items() if v in "AB"}
     sad, best = p.overall.isin(LEVELS[2:]).to_numpy(), pd.DataFrame(given["B"]).chance.to_numpy()
     assert ai["B"] > ai["A"]  # the lead is measured against the better AI version
     pairs = lambda s: (s[sad][:, None] > s[~sad]) + .5 * (s[sad][:, None] == s[~sad])  # a line per unhappy resident, a column per other one
-    times = [np.bincount(np.random.default_rng(i).integers(0, len(p), len(p)), minlength=len(p)) for i in range(2000)]
+    # Two kinds of resamples, as in score(): how many times each resident is drawn, alone or with all the others of the same type
+    names, kind = np.unique(p.kind, return_inverse=True)
+    times = lambda size: [np.bincount(np.random.default_rng(i).integers(0, size, size), minlength=size) for i in range(2000)]
+    by_resident, by_type, rest = times(len(p)), [w[kind] for w in times(len(names))], (p.kind != big).to_numpy(int)
     mean = lambda table, w: w[sad] @ table @ w[~sad] / (w[sad].sum() * w[~sad].sum())
+    span = lambda table, draws: np.percentile([mean(table, w) for w in draws], [2.5, 97.5]).tolist()
     out = []
     for n in sizes:
         lists = []
@@ -74,10 +78,13 @@ def curve(kinds, unhappy, rows, given, sizes=(10, 20, 50, 100, 200, 500, 1000, 2
             lists.append(pairs(p.kind.map(share(kinds[k:k + n], u, u.mean())).fillna(u.mean()).to_numpy()))
         lead = np.mean(lists, axis=0) - pairs(best)
         out.append({"answers": n, "auc": np.mean(lists), "band": np.percentile([t.mean() for t in lists], [10, 90]).tolist(),
-                    "lead over the better AI": np.percentile([mean(lead, w) for w in times], [2.5, 97.5]).tolist()})
+                    "lead over the better AI": span(lead, by_resident), "lead, range over types": span(lead, by_type),
+                    f"without {big.lower()}": {"auc": mean(np.mean(lists, axis=0), rest), "lead over the better AI": span(lead, [w * rest for w in by_resident])}})
     ahead = [r["band"][0] > ai["B"] and r["lead over the better AI"][0] > 0 for r in out]
-    return {"AI plays the resident": ai["A"], "AI gives the odds": ai["B"], "past answers": len(kinds),
-            "ahead from": next((r["answers"] for i, r in enumerate(out) if all(ahead[i:])), None), "curve": out}
+    wide = [a and r["lead, range over types"][0] > 0 for a, r in zip(ahead, out)]
+    first = lambda ok: next((r["answers"] for i, r in enumerate(out) if all(ok[i:])), None)
+    return {"people": len(p), "AI plays the resident": ai["A"], "AI gives the odds": ai["B"], f"AI gives the odds, without {big.lower()}": mean(pairs(best), rest), "past answers": len(kinds),
+            "ahead from": first(ahead), "ahead from, types drawn again too": first(wide), "curve": out}
 
 
 def rounded(out):

@@ -37,14 +37,25 @@ def line(name, city, d):
             "days": whole(d.days.median()), "plan": whole(d.plan_days.median()), "tickets": hundred(d)}
 
 
+def crowd(survey):
+    """The AI that saw only the request: close to the real residents as a group, wrong about many of them one by one."""
+    cards, real, ai = survey["cards"], survey["real"], survey["who"]["blind"]
+    very = lambda o: whole(100 * (o["Very Satisfied"] + o["Very Unsatisfied"]))
+    called, n, share = [c["fixed"] for c in cards if c["blind"]["fixed"] == "No"], len(cards), 1 - real["fixed"]
+    k = len(called)
+    return {"fixed": whole(100 * ai["saysFixed"]), "really fixed": whole(100 * real["fixed"]), "very": very(ai["saysOverall"]), "really very": very(real["overall"]),
+            "wrong": n - ai["fixed"]["right"], "one way": ai["wrong"]["said fixed"], "the other": ai["wrong"]["said not fixed"], "called": k, "rightly": called.count("No"),
+            "luck": whole(k * share), "give or take": whole(1.96 * (k * share * (1 - share) * (n - k) / (n - 1)) ** .5)}
+
+
 if __name__ == "__main__":
-    d = load()
+    d, survey = load(), json.loads(Path("page/residents.json").read_text())
     kinds = [line(NAMES[k], k, g) for k, g in d.groupby("sr_type_desc") if len(g) >= MIN_ANSWERS]
     data = {"all": line("All requests", "", d), "kinds": sorted(kinds, key=lambda k: k["fixed"] - k["onTime"]),
             "years": [{"year": int(y)} | {k: v for k, v in line("", "", g).items() if k in ("n", "onTime", "fixed")}
                       for y, g in d[d.sr_type_desc == "METAL FURNITURE, SPEC COLLECTN"].groupby("year") if y > 2015],
             "calls": json.loads(Path("page/calls.json").read_text()),
-            "survey": json.loads(Path("page/residents.json").read_text()), "exam": json.loads(Path("page/exam.json").read_text()), "after": json.loads(Path("page/after.json").read_text()),
+            "points": whole(sum(abs(k["onTime"] - k["fixed"]) for k in kinds) / len(kinds)), "crowd": crowd(survey), "survey": survey, "exam": json.loads(Path("page/exam.json").read_text()), "after": json.loads(Path("page/after.json").read_text()),
             "learn": json.loads(Path("residents/odds-curve.json").read_text())}
     page = Path("page/template.html").read_text().replace("/*DATA*/null", json.dumps(data)).replace("/*OWN*/", Path("page/own.js").read_text())
     Path("page/index.html").write_text(page)
