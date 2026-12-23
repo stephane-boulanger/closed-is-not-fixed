@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Closed is not fixed</title>
+<meta property="og:title" content="Closed is not fixed">
+<meta property="og:description" content="A city says a request is closed. Is the problem fixed? Guess, then see 25,104 real answers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stephane-boulanger.github.io/closed-is-not-fixed/">
+<meta property="og:image" content="https://raw.githubusercontent.com/stephane-boulanger/closed-is-not-fixed/main/docs/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="25,104 real survey answers from Cincinnati. 76% of the requests were closed on time, but residents say 31% were not fixed. Can AI tell which ones?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23cf4a0a'/><path d='M0 17V7a7 7 0 0 1 7-7h10z' fill='%231d5fc4'/><path d='M12 13l11 11M23 13L12 24' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>">
 <style>
@@ -18,7 +24,7 @@
       <p id="lead"></p>
       <label for="kind">Or see any type of request</label>
       <select id="kind" autocomplete="off"><option value="">Two types to guess first</option></select>
-      <p class="links" style="font-size:16px"><a href="#ai-residents">Watch 240 AI residents take the survey</a>, or <a href="#your-file">make a call list</a></p>
+      <p class="links" style="font-size:16px"><a href="#your-file">Make a call list from your own file</a>, or <a href="#ai-residents">watch AI answer for 240 residents</a></p>
     </div>
     <div class="board" id="board">
       <h3 id="title"></h3>
@@ -40,24 +46,6 @@
       <svg id="map" role="img" aria-label="29 types of request: share closed on time, across, against share fixed, up. The same figures are in a table on the page How we tested."></svg>
       <div><h3>Closed on time, mostly not fixed</h3><p class="soft" style="font-size:15px">Share closed on time, then share fixed</p><ol class="seven" id="seven"></ol><p id="picked" aria-live="polite"></p><p style="font-size:15px;margin-top:10px"><a href="how.html#table" target="_blank" rel="opener">See all 29 types in a table</a></p></div>
     </div>
-  </section>
-
-  <section id="ai-residents">
-    <h2>The AI sounds right. Is it?</h2>
-    <p>Many people never answer a survey. Could AI answer for them? 240 AI residents each took the place of a real person who did answer. The AI saw the request, never the real answers.</p>
-    <div class="board room" id="room">
-      <div class="facts" id="facts" aria-live="polite" aria-atomic="true"></div>
-      <div class="two">
-        <div class="seat ai" id="ai" aria-live="polite" aria-atomic="true"><h3>AI resident</h3><q id="why"></q><dl class="said" id="aiSaid"></dl></div>
-        <div class="seat real shut" id="real" aria-live="polite"><h3>Real resident</h3><div class="say-it" id="sayIt" role="group" aria-labelledby="sayText"><p id="sayText">Your turn: what did this person say?</p><button class="main" data-say="Yes" type="button">Fixed</button><button class="main" data-say="No" type="button">Not fixed</button></div><p class="big" id="truth"></p><dl class="said" id="realSaid"></dl><p class="match" id="match"></p></div>
-      </div>
-      <div class="bar"><button class="plain-btn" id="all" type="button"></button><button class="main" id="open" type="button"></button><span class="tally" id="tally"></span></div>
-      <div class="strip" id="strip" role="img"></div>
-      <div class="legend"><span><i class="key" style="background:var(--ink)"></i>AI right on “fixed”</span><span><i class="key open"></i>AI wrong</span></div>
-    </div>
-    <h3 class="sub">A simple rule does better</h3>
-    <div class="three" id="right"></div>
-    <p id="groupText" style="margin-top:22px"></p>
   </section>
 
   <section id="your-file">
@@ -82,6 +70,25 @@
       <details id="ownTypes" hidden><summary id="ownSee"></summary><p class="soft" id="ownOrder"></p>
         <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table><p class="soft">“Likely between” should be right about 9 times in 10, over all types.</p></details>
     </div>
+  </section>
+
+  <section id="ai-residents">
+    <h2>The AI sounds right. Is it?</h2>
+    <p>Many people never answer a survey. Could AI answer for them? We tried it with 240 real people who did answer. Four AI agents answered for 60 of them each. They saw the requests, never the real answers.</p>
+    <div class="board room" id="room">
+      <div class="facts" id="facts" aria-live="polite" aria-atomic="true"></div>
+      <div class="two">
+        <div class="seat ai" id="ai" aria-live="polite" aria-atomic="true"><h3>AI resident</h3><q id="why"></q><dl class="said" id="aiSaid"></dl></div>
+        <div class="seat real shut" id="real" aria-live="polite"><h3>Real resident</h3><div class="say-it" id="sayIt" role="group" aria-labelledby="sayText"><p id="sayText">Your turn: what did this person say?</p><button class="main" data-say="Yes" type="button">Fixed</button><button class="main" data-say="No" type="button">Not fixed</button></div><p class="big" id="truth"></p><dl class="said" id="realSaid"></dl><p class="match" id="match"></p></div>
+      </div>
+      <div class="bar"><button class="plain-btn" id="all" type="button"></button><button class="main" id="open" type="button"></button><span class="tally" id="tally"></span></div>
+      <div class="strip" id="strip" role="img"></div>
+      <div class="legend"><span><i class="key" style="background:var(--ink)"></i>AI right on “fixed”</span><span><i class="key open"></i>AI wrong</span></div>
+    </div>
+    <h3 class="sub">A simple rule does better</h3>
+    <div class="three" id="right"></div>
+    <p class="soft" style="margin-top:14px">The AI was told to answer as one person, not to give the most common answer. That makes the simple rule harder to beat.</p>
+    <p id="groupText" style="margin-top:22px"></p>
   </section>
 
   <section>

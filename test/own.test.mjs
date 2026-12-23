@@ -268,11 +268,11 @@ test("types differ only when chance cannot easily explain the gaps", () => {
   let wrong = 0; for (let i = 0; i < 400; i++) { shuffle(answers, dice); let at = 0; wrong += typesDiffer(real.map(k => ({ n: k.n, open: answers.slice(at, at += k.n).filter(Boolean).length }))) }
   assert.ok(wrong <= 12, `${wrong} of 400 shuffled files`)
 })
-test("the test of the order says for whom and for how many calls it holds, then how it was made, with a figure from 1,000 answers only", () => {
-  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], told = (finds, here = "") => `If you call one in ten of the customers with no clear answer${here}, this order should ${finds} random calls. We tested it on half of your answers.`
-  assert.equal(testedOn(kinds(300), 3800), told("find about 2.3 times as many “not fixed” as", " (380 here)")); assert.equal(testedOn(kinds(300), 14), told("find about 2.3 times as many “not fixed” as")) // one call: no number
-  assert.equal(testedOn(kinds(100), 0), told("find more “not fixed” than")); assert.match(testedOn(kinds(40), 3800), /cannot be tested on your own file\.$/)
-  assert.equal(testedOn(flat, 0), told("do no better than"))
+test("the test of the order says how it was made and what it found, then how many calls that means here, with a figure from 1,000 answers only", () => {
+  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], told = (found, here = "") => `We tested this order on half of your answers, with one call for ten customers: it ${found} random calls.${here}`
+  assert.equal(testedOn(kinds(300), 3800), told("found about 2.3 times as many “not fixed” as", " For your customers with no clear answer, one in ten is 380 calls.")); assert.equal(testedOn(kinds(300), 14), told("found about 2.3 times as many “not fixed” as")) // one call: no number
+  assert.equal(testedOn(kinds(100), 0), told("found more “not fixed” than")); assert.match(testedOn(kinds(40), 3800), /cannot be tested on your own file\.$/)
+  assert.equal(testedOn(flat, 0), told("did no better than"))
 })
 test("the test of the list never uses the answers it hides: with answers at random, it finds no gain", () => {
   const dice = random(5); let total = 0
@@ -348,7 +348,7 @@ test("the page opens the sample on 600 calls, and saves the calls that it shows"
   type(2.6); assert.equal($("callsN").value, 3); const [onTime] = $("choices").kids[1].kids; onTime.selectedIndex = 0; onTime.onchange(); assert.equal($("callsN").value, 3) // the corrected number stays when a choice changes
 })
 test("the test of the order and the bold line are there only when a call goes to a customer with no clear answer", async () => {
-  const { $, read, type, bold, plain, drop } = visitor(), proof = /^If you call one in ten of the customers with no clear answer \(380 here\), this order should find about 1\.9 times as many “not fixed” as random calls\. We tested it on half of your answers\. Customers who did not answer may differ\.$/; $("sample").onclick()
+  const { $, read, type, bold, plain, drop } = visitor(), proof = /^We tested this order on half of your answers, with one call for ten customers: it found about 1\.9 times as many “not fixed” as random calls\. For your customers with no clear answer, one in ten is 380 calls\. Customers who did not answer may differ\.$/; $("sample").onclick()
   assert.match(read("ownWhy"), proof); assert.equal(bold(), "All 122 are “Damaged item”: look at the process, not only at the calls."); assert.equal(plain(), " “Lost gift card” may be as bad, with only 22 answers.")
   for (const n of [100, 478]) { type(n); assert.deepEqual([read("ownWhy"), bold()], ["", ""]) }
   type(479); assert.match(read("ownWhy"), proof); assert.equal(bold(), "It is “Damaged item”.")

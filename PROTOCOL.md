@@ -282,3 +282,9 @@ A trial of this range on three fictional sets of types was seen before this rule
 - **Also on the second page only:** the 33 points between "on time" and "fixed" inside one type, and the finding that requests closed on time are not called fixed more often than late ones of the same type.
 - **Still on the first page:** the AI is too mild (45 % "very" satisfied or "very" unsatisfied, against 75 % of the real residents), next to the figures where it looks right. The last card gives the result of each test, good or bad.
 - **Off both pages.** The button that showed the AI with past answers, person by person. Its 240 answers stay in `residents/answers.json`.
+
+### Changed after three fresh readers, 2026-12-23 (no new result; no figure above changes)
+- **The number of agents is next to the number of people.** Both pages now say that four AI agents answered for 60 people each, and that the AI was told to answer as one person, which makes a simple rule harder to beat. Before, the first page gave the 60 at its end only, and the reason on the second page only.
+- **The 1.9 times** is now told in the past, as the result of a test on half of the visitor's answers. "Should find" read like a forecast for the customers who did not answer. The calculation is the same.
+- **The call list comes before the AI residents**, on the page and in its first links.
+- **Not changed:** the calculations, the saved results, the AI answers, and the figures inside the two pages.

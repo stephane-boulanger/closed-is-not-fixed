@@ -192,11 +192,11 @@ function timesRandom(kinds, share) {
   return found / rounds / calls / (sum(kinds, "open") / n)
 }
 
-// That test in words: where it applies, then how it was made. PROTOCOL.md explains the 1,000
+// That test in words: how it was made, what it found, then how many calls that means here. PROTOCOL.md explains the 1,000
 function testedOn(kinds, silent) {
   const n = sum(kinds, "n"), calls = Math.round(silent / 10); if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
-  const times = timesRandom(kinds, .1), finds = times < 1.05 ? "do no better than" : n < 1000 ? "find more “not fixed” than" : `find about ${times.toFixed(1)} times as many “not fixed” as`
-  return `If you call one in ten of the customers with no clear answer${calls > 1 ? ` (${many(calls)} here)` : ""}, this order should ${finds} random calls. We tested it on half of your answers.`
+  const times = timesRandom(kinds, .1), found = times < 1.05 ? "did no better than" : n < 1000 ? "found more “not fixed” than" : `found about ${times.toFixed(1)} times as many “not fixed” as`
+  return `We tested this order on half of your answers, with one call for ten customers: it ${found} random calls.${calls > 1 ? ` For your customers with no clear answer, one in ten is ${many(calls)} calls.` : ""}`
 }
 
 const named = list => `“${list[0].name}”` + (list.length > 2 ? ` and ${list.length - 1} others` : list.length === 2 ? ` and “${list[1].name}”` : "")

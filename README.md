@@ -2,21 +2,22 @@
 
 **A city says a request is closed. Is the problem fixed? In 25,104 real survey answers from Cincinnati, 76% of the requests were closed on time. But for 31% of all the requests, the resident said "not fixed".**
 
+**[Open the page](https://stephane-boulanger.github.io/closed-is-not-fixed/)** and guess first. There is nothing to install, and the page sends nothing.
+
 The requests are about litter, potholes, missed trash and more, from October 2015 to August 2021. This project shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents. **The simple rule is hard to beat.**
 
-![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. Last, with a fictional file, one more guess ends on 100 squares: 32 were closed on time and are not fixed. Then the call list opens](docs/demo.gif)
+I worked on customer surveys at AXA Banque and SNCF Connect. This is a personal project about one question behind such surveys: the case is closed, but is the problem fixed?
 
-*First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, and a fictional file: one more guess, then its call list.*
+![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. A fictional file gives one more guess: of 100 requests, 32 were closed on time and are not fixed. Then its call list opens](docs/demo.gif)
 
-**Try it:** download this repository (**Code**, then **Download ZIP**), unzip it, and open `page/index.html` in a browser. There is nothing to install, and the page sends nothing. `page/how.html`, linked at the end, shows how we tested: the forecast, the simple list, machine learning and the AI residents.
+*First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then a fictional file: one more guess, then its call list. Last, the AI residents.*
 
 ## What it shows
 
 - **"On time" and "fixed" are two different things.** Inside one type of request, they are 33 points apart on average, over 29 types. Either one can be higher. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
-- **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
-- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. The rule we wrote first said 50 answers, but there the lead comes from one type of request, bulky item pickup. After a review, we asked for a stricter test: 1,000 answers only just pass it, and 2,000 pass it clearly. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
+- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many you can call. You get your own lines back in order: the customers who said "not fixed" first, then those with no clear answer, worst types first. When an answer is unclear, such as "Mostly", the page asks what it means. The file stays in the browser.
+- **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. Four agents did this, for 60 people each. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
-- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many you can call. You get one list of your own lines: the customers who said "not fixed" first, then those with no clear answer, worst types first. When an answer is not a clear yes, no or score, such as "Mostly", the page asks what it means before it counts anything. A type with few answers is pulled towards the average. If the types do not clearly differ, the page lists only those who said "not fixed". From 30 clear answers, the page also shows them as 100 squares. If your file says what was closed on time, you guess first, or skip to the list. The file stays in the browser.
 
 ## Results
 
@@ -28,6 +29,12 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 **The simple list is still the safer choice.** Machine learning found 10.7% more unhappy residents, but almost all of that gain came from June to September. In earlier years, the same comparison ran from 4.5% fewer to 7.9% more.
 
+<details><summary>One more test: how many real answers does the simple list need?</summary>
+
+**With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. The rule we wrote first said 50 answers, but there the lead comes from one type of request, bulky item pickup. After a review, we asked for a stricter test: 1,000 answers only just pass it, and 2,000 pass it clearly. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
+
+</details>
+
 ## How the test works
 
 1. **Learn** from requests closed between October 2015 and August 2021.
@@ -38,7 +45,7 @@ Only 64 seconds separate these two commits: the script was ready, so opening the
 
 [`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year.
 
-## How the AI agents were run
+<details><summary><b>How the AI agents were run</b></summary>
 
 - **240 people, 8 agents.** Each agent read one sheet of 60 residents and gave one answer per resident, all 60 in one reply. Four agents saw the requests only. The other four saw the same requests with past answers.
 - **480 other people, 16 agents.** Eight agents played the residents, as above. The other eight read the same sheets and gave the odds that each resident is unhappy.
@@ -46,11 +53,13 @@ Only 64 seconds separate these two commits: the script was ready, so opening the
 - **The rules came first.** The rule and the instructions were saved before any answer: [`1456b8d`](../../commit/1456b8d) for the 240 people, [`8616edc`](../../commit/8616edc) and [`64a0442`](../../commit/64a0442) for the 480.
 - **What you can check.** [`residents/`](residents) holds the instructions, the sheets of the 240 people, every answer, and one short record per agent. The full logs are private, so what each agent opened is my word only.
 
+</details>
+
 **Stack:** Python, pandas, scikit-learn, and two HTML pages with no library.
 
 ## Run it
 
-The pages need no install. To run the tests, you need Python 3.12 or newer, and Node (tested with Python 3.14 and Node 24). In the downloaded folder:
+To keep a copy of the page, download this repository (**Code**, then **Download ZIP**) and open `page/index.html`. To run the tests, you need Python 3.12 or newer, and Node (tested with Python 3.14 and Node 24):
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
