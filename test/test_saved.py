@@ -6,10 +6,12 @@ import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pytest
+from pandas import read_csv
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -111,7 +113,22 @@ def test_the_readme_counts_the_agents_and_their_residents():
         assert re.search(rf"\*\*{people} (other )?people, {len(agents)} agents\.\*\*", text("README.md")), (
             name
         )
-    assert "Each agent read one sheet of 60 residents" in text("README.md")
+    # what the words rest on: four and four, then eight and eight
+    kinds = [
+        Counter(a["agent"].split("-")[0] for a in read(f"residents/{name}.json")["agents"])
+        for name in ("run", "odds-run")
+    ]
+    assert kinds == [{"blind": 4, "briefed": 4}, {"A": 8, "B": 8}]
+    for sentence in (
+        "Each agent read one sheet of 60 residents and gave one answer per resident, all 60 in one reply.",
+        "Four agents saw the requests only. The other four saw the same requests with past answers.",
+        "Eight agents played the residents, as above. The other eight read the same sheets and gave the odds",
+        # the facts of the sheets are checked in the test above
+        "type of request, month, app or website, days to close, days allowed. Never the real answer, a request number or an address.",
+        f"[4 agents on {len(read_csv(ROOT / 'residents/first-test.csv'))} other requests](residents/FIRST-TEST.md)",
+    ):
+        assert sentence in text("README.md"), sentence
+    assert text("residents/FIRST-TEST.md").split("\n\n")[1].startswith("Four agents (Claude Sonnet 5.6)")
 
 
 def test_the_readme_gives_the_saved_figures():
@@ -165,8 +182,8 @@ def test_the_readme_gives_the_saved_figures():
         f"Inside one type of request, they are {whole(points)} points apart on average, over {types} types. Either one can be higher",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
         f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
-        f"{enough:,} answers only just pass our test, and {clear:,} pass it clearly",
-        f"With {data['learn']['ahead from']} answers, its lead comes from one type of request, bulky item pickup",
+        f"The rule we wrote first said {data['learn']['ahead from']} answers, but there the lead comes from one type of request, bulky item pickup",
+        f"After a review, we asked for a stricter test: {enough:,} answers only just pass it, and {clear:,} pass it clearly",
         f'in place of {n} real people. Knowing only the request, it was right {right["blind"]} times; saying "fixed" every time is right {right["always"]} times',
         f"fell {in_range}. The ranges are wide: about {side} points on each side",
         f"Forecast off by **{f['mean error']} points** on average. One average for the whole city: {f['mean error, city average']} | At most half of {f['mean error, city average']}, and 80% of the ranges right: **both met**",
@@ -222,6 +239,13 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     }
     assert "wrong for one person in three</h3>" in text("page/template.html")
     assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
+    for sentence in (  # what a visitor needs to read these figures
+        "how often is the unhappy one ranked first? A tie counts as half.",
+        'Our first rule said ${C["ahead from"]} answers',
+        "only just pass our stricter test, added after a review",
+        "of the ${many(D.all.n)} requests with an answer were closed on time",
+    ):
+        assert sentence in text("page/template.html"), sentence
     fixed_more = sum(k["fixed"] > k["onTime"] for k in data["kinds"])
     drawn = sum(k["n"] for k in data["kinds"])
     for sentence in (
@@ -259,11 +283,13 @@ def test_the_history_shows_the_forecast_before_the_exam_and_the_rules_before_the
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     holds = lambda commit, name: git("cat-file", "-e", f"{commit}:{name}").returncode == 0
     same = lambda commit, name: git("show", f"{commit}:{name}").stdout == text(name)
-    saved, opened, play, odds, last_rule = commits = re.findall(
-        r"\]\(\.\./\.\./commit/(\w+)\)", text("README.md")
-    )
-    if not shutil.which("git") or not all(holds(c, "PROTOCOL.md") for c in commits):
+    links = re.findall(r"\[`(\w+)`\]\(\.\./\.\./commit/(\w+)\)", text("README.md"))
+    saved, opened, play, odds, last_rule = commits = [commit for _, commit in links]
+    assert all(label == commit for label, commit in links)
+    if not shutil.which("git") or not (ROOT / ".git").exists():
         pytest.skip("no git history here, as in a ZIP")
+    lost = [c for c in commits if not holds(c, "PROTOCOL.md")]
+    assert not lost, f"the README links to commits that this history does not hold: {lost}"
     assert (
         same(saved, "page/forecast.json")
         and holds(saved, "src/exam.py")
@@ -275,3 +301,10 @@ def test_the_history_shows_the_forecast_before_the_exam_and_the_rules_before_the
     assert same(play, "residents/PROMPT.md") and not holds(play, "page/residents.json")
     for c in (odds, last_rule):
         assert same(c, "residents/PROMPT-ODDS.md") and not holds(c, "residents/odds-answers.json")
+
+
+def test_the_site_is_one_file_put_online_by_hand():
+    flow = text(".github/workflows/pages.yml")
+    assert re.search(r"^on:\n  workflow_dispatch:.*\n\n", flow, re.M)  # no other start
+    assert re.findall(r"^ +- run: (.*)", flow, re.M) == ["mkdir site && cp page/index.html site/"]
+    assert re.findall(r"^ +path: (.*)", flow, re.M) == ["site"]

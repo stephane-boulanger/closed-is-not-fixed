@@ -14,7 +14,7 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 - **"On time" and "fixed" are two different things.** Inside one type of request, they are 33 points apart on average, over 29 types. Either one can be higher. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
-- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. 1,000 answers only just pass our test, and 2,000 pass it clearly. With 50 answers, its lead comes from one type of request, bulky item pickup. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
+- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. The rule we wrote first said 50 answers, but there the lead comes from one type of request, bulky item pickup. After a review, we asked for a stricter test: 1,000 answers only just pass it, and 2,000 pass it clearly. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 - **A call list from your own file.** Drop a CSV of closed requests, answered or not. You get two lists made of your own lines: the customers who said "not fixed", then those with no clear answer, worst types first. If the types do not clearly differ, the page says so and gives no second list. The file stays in the browser.
 
@@ -40,7 +40,7 @@ Only 64 seconds separate these two commits: the script was ready, so opening the
 
 ## How the AI agents were run
 
-- **240 people, 8 agents.** Each agent read one sheet of 60 residents and answered for them one by one. Four agents saw the requests only. The other four saw the same requests with past answers.
+- **240 people, 8 agents.** Each agent read one sheet of 60 residents and gave one answer per resident, all 60 in one reply. Four agents saw the requests only. The other four saw the same requests with past answers.
 - **480 other people, 16 agents.** Eight agents played the residents, as above. The other eight read the same sheets and gave the odds that each resident is unhappy.
 - **What an agent received.** Its instructions and its sheet: type of request, month, app or website, days to close, days allowed. Never the real answer, a request number or an address. Each session also loaded general text, such as my working instructions, an index of my private notes and lists of tools. A search found no survey result in it.
 - **The rules came first.** The rule and the instructions were saved before any answer: [`1456b8d`](../../commit/1456b8d) for the 240 people, [`8616edc`](../../commit/8616edc) and [`64a0442`](../../commit/64a0442) for the 480.
@@ -66,7 +66,7 @@ sh src/download.sh
 sh src/check.sh   # a few minutes, ends with "all identical"
 ```
 
-The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py`.
+The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py` (it needs the city's file: `sh src/download.sh`).
 
 <details><summary>What each script in <code>src/</code> does</summary>
 
