@@ -1,6 +1,8 @@
 """A small fictional survey with a trap: every answer changes on the day the past must stop."""
+import json
 import runpy
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +11,7 @@ import pytest
 
 SRC = Path(__file__).parents[1] / "src"
 sys.path.insert(0, str(SRC))
+import exam
 import forecast
 import gap
 import residents
@@ -25,7 +28,8 @@ def city(tmp_path, monkeypatch):
         date_closed=day.strftime("%Y-%m-%d"), planned_end_date=day.strftime("%Y-%m-%d"), csr_svy_rslvd=np.where(before, "Yes", "No"),
         csr_svy_ovall_satisfied=np.where(before, "Very Satisfied", "Very Unsatisfied"))
     d.iloc[:3, d.columns.get_loc("csr_svy_ovall_satisfied")] = ["Satisfied", "Unsatisfied", "Very Unsatisfied"]
-    (tmp_path / "data/raw").mkdir(parents=True)
+    for folder in ("data/raw", "page", "residents"):
+        (tmp_path / folder).mkdir(parents=True)
     d.to_csv(tmp_path / "data/raw/survey.csv", index=False)
     monkeypatch.chdir(tmp_path)
     runpy.run_path(str(SRC / "prepare.py"), run_name="__main__")
@@ -54,6 +58,44 @@ def test_the_briefing_holds_no_answer_from_the_tested_months(city):
     first = residents.first_ai_test(pd.read_csv("data/work/learn.csv", dtype=str)).sr_number
     who = residents.people(d)
     assert len(who) == 240 and not who.sr_number.isin(first).any()
+    assert residents.PAST_END < residents.WINDOW[0] <= who.date_closed.min()
+
+
+def test_the_simple_rule_does_not_know_the_real_answers(city, monkeypatch):
+    """Everybody said yes before, and everybody says no in the tested months: a rule that only knows the past is always wrong."""
+    Path("residents/answers.json").write_text(json.dumps({"blind": [{"id": i, "fixed": "No", "overall": "Unsatisfied"} for i in range(1, 241)]}))
+    monkeypatch.setattr(sys, "argv", ["residents.py", "score"])
+    runpy.run_path(str(SRC / "residents.py"), run_name="__main__")
+    who = json.loads(Path("page/residents.json").read_text())["who"]
+    assert (who["blind"]["fixed"]["right"], who["simple"]["fixed"]["right"]) == (240, 0)
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_the_list_and_the_trees_learn_only_from_requests_closed_a_month_before(city, monkeypatch):
+    """Run the scripts that compare them, with the slow parts replaced, and note the closing dates each one learns from, then ranks."""
+    seen = []
+    def noted(d):
+        seen.append(pd.to_datetime(d.date_closed))
+        return facts(d)
+    for part, stand_in in {"score.facts": noted, "score.trees": lambda x, y, new, **_: np.zeros(len(new)), "measure.called": lambda s, *_: np.ones(len(s), bool),
+                           "measure.interval": lambda *_: (0, 0), "measure.auc_inside": lambda *_: 0, "sklearn.metrics.roc_auc_score": lambda *_: 0,
+                           "gap.same_type_gap": lambda *_: (0, (0, 0)), "concurrent.futures.ProcessPoolExecutor": lambda n: ThreadPoolExecutor(1)}.items():
+        monkeypatch.setattr(part, stand_in)
+    pd.DataFrame({"id": range(1, 401), "chance": 50}).to_csv("residents/first-test.csv", index=False)
+    for script, runs in (("exam.py", 1), ("personas.py", 1), ("after.py", 6)):
+        seen.clear()
+        monkeypatch.setattr(sys, "argv", [script, "rehearse"])
+        runpy.run_path(str(SRC / script), run_name="__main__")
+        assert len(seen) == 2 * runs, script
+        for past, now in zip(seen[::2], seen[1::2]):
+            assert now.min() - past.max() > pd.Timedelta(days=30), script
+
+
+def test_the_forecast_fails_when_a_quarter_of_the_ranges_miss():
+    """Four types, half of the residents say fixed. The mark written before is 80 % of the ranges."""
+    d = pd.DataFrame({"sr_type_desc": np.repeat(list("abcd"), 40), "fixed": [0, 1] * 80, "on_time": 1})
+    out = exam.forecasts([{"name": k, "city": k, "low": 55 if k == "a" else 45, "forecast": 50, "high": 60, "average": 20} for k in "abcd"], d)
+    assert (out["mean error"], out["ranges that held"], out["forecast passes"]) == (0, 3, False)
 
 
 def test_the_answer_never_changes_the_facts():

@@ -31,6 +31,15 @@ def test_the_page_is_built_from_the_saved_files():
     assert [data["exam"], data["survey"], data["after"], data["calls"]] == [exam, survey, read("page/after.json"), read("page/calls.json")]
 
 
+def test_every_type_on_the_page_matches_its_forecast_and_its_100_squares():
+    data, frozen = shown(), {t["name"]: t["forecast"] for t in forecast}
+    assert sorted(k["name"] for k in data["kinds"]) == sorted(frozen)
+    for k in [data["all"], *data["kinds"]]:
+        t, not_fixed = k["tickets"], 100 - k["fixed"]
+        assert abs(frozen.get(k["name"], not_fixed) - not_fixed) < .06, k["name"]
+        assert sum(t.values()) == 100 and abs(t["11"] + t["10"] - k["onTime"]) < .51 and abs(t["10"] + t["00"] - not_fixed) < .51, k["name"]
+
+
 def test_the_exam_used_the_saved_forecasts_and_the_marks_written_before():
     f, who = exam["forecasts"], exam["who to call"]
     assert [{k: t[k] for k in forecast[0]} for t in f["types"]] == forecast
@@ -49,7 +58,10 @@ def test_every_card_shows_the_answer_the_ai_gave():
 
 
 def test_each_agent_read_only_the_facts_shown_on_the_page():
-    agents = read("residents/run.json")["agents"]
+    run = read("residents/run.json")
+    agents, model = run["agents"], "{} {} {}.{}".format(*run["model"].title().split("-"))
+    assert sha(text("residents/PROMPT.md")) == run["prompt sha256"]
+    assert f"{model} answered the survey" in text("README.md") and f"Each AI agent ({model}) played" in text("page/index.html")
     assert [a["agent"] for a in agents] == [f"{name}-{k}" for name in given for k in (1, 2, 3, 4)]
     for a in agents:
         name, k = a["agent"].split("-")
@@ -58,6 +70,7 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
             facts = f"{c[name]['id']}. {c['kind']}. Sent in {c['month']} from the {c['sent']}. Closed {days(c['days'])}; the city allowed {c['plan']}."
             past = rf" Past answers, same kind: {c['past']}% said resolved; \d+% very satisfied, \d+% satisfied, \d+% unsatisfied, \d+% very unsatisfied\."
             assert re.fullmatch(re.escape(facts) + (past if name == "briefed" else ""), line), line
+        assert a["residents"] == f"{sheet.split('.')[0]} to {60 * int(k)}"
         assert (sha(sheet), sha(json.dumps(given[name][mine]))) == (a["sheet sha256"], a["answers sha256"])
 
 
@@ -66,29 +79,35 @@ def test_the_readme_gives_the_saved_figures():
     litter = next(k for k in data["kinds"] if k["name"] == "Litter on private property")
     (on_time, open_), (litter_on_time, litter_open) = ((whole(k["onTime"]), whole(100 - k["fixed"])) for k in (data["all"], litter))
     n, right = survey["people"], {k: v["fixed"]["right"] for k, v in survey["who"].items()}
-    in_range, more = f"range for {f['ranges that held']} of {f['scored']} types of request", f"{100 * who['trees find more by']:.1f}%"
+    in_range, more = f"inside the forecast range for {f['ranges that held']} of {f['scored']} types of request", f"{100 * who['trees find more by']:.1f}%"
     side = whole(np.mean([(t["high"] - t["low"]) / 2 for t in forecast]))
     trees, simple_list = (whole(who["found"][k]["10%"]) for k in ("trees", "rule"))
     past_years = [v for year, v in data["after"]["gain %"].items() if year.isdigit()]
-    assert f["forecast passes"] and who["model earns its place"] and survey["who"]["briefed"]["minus simple"][0] <= 0  # both met, just met, not met
+    summer, rest, top = data["after"]["extra, June to September"], data["after"]["extra, other months"], data["calls"]["top40"]
+    again = re.search(r"found the same figures: gain ([\d.]+) %", text("PROTOCOL.md"))[1]
+    # what the words rest on: both met, just met, not met, safer choice, almost all, below the simple list
+    assert f["forecast passes"] and who["model earns its place"] and survey["who"]["briefed"]["minus simple"][0] <= 0
+    assert min(past_years) < 0 and summer > 8 * rest and top["AI residents"] < top["rule, type"]
     for sentence in (
-        f"In {data['all']['n']:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests",
+        f"In {data['all']['n']:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests, the resident said \"not fixed\".",
+        "**The simple rule is hard to beat.**",
         # the text of the demo image, then its caption
         f"litter on private property, {litter_on_time} were closed on time. When the residents answer, {litter_open} turn orange: not fixed. Then {n} AI residents",
-        f"next to the real answers: {right['blind']} are right, against {right['always']} for saying",
-        f"{in_range}](docs/demo.gif)",
+        f"next to the real answers: {right['blind']} are right, against {right['always']} for saying \"fixed\" every time",
+        f"land {in_range}](docs/demo.gif)",
         f"private property: {litter_on_time}% closed on time, {litter_open}% not fixed",
         f"in place of {n} real people. Knowing only the request, it was right {right['blind']} times; saying \"fixed\" every time is right {right['always']} times",
-        f"{in_range}. The ranges are wide: about {side} points on each side",
+        f"fell {in_range}. The ranges are wide: about {side} points on each side",
         f"Forecast off by **{f['mean error']} points** on average. One average for the whole city: {f['mean error, city average']} | At most half of {f['mean error, city average']}, and 80% of the ranges right: **both met**",
         f"Which {who['calls']} of {who['requests']:,} residents",
         f"found by machine learning: **{trees}**. By a simple list, worst types first: **{simple_list}** | 10% more: **just met**",
         f"({n} people, March to August 2021) | Right answers from AI: **{right['blind']}**. From AI that saw past answers: **{right['briefed']}**",
         f"the most common past answer: **{right['simple']}** | AI with past answers clearly beats the rule: **not met**",
-        f"Machine learning found {more} more unhappy residents",
+        f"**The simple list is still the safer choice.** Machine learning found {more} more unhappy residents, but almost all of that gain came from June to September",
         f"from {-min(past_years)}% fewer to {max(past_years)}% more",
         f"The {on_time}% and the {open_}% stop in August 2021. In the sealed year, {whole(sealed['on time'])}% of the requests were closed on time, and {whole(sealed['not fixed'])}% were not fixed",
-        f"more unhappy residents, against {more} here",
+        "on 400 other requests, also scored below the simple list",
+        f"machine learning found {again}% more unhappy residents, against {more} here",
     ):
         assert sentence in readme, sentence
 

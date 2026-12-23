@@ -68,13 +68,22 @@ def test_the_wall_always_has_100_tickets_that_match_its_scores():
         assert t["11"] + t["10"] == whole(100 * d.on_time.mean()) and t["10"] + t["00"] == whole(100 * (1 - d.fixed.mean()))
 
 
-def test_page_and_evidence_carry_no_request_number_district_date_or_private_path():
+def test_files_carry_no_request_number_district_exact_date_or_private_path():
+    # exact dates and paths: only in the page and the evidence, because PROTOCOL.md holds the dates of the test
     import re
     from pathlib import Path
-    private = re.compile(r"SR\d{6}|20\d\d-\d\d-\d\d|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d|/(Users|home|private)/|"
-                         "WESTWOOD|PRICE HILL|HYDE PARK|NORTHSIDE|COLLEGE HILL", re.I)
-    files = [f for folder in ("page", "residents") for f in Path(folder).rglob("*") if f.suffix in {".html", ".js", ".json", ".md", ".txt", ".csv"}]
-    assert len(files) > 15 and not [(str(f), m[0]) for f in files if (m := private.search(f.read_text()))]
+    month = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?"
+    person = re.compile(r"SR\d{6}|\b(AVONDALE|BOND HILL|CALIFORNIA|CAMP WASHINGTON|CARTHAGE|CLIFTON|COLLEGE HILL|COLUMBIA TUSCULUM|CORRYVILLE|CUF|DOWNTOWN|EAST END|ENGLISH WOODS|"
+        r"EVANSTON|HARTWELL|HYDE PARK|KENNEDY HEIGHTS|LINWOOD|PRICE HILL|MADISONVILLE|MILLVALE|(MT\.?|MOUNT) (ADAMS|AIRY|AUBURN|LOOKOUT|WASHINGTON)|PADDOCK HILLS|FAIRMOUNT|"
+        r"NORTHSIDE|OAKLEY|OVER-THE-RHINE|PENDLETON|PLEASANT RIDGE|QUEENSGATE|RIVERSIDE|ROSELAWN|SAYLER PARK|SEDAMSVILLE|CUMMINSVILLE|SPRING GROVE VILLAGE|ROLL HILL|WALNUT HILLS|"
+        r"WEST END|WESTWOOD|WINTON HILLS)\b", re.I)
+    exact = re.compile(rf"20\d\d-\d\d-\d\d|\b\d{{1,2}}/\d{{1,2}}/(20)?\d\d\b|\b\d{{1,2}} {month} 20\d\d|\b{month} \d{{1,2}}(st|nd|rd|th)?,? 20\d\d|/(Users|home|private)/", re.I)
+    kept = {".html", ".js", ".json", ".md", ".txt", ".csv", ".py", ".sh"}
+    shown = [f for folder in ("page", "residents") for f in Path(folder).rglob("*") if f.suffix in kept]
+    others = [f for folder in (".", "src", "explore", "replica") for f in Path(folder).glob("*") if f.suffix in kept]
+    assert len(shown) > 15 and {"README.md", "PROTOCOL.md"} < {str(f) for f in others}
+    assert not [(str(f), m[0]) for f in shown + others if (m := person.search(f.read_text()))]
+    assert not [(str(f), m[0]) for f in shown if (m := exact.search(f.read_text()))]
 
 
 def test_survey_figures_match_the_cards():
