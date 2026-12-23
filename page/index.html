@@ -479,12 +479,12 @@ function guessAnswer(head, fits, isNps) {
 function guessColumns({ head, rows }) {
   const values = head.map((_, i) => valuesOf(rows, i)), size = i => values[i].length, few = i => size(i) > 0 && size(i) <= 12, used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(spaced(h)) && fits(i)); if (i >= 0) used.add(i); return i }
-  // Never a number of days. A title such as "target" needs a plain yes or no below it
+  // Never a number of days. A title with "target" needs a plain yes or no
   const isTime = i => few(i) && !values[i].some(isCode) && (!/deadline|target|délai|temps/i.test(head[i]) || values[i].some(v => YES.test(v) || NO.test(v)))
-  const time = take(/(^|[^a-z])([oi]n.?time|sla|late(?![a-z])|temps)|breach|overdue|deadline|target|délai/i, isTime), fixed = guessAnswer(head, i => few(i) && !used.has(i), (h, i) => NPS.test(h) && middle(values[i], h)?.length > 1)
-  used.add(fixed)
+  const limit = /\b([oi]n.?time|sla|late\b|temps)|breach|overdue|deadline|target|délai/i, time = take(limit, isTime), fixed = guessAnswer(head, i => few(i) && !used.has(i), (h, i) => NPS.test(h) && middle(values[i], h)?.length > 1)
+  used.add(fixed); while (take(limit, size) >= 0); // "SLA (hours)" is not a type
   const named = take(/type|cat[eé]g|reason|motif|subject|sujet|topic|service|produ[ci]t/i, size)
-  return { time, fixed, type: named >= 0 ? named : head.findIndex((h, i) => !used.has(i) && !/time|délai/i.test(h) && size(i) > 1 && size(i) <= 60) }
+  return { time, fixed, type: named >= 0 ? named : take(/^(?![^]*time)/i, i => size(i) > 1 && size(i) <= 60) }
 }
 
 const same = name => name.toLowerCase().replace(/\s+/g, " "), sum = (list, key) => list.reduce((t, x) => t + x[key], 0)
@@ -590,7 +590,7 @@ function likely(open, n) {
   return [middle - side, middle + side].map(v => 100 * v / (1 + z * z / n))
 }
 
-// Few answers, and a range that reaches the share of the worst type.
+// Few answers, and a range that reaches the worst share
 const asBad = (k, worst) => k.few && k.n >= NONE && !worst.few && likely(k.open, k.n)[1] >= 100 * worst.open / worst.n
 function alsoBad(calls, kinds) {
   const list = kinds.filter(k => asBad(k, kinds[0]) && !calls.some(l => l.type === k.name))

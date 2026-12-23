@@ -232,7 +232,17 @@ test("a title that only holds the letters of \"on time\", or a number of days, i
   for (const [title, ...values] of [["Resolution time (days)", 0, 1, 2, 3, 5, 7], ["Completion time", "Same day", "Later"], ["Translation needed", "Yes", "No"], ["Island", "Yes", "No"], ["Target group", "Home", "Business"], ["Délai (jours)", 1, 2, 3], ["SLA (hours)", 24, 48]]) assert.deepEqual(time(title, ...values), [undefined, ""], title)
   for (const title of ["Closed on time", "closedOnTime", "withinSLA", "closed_on_time", "Deadline met", "Dans les délais", "Clos à temps"]) assert.deepEqual(time(title, "Yes", "No"), [title, ""], title)
   for (const [title, ...values] of [["SLA status", "Met", "Missed"], ["is_late", "Yes", "No"], ["isLate", "Yes", "No"]]) assert.deepEqual(time(title, ...values), [title, values.join()]) // the title is clear, the answers are not: the page asks
-  assert.equal(guessColumns(readCsv("Resolution time (days),area,fixed\n2,a,yes\n3,b,no")).type, 1) // nor is it a type of request
+})
+test("a title that speaks of time is never taken as the type of request", () => {
+  for (const values of [[24, 48, 72], ["Met", "Missed", "Open"]]) {
+    const type = (...titles) => { const file = readCsv([[...titles, "fixed"], ...values.map((v, i) => [...titles.map(t => t === "closed on time" ? "yes" : v), i ? "yes" : "no"])].join("\n")); return file.head[guessColumns(file).type] }
+    for (const title of ["Resolution time (days)", "SLA (hours)", "Days late", "days_late", "daysLate", "Days overdue", "Target (days)", "Target group", "Deadline status", "Breach (hours)", "Service target (days)", "Délai (jours)", "Temps de résolution (h)"]) {
+      assert.equal(type(title, "Department"), "Department", title); assert.equal(type(title, "closed on time", "Department"), "Department", title)
+      assert.equal(type(title), undefined, title) // the page asks
+    }
+    assert.equal(type("SLA (hours)", "Days late", "Target (days)", "Department"), "Department")
+    for (const title of ["Template", "Latest team"]) assert.equal(type(title, "SLA (hours)"), title)
+  }
 })
 test("types differ only when chance cannot easily explain the gaps", () => {
   const kinds = (...list) => list.map(([open, n]) => ({ open, n })), { kinds: real } = guessed(sampleCsv()), answers = real.flatMap(k => Array.from({ length: k.n }, (_, i) => i < k.open)), dice = random(7)
