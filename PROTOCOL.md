@@ -163,3 +163,24 @@ Done after the exam, decides nothing about it. The page now takes every closed r
 - **"Likely between".** A 90 % Wilson interval. Pass mark: over types with at least 10 answers shown and 100 hidden, it holds the hidden share in 85 to 95 % of the cases.
 - **Reported without a pass mark:** the same figure when unhappy residents answer twice as often, or half as often, as the others.
 - **What this check cannot say.** The hidden residents did answer the survey. Customers who never answer may be different, in any file, and the page says so.
+
+### Result of this check (one city; done after the exam, decides nothing)
+25,104 answers, 600 draws at each size, computed right after the rule. "Real" is what the hidden residents of the same year said.
+
+| Answers shown | Page says "the types differ" | Same, once the answers are shuffled | Figure shown, average | Real, average | Within 0.3 of its real figure | "Likely between" holds |
+|---|---|---|---|---|---|---|
+| 200 | 98.2 % | 1.7 % | 1.92 | 2.01 | 54.5 % | 87.8 % |
+| 500 | 100 % | 1.3 % | 2.05 | 2.14 | 76.3 % | 87.9 % |
+| 1,000 | 100 % | 2.2 % | 2.14 | 2.18 | 88.7 % | 84.0 % |
+
+- **The warning: passed**, at each size.
+- **The figure: failed with 200 and with 500 answers, passed with 1,000.** The average is within 0.1 at each size, always a little too low, but one file can be far off. So the page gives the figure from 1,000 answers. From 200 to 999, it only says that the list found more than calling at random, when that is what its test on the file shows. Below 200, it says nothing about it.
+- **The list itself: passed.** It found more unhappy residents than calling at random in every draw where the page offered it.
+- **"Likely between": passed with 200 and 500 answers, just failed with 1,000** (84.0 %, for a mark of 85 %). The check was badly built: the hidden share is itself drawn from as few as 100 answers, so it moves too. See below.
+- **When unhappy residents answer more or less often than the others, the figure is wrong.** Twice as often, with 1,000 answers: shown 1.78, real 2.37. Half as often: shown 2.52, real 2.03. On average, the list still beats calling at random. This is why the page says that the customers who did not answer may differ.
+
+### Changed after this result, 2026-12-23
+- **A stricter warning.** On fictional files with many rare types, the first version said "the types differ" by mistake in up to 13 % of the cases (60 types, 300 answers, 5 % not fixed). Now the rare types count as one group (fewer than 5 expected answers of either kind), and the test is at 1 % and no longer at 5 %. Grouping them and staying at 5 % failed the mark above: 5.2 %, 7.0 % and 4.7 %. The same fictional files: at most 1.2 %. The check above, run again: 0.8 %, 1.5 % and 1.2 % once shuffled. The price: with 200 real answers, the page offers the list in 87.5 % of the draws, not 98.2 %. Every other figure moves by less than 0.05, or by less than half a point.
+- **"Likely between", checked against a known share.** We drew the answers again, with replacement, from each whole year: the real share of each type is then known. The range holds it in 90.5 %, 89.8 % and 90.4 % of the cases. So the page says "9 times in 10".
+- **Another seed** (7, not 311) gives the same passes and failures. There, the list beat calling at random in 99.6 % of the draws with 200 answers, and in all of them with more.
+- **Evidence.** `node explore/own_file.mjs` runs the check with the stricter warning, in about 45 seconds. The first version of the warning, and the checks on the fictional files with rare types and on the known share, are not in this repository. The tests do not check the figures of this section.
