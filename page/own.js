@@ -54,7 +54,7 @@ const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean
 // "5 - Very satisfied": its number, then its words
 const worded = v => v.match(/^[([]?(\d+)[^\p{L}\d]*(\p{L}.*?)\)?$/u), grade = v => worded(v)?.[1] ?? v
 // Dates, days or hours. A number may stand in an "on time" column only as 0 or 1 ("1.0"), or next to a word such as "Late by 1 day"
-const isAmount = v => /\d/.test(v) && !/^[01]([.,]0+)?$/.test(v) && !/\b(late|early|[oi]n.?time|overdue|breach|miss|retard)/i.test(v)
+const isAmount = v => /\d/.test(v) && !/^[01]([.,]0+)?$/.test(v) && !/^(yes|no|oui|non)\b|\b(late|early|delay|[oi]n.?time|overdue|breach|miss|retard)/i.test(v)
 
 // The middle of a score: at least three numbers. An NPS, 0 to 10: 7 and 8.
 // No score below 0, or after a gap in the upper half: 99 after 5 may mean "no answer". One missing mark below the highest is no gap
