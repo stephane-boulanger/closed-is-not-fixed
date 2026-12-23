@@ -224,14 +224,14 @@ function wall(node, list) {
     const late = key[0] === "0", open = key[1] === "0", t = el("div", null, "t" + (late ? " late" : "") + (open ? " open" : ""))
     t.append(el("i", late ? "◷" : "✓", "city"), el("i", open ? "✕" : "✓", "say"), el("i", null, "was"), el("i", null, "mine")); t.style.setProperty("--i", i); return t }))
 }
-// Guess, then see: for the opening and for the visitor's file. The squares are sorted, fixed first. mark: those from the guess on are "not fixed"
+// Guess, then see: the opening and the visitor's file. The squares are sorted, fixed first. mark: from the guess on, "not fixed"
 function mark(node, guess) { [...node.children].forEach((t, i) => { t.classList.toggle("no", i >= guess); t.lastChild.textContent = i < guess ? "✓" : "✕" }) }
 function onGuess(slider, node, set) { slider.oninput = e => set(+e.target.value); node.onclick = e => { const t = e.target.closest(".t"); if (t) set([...node.children].indexOf(t) + 1) } }
 function dress(node, legend, asked, moved, timed = true) {
   node.parentNode.classList.toggle("asked", asked); node.classList.toggle("play", !asked); node.classList.toggle("mine", moved && !asked)
   legend.replaceChildren(...(asked || moved ? [["key ok", "Fixed"], ["key open", "Not fixed"], ["corner", "Closed on time"]].slice(0, timed ? 3 : 2) : [["key", "Closed on time"], ["key late", "Closed late"]]).map(([cls, text]) => { const s = el("span"); s.append(el("i", null, cls), text); return s }))
 }
-// The squares that the visitor got wrong flip one by one. step gets the number that goes along
+// The squares guessed wrong flip one by one. step gets the number that goes along
 function flip(node, guess, real, end, step) {
   const flips = flipOrder(guess, real), start = performance.now()
   flips.forEach((i, k) => { const t = node.children[i]; t.classList.add("miss"); t.style.setProperty("--k", k) })
@@ -426,7 +426,7 @@ learn()
     }
     n.oninput = () => { typed = +n.value; spend() }; n.onchange = () => { typed = n.value = now.length }; $("callsFile").onclick = () => save(now); spend()
   }
-  // The answers as 100 squares. With an "on time" column, the visitor guesses first, as in the opening
+  // The answers as 100 squares. With an "on time" column, a guess first, as in the opening
   function picture() {
     const { timed, said, seen, all } = found, squares = seen.length < FEW ? [] : hundredSquares(seen), of = end => squares.filter(s => s.endsWith(end)).length, open = of("0"), both = of("10"), onTime = both + of("11"), real = 100 - open, w = $("ownWall")
     let guess = onTime, moved = false, asked = !timed || !squares.length
@@ -437,12 +437,12 @@ learn()
     $("ownAsk").onclick = () => { if (asked) return; asked = true; draw(); flip(w, guess, real, () => { tell(`${moved ? "You said" : "On time:"} ${guess}. ${guess === real ? "" : `Fixed: ${real}, so `}${flipped(Math.abs(guess - real))}`); $("ownSaid").focus({ preventScroll: true }) }) }
     $("ownBoth").textContent = `of 100 requests with a clear answer ${seen.length < all.n ? `(${many(seen.length)} with an “on time” value) ` : ""}${timed ? "were closed on time and are still" : "are"} ${said ? "not fixed for the customer" : "counted as not fixed"}`
   }
-  // whole: with the row "All types", which gives the answer
+  // whole: with what gives the answer, "All types" or an only type
   function table(whole) {
     const { all, kinds, differ } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
     $("ownSee").textContent = `See the ${kinds.length > 1 ? kinds.length + " types" : "type"}, with a range for each`
     $("ownOrder").textContent = (differ ? "Worst types first. A type with few answers is placed closer to the average." : "In alphabetical order, not ranked.") + (list.length > 40 ? ` The first 40 of ${list.length} types.` : "")
-    $("ownList").replaceChildren(...[...list.slice(0, 40), ...whole ? [all] : []].map(k => {
+    $("ownList").replaceChildren(...[...whole || kinds[1] ? list.slice(0, 40) : [], ...whole ? [all] : []].map(k => {
       const row = el("tr"), c = el("td", k.name), [low, high] = likely(k.open, k.n).map(Math.round), none = k.n < NONE; if (k.few) c.append(el("small", none ? "Too few answers to say" : `Few answers: ${differ && asBad(k, kinds[0]) ? "may be as bad" : "wide range"}`))
       row.append(c, ...[...none ? ["–", "–"] : [pct(100 * k.open / k.n), `${low} to ${high}%`], many(k.n)].map(v => el("td", v))); return row }))
   }
