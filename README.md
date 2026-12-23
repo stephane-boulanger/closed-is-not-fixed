@@ -34,7 +34,7 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 The AI residents had a separate test, on 240 requests closed from March to August 2021.
 
-[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year. The exact instructions given to the 240 AI residents are in [`residents/PROMPT.md`](residents/PROMPT.md).
+[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year. For the 240 AI residents, [`residents/`](residents) holds the instructions, the 8 sheets the agents read, every answer, and a short record of each agent's run.
 
 **Stack:** Python, pandas, scikit-learn, and one HTML page with no library.
 
@@ -49,16 +49,14 @@ python -m pytest -q test
 node --test test/own.test.mjs
 ```
 
-To check the sealed year and build the page again from the city's file (11.6 MB):
+To rebuild every result and the page from the city's file (11.6 MB), and compare them with the saved ones:
 
 ```sh
 sh src/download.sh
-python src/prepare.py      # clean the file and split it by time
-python src/exam.py check   # compute the sealed year again and compare
-python src/page.py         # build the page
+sh src/check.sh   # about a minute, ends with "all identical"
 ```
 
-The forecasts and the AI scores are read from saved files. To compute them again, run `src/forecast.py freeze`, `src/residents.py score`, `src/personas.py` and `src/after.py` before `src/page.py`. The AI answers are saved in `residents/`.
+The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py`.
 
 ## Limits
 
@@ -67,7 +65,7 @@ The forecasts and the AI scores are read from saved files. To compute them again
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
-- The 240 AI residents ran once, with one model. An earlier test, on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat.
+- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat.
 
 ## Background
 
