@@ -280,7 +280,7 @@ show100(guided[0])
 // All types at once
 const numbers = (id, list) => $(id).append(...list.map(([n, t]) => { const d = el("div"); d.append(el("b", n), el("span", t)); return d }))
 $("wholeText").textContent = `Litter and street signs were chosen for contrast. Below, each dot is one of the ${D.kinds.length} types with at least 150 answers. On average, inside the same type, requests closed on time are not called fixed more often than late ones.`
-numbers("whole", [[pct(D.all.onTime), "of the requests were closed on time"], [pct(100 - D.all.fixed), "were not fixed, residents say"], [D.points, `points between “on time” and “fixed” inside one type, on average. Either one can be higher`]])
+numbers("whole", [[pct(D.all.onTime), "of the requests were closed on time"], [pct(100 - D.all.fixed), "were not fixed, residents say"], [D.points, `points between “on time” and “fixed” inside one type, on average, up or down`]])
 // A click on a type shows it here, and leaves the reader where they are
 function pick(k) {
   document.querySelectorAll("[data-name]").forEach(g => { g.classList.toggle("on", g.dataset.name === k.name); if (g.tagName === "BUTTON") g.setAttribute("aria-pressed", g.dataset.name === k.name) })
@@ -360,9 +360,9 @@ function learn() {
   m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from), y: Y(at.auc) + 40, "text-anchor": "middle", class: "name" }, `${many(from)} answers: ${Math.round(100 * at.auc)}`))
   m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs, a tie counts as half. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
   $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
-  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? A tie counts as half. The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
+  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
   const next = C.curve.find(r => r.answers > from).answers
-  $("learnNote").textContent = `${many(from)} answers only just pass our test, ${many(next)} pass it clearly. With ${C["ahead from"]}, the lead comes from bulky items: without them, the list and the AI are level. With only 10, the list can be worse than chance. The band holds 8 of 10 starting dates. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
+  $("learnNote").textContent = `${many(from)} answers only just pass our test, ${many(next)} pass it clearly. With ${C["ahead from"]}, the whole lead comes from bulky items. With 10, the list can be worse than chance. The band holds 8 of 10 starting dates. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
 }
 learn()
 
