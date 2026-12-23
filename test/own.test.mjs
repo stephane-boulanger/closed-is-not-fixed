@@ -50,7 +50,7 @@ test("guesses columns and yes values, in English and in French", () => {
   assert.deepEqual(guessYes(["blue", "red"]), [])
 })
 test("never guesses on a column that says the opposite, or on a number of days", () => {
-  for (const head of ["SLA breached", "Unresolved", "not_fixed", "Not on time", "Unsatisfied", "En retard", "Non résolu"]) assert.deepEqual(guessYes(["Yes", "No"], head), [], head)
+  for (const head of ["SLA breached", "Unresolved", "not_fixed", "Not on time", "Unsatisfied", "En retard", "Non résolu", "Still unsolved?", "Unhappy with the repair?", "notFixed", "isLate"]) assert.deepEqual(guessYes(["Yes", "No"], head), [], head)
   for (const head of ["On time", "Fixed", "Resolved", "Satisfied", "Résolu", "Notified on time", "Fixed (yes/no)", "Closed on time or not", "Résolu ou non", "Réglé (oui/non)"]) assert.deepEqual(guessYes(["Yes", "No"], head), ["Yes"], head)
   assert.deepEqual(guessYes(["3", "5", "10"], "SLA (days)", false), [])
 })
@@ -175,6 +175,7 @@ test("the worst words come first: the known ones, then those the visitor chose, 
   for (const partial of ["Mostly", "Kind of", "Sort of", "Almost completely", "Nearly", "Not yet", "Yes, partly", "OK", "Delighted", "En partie", "Presque totalement"]) { order("Yes", "No", partial); order("Satisfied", "Dissatisfied", partial) }
   order("Oui", "Pas du tout", "Non", "Pas complètement"); order("Oui", "Très insatisfait", "Insatisfait", "Plutôt insatisfait"); order("Très satisfait", "Pas du tout satisfait", "Peu satisfait", "Assez satisfait")
   order("Very satisfied", "Not at all satisfied", "Not very satisfied", "Fairly satisfied"); order("Extremely satisfied", "Extremely dissatisfied", "Slightly dissatisfied", "Moderately satisfied")
+  for (const happy of ["No more problems", "Not bad", "Normal", "Pas de problème"]) { order(happy, "No", "Partly"); order(happy, "Very dissatisfied", "Dissatisfied", "Kind of") } // the question is not turned
   order("Very happy", "Very unhappy", "Unhappy", "OK"); order("Very good", "Very poor", "Poor", "Good"); order("Yes", "No", "Partly", "Yes, partly", "Yes, it is completely fixed")
 })
 test("when \"no\" is the good answer, as in \"Still not fixed?\", a plain yes is called before a partly", () => {
@@ -226,6 +227,13 @@ test("a file without an on-time column, or with one the visitor has not read yet
   assert.deepEqual([unread.pick.time, unread.found.timed, unread.found.all.n], [1, false, 2])
   for (const [head, col] of [["is_late", 1], ["Overdue?", 1], ["SLA breach", 1], ["Template", -1]]) assert.equal(guessColumns(readCsv(`type,${head},fixed\na,yes,no`)).time, col, head)
 })
+test("a title that only holds the letters of \"on time\", or a number of days, is not the \"on time\" column", () => {
+  const time = (title, ...values) => { const { file, pick } = opened(`id,reason,${title},fixed\n` + Array.from({ length: 60 }, (_, i) => `${i},${"ab"[i % 2]},${values[i % values.length]},${i % 3 ? "yes" : "no"}`).join("\n")); assert.equal(file.head[pick.fixed], "fixed", title); return [file.head[pick.time], [...pick.timeAsk].join()] }
+  for (const [title, ...values] of [["Resolution time (days)", 0, 1, 2, 3, 5, 7], ["Completion time", "Same day", "Later"], ["Translation needed", "Yes", "No"], ["Island", "Yes", "No"], ["Target group", "Home", "Business"], ["Délai (jours)", 1, 2, 3], ["SLA (hours)", 24, 48]]) assert.deepEqual(time(title, ...values), [undefined, ""], title)
+  for (const title of ["Closed on time", "closedOnTime", "withinSLA", "closed_on_time", "Deadline met", "Dans les délais", "Clos à temps"]) assert.deepEqual(time(title, "Yes", "No"), [title, ""], title)
+  for (const [title, ...values] of [["SLA status", "Met", "Missed"], ["is_late", "Yes", "No"], ["isLate", "Yes", "No"]]) assert.deepEqual(time(title, ...values), [title, values.join()]) // the title is clear, the answers are not: the page asks
+  assert.equal(guessColumns(readCsv("Resolution time (days),area,fixed\n2,a,yes\n3,b,no")).type, 1) // nor is it a type of request
+})
 test("types differ only when chance cannot easily explain the gaps", () => {
   const kinds = (...list) => list.map(([open, n]) => ({ open, n })), { kinds: real } = guessed(sampleCsv()), answers = real.flatMap(k => Array.from({ length: k.n }, (_, i) => i < k.open)), dice = random(7)
   assert.equal(typesDiffer(real), true); assert.equal(typesDiffer(kinds([15, 39], [12, 37], [12, 40], [12, 41], [10, 35], [18, 67], [8, 41])), false)
@@ -253,11 +261,13 @@ test("says what the first calls are made of, and blames the process only when no
   assert.equal(madeOf(calls(["c", 100]), kinds(["c", 20, 10], ["b", 200, 80], ["d", 9, 4])), "All 100 are “c”. Your answers do not separate it from “b” yet.")
   assert.equal(madeOf(calls(["a", 1200], ["b", 1]), apart), "In this order: 1,200 “a”, then 1 “b”."); assert.equal(madeOf(calls(["a", 1]), apart), "It is “a”.")
   assert.equal(madeOf(calls(["a", 1], ["b", 1], ["c", 1], ["d", 1]), equal), "In this order: 1 “a”, then 1 “b”, then 1 “c”, then 1 other type.")
+  const thin = kinds(["c", 4, 4], ["a", 200, 80]), few = "“c” (fewer than 5 answers, too few to be sure)" // the order stays, and the page says what it rests on
+  assert.deepEqual([[["c", 41]], [["c", 60], ["a", 22]], [["c", 1]]].map(list => madeOf(calls(...list), thin)), [`All 41 are ${few}.`, `In this order: 60 ${few}, then 22 “a”.`, `It is ${few}.`]); assert.equal(madeOf(calls(["c", 41]), kinds(["c", 5, 5], ["a", 200, 80])), "All 41 are “c”.")
   assert.equal(madeOf(calls(["a", 40], ["new", 60]), apart), "In this order: 40 “a”, then 60 “new”. No clear answer yet about “new”: placed at the average.")
 })
 test("a type with few answers may be as bad as the worst one only when its range reaches it", () => {
   const kind = (n, open) => ({ n, open, few: n < 30 }), worst = kind(200, 150)
-  assert.deepEqual([kind(22, 15), kind(22, 8), kind(5, 3), kind(200, 149)].map(k => asBad(k, worst)), [true, false, true, false]); assert.equal(asBad(kind(22, 15), kind(20, 16)), false)
+  assert.deepEqual([kind(22, 15), kind(22, 8), kind(5, 3), kind(200, 149)].map(k => asBad(k, worst)), [true, false, true, false]); assert.equal(asBad(kind(22, 15), kind(20, 16)), false); assert.equal(asBad(kind(22, 12), worst), false) // up to 71 %, for 75 %
   for (const open of [0, 1, 2, 4]) assert.equal(asBad(kind(4, open), worst), false) // under 5 answers, a type says nothing
   const kinds = [["worst", 200, 150], ["few", 22, 15], ["one", 1, 1], ["good", 200, 20], ["rare", 9, 6]].map(([name, n, open]) => ({ name, ...kind(n, open) })), calls = (...types) => types.map(type => ({ type }))
   assert.equal(alsoBad(calls("worst"), kinds.slice(0, 4)), " “few” may be as bad, with only 22 answers."); assert.equal(alsoBad(calls("worst"), kinds), " “few” and “rare” may be as bad, with fewer than 30 answers each.")
@@ -283,14 +293,15 @@ test("the forecast that failed its check counts what its rule says, on an exampl
 })
 
 // The page's own script for the visitor's file, with a small stand-in for the browser: drop a file, type a number, change a choice, read what is shown
-function visitor() {
-  const nodes = {}, saved = [], made = () => ({ kids: [], className: "", get children() { return this.kids }, get lastChild() { return this.kids.at(-1) }, focus() {}, style: { setProperty() {} },
+// phone: a narrow screen. moving: the squares flip one by one, at each tick
+function visitor({ phone = false, moving = false } = {}) {
+  const nodes = {}, saved = [], page = { getElementById: id => nodes[id] ??= made(), createElement: () => made() }, clock = { now: 0, frames: new Map() }, made = () => ({ kids: [], className: "", get children() { return this.kids }, get lastChild() { return this.kids.at(-1) }, focus() { page.activeElement = this }, style: { setProperty() {} },
     get classList() { const has = c => this.className.split(" ").includes(c), set = (c, on) => { this.className = this.className.split(" ").filter(x => x && x !== c).concat(on ? c : []).join(" ") }; return { add: c => set(c, true), toggle: (c, on = !has(c)) => set(c, on) } },
     setAttribute(name, value) { this[name] = value }, append(...kids) { this.kids.push(...kids) }, replaceChildren(...kids) { this.kids = kids }, replaceWith() {}, addEventListener() {}, click() { saved.push([this.download, this.href]) }, get parentNode() { return this.up ??= made() } })
-  const $ = id => nodes[id] ??= made(), lines = readFileSync(new URL("../page/template.html", import.meta.url), "utf8").split("<script>")[1], start = ["const D =", "const el =", "const calm ="].map(s => lines.split("\n").find(l => l.startsWith(s))).join("\n") + "\n" + lines.match(/function wall[^]*?(?=\/\/ The opening:)/)[0]
-  new Function("document", "matchMedia", "URL", "Blob", "setTimeout", "cancelAnimationFrame", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])({ getElementById: $, createElement: made }, query => ({ matches: query.includes("motion") }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {}, () => {})
+  const $ = page.getElementById, lines = readFileSync(new URL("../page/template.html", import.meta.url), "utf8").split("<script>")[1], start = ["const D =", "const el =", "const calm =", "const focusOn ="].map(s => lines.split("\n").find(l => l.startsWith(s))).join("\n") + "\n" + lines.match(/function wall[^]*?(?=\/\/ The opening:)/)[0]
+  new Function("document", "matchMedia", "URL", "Blob", "setTimeout", "cancelAnimationFrame", "requestAnimationFrame", "performance", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])(page, query => ({ matches: query.includes("motion") ? !moving : phone }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {}, id => clock.frames.delete(id), step => { clock.frames.set(++clock.last || (clock.last = 1), step); return clock.last }, { now: () => clock.now })
   return {
-    $, read: id => $(id).textContent, save: () => { $("callsFile").onclick(); return saved.at(-1).map(String) },
+    $, page, tick: ms => { clock.now += ms; const steps = [...clock.frames.values()]; clock.frames.clear(); steps.forEach(step => step()) }, read: id => $(id).textContent, save: () => { $("callsFile").onclick(); return saved.at(-1).map(String) },
     calls: () => $("tell").kids.flatMap(p => p.kids?.length === 3 ? [[p.kids[0].textContent, p.kids[2].textContent, p.kids[2].kids[0].textContent]] : []), bold: () => $("tell").kids.at(-1)?.kids?.[0].textContent ?? "", plain: () => $("tell").kids.at(-1).kids[1],
     squares: () => ["", " open"].flatMap(open => ["", " late"].map(late => $("ownWall").kids.filter(t => t.className.replace(/ (miss|no)\b/g, "") === "t" + late + open).length)), // fixed: on time, late; not fixed: on time, late
     flips: () => $("ownWall").kids.filter(t => / miss\b/.test(t.className)).length, guess: n => $("ownGuess").oninput({ target: { value: String(n) } }), press: () => $("ownAsk").onclick(), card: () => $("ownWall").parentNode.className, types: () => $("ownList").kids.map(r => r.kids[0].textContent),
@@ -325,7 +336,27 @@ test("the visitor's answers as 100 squares: with an \"on time\" column, a guess 
   const wall = () => $("ownWall").kids.map(t => t.className).join(), seen = wall(); press(); guess(3); type(100); assert.deepEqual([flips(), guessing(), wall() === seen], [18, [true, false, true], true]) // a second press, a late guess or another number of calls changes nothing
   for (const [n, told] of [[0, "You said 0. Fixed: 60, so 60 squares flipped."], [60, "You said 60. Exactly right, no square flipped."], [61, "You said 61. Fixed: 60, so 1 square flipped."], [100, "You said 100. Fixed: 60, so 40 squares flipped."]]) {
     $("sample").onclick(); guess(n); type(300); assert.deepEqual([$("ownGuess").value, $("ownWall").className, $("ownWall").kids.filter(t => / no\b/.test(t.className)).length, guessing()], [n, "play mine", 100 - n, [false, true, false]]); press(); assert.deepEqual([flips(), read("ownTold")], [Math.abs(n - 60), told]) }
+  $("sample").onclick(); press(); assert.equal(read("ownTold"), "On time: 78. Fixed: 60, so 18 squares flipped."); $("sample").onclick()
   says("yes", "Late", 2); assert.deepEqual([read("ownBig"), guessing(), card()], [40, [true, false, true], "asked"]); says("no", "On time", 2); assert.deepEqual([read("ownBig"), $("ownGuess").value, guessing()], [8, 22, [false, true, false]]) // no value means "on time": the share not fixed, at once. Then the two are swapped: a new guess
+})
+test("the page says \"exactly right\" only for a guess that the visitor made", async () => {
+  const { read, drop, press, guess } = visitor(), file = (...counts) => "type,on time,fixed\n" + ["yes,yes", "yes,no", "no,yes", "no,no"].flatMap((line, i) => Array(counts[i]).fill("a," + line)).join("\n")
+  await drop(file(56, 18, 18, 8)); press(); assert.deepEqual([read("ownBig"), read("ownTold")], [18, "On time: 74. Fixed: 74 too, but not the same requests."])
+  await drop(file(56, 18, 18, 8)); guess(74); press(); assert.equal(read("ownTold"), "You said 74. Exactly right, no square flipped.")
+  await drop(file(74, 0, 0, 26)); press(); assert.deepEqual([read("ownBig"), read("ownTold")], [0, "On time: 74. Fixed: 74 too."]) // here they are the same
+})
+test("the answer takes the focus only from its own button, never from a number being typed", () => {
+  for (const [at, then] of [["ownAsk", "ownSaid"], ["callsN", "callsN"]]) {
+    const { $, page, press, tick, read } = visitor({ moving: true }); $("sample").onclick(); $("ownAsk").focus(); press(); tick(100); $(at).focus(); assert.equal(read("ownTold"), ""); tick(5000)
+    assert.equal(read("ownTold"), "On time: 78. Fixed: 60, so 18 squares flipped."); assert.equal(page.activeElement, $(then), at) }
+})
+test("a new file or a new choice stops the squares that are flipping", async () => {
+  const { $, press, tick, drop, read, flips, says } = visitor({ moving: true }), again = () => { tick(5000); assert.deepEqual([$("ownPlay").hidden, $("ownSaid").hidden, read("ownTold"), flips()], [false, true, "", 0]) }
+  $("sample").onclick(); press(); tick(50); await drop(sampleCsv()); again(); press(); tick(50); says("no", "Not known", 2); again()
+})
+test("the table of types is open on a laptop and folded on a phone, which shows the squares too", () => {
+  for (const phone of [false, true]) { const { $ } = visitor({ phone }); $("ownCalls").scrollIntoView = () => {}; $("sample").onclick(); assert.deepEqual([$("ownTypes").open, $("ownTypes").hidden, $("own100").hidden], [!phone, false, false]) }
+  const page = readFileSync(new URL("../page/template.html", import.meta.url), "utf8"); assert.doesNotMatch(page.split("<style>")[1].split("</style>")[0], /#own(Wall|100)[^{}]*\{[^}]*display:none/); assert.match(page, /“Likely between” should be right about 9 times in 10, over all types\./)
 })
 test("without an \"on time\" column the squares are there at once, and below 30 usable answers there are none", async () => {
   const { $, read, squares, drop, press, types, card } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"), file = name => readFileSync(new URL(name, import.meta.url), "utf8")
@@ -353,7 +384,7 @@ test("no list, no table and no squares until every unclear value is chosen, and 
   await drop("type,resolved\n" + Array.from({ length: 400 }, (_, i) => `${"ABCD"[i % 4]},${v[i % 5]}`).join("\n"))
   assert.deepEqual(menus(), { Mostly: "Choose", "Kind of": "Choose", No: "Not fixed", Yes: "Fixed" }); assert.deepEqual(Object.keys(menus()).slice(0, 2), ["Mostly", "Kind of"]) // the unclear ones first
   const waits = text => { assert.equal(read("ownNote"), text); assert.deepEqual([...hidden(), $("pick").open], [true, true, true]); assert.doesNotMatch($("readAs").kids[0], /=.*fixed/) }
-  waits("Say below what “Mostly” and “Kind of” mean."); says("Mostly", "Fixed"); waits("Say below what “Kind of” mean."); says("Mostly", "Choose"); waits("Say below what “Kind of” and “Mostly” mean.")
+  waits("Say below how to count “Mostly” and “Kind of”."); says("Mostly", "Fixed"); waits("Say below how to count “Kind of”."); says("Mostly", "Choose"); waits("Say below how to count “Kind of” and “Mostly”.")
   says("Mostly", "Fixed"); says("Kind of", "Fixed"); assert.deepEqual([...hidden(), read("ownBig")], [false, false, 25]) // 80 "No" out of 320
   says("Mostly", "Not fixed"); says("Kind of", "Not fixed"); type(240); const answers = save()[1].split("\r\n").slice(1, -1).map(l => l.split(",").at(-1)); assert.deepEqual([answers.length, answers.slice(0, 80).every(a => a === "No"), answers.slice(80).some(a => a === "No"), read("ownBig")], [240, true, false, 75])
 })
@@ -367,7 +398,7 @@ test("scores that cannot be read and a title that says the opposite: every value
   const { $, read, menus, says, drop } = visitor(), file = (head, v) => `type,${head}\n` + Array.from({ length: 60 }, (_, i) => `${"AB"[i % 2]},${v[i % v.length]}`).join("\n"), all = key => [...new Set(Object.values(menus(key)))]
   for (const [head, v] of [["csat score", [1, 2, 3, 4, 5, 99]], ["csat score", ["1 - Very dissatisfied", "2", "3", "4", "5 - Very satisfied"]], ["customer effort score", [1, 2, 3, 4, 5]]]) { await drop(file(head, v)); assert.deepEqual([all(4), $("ownCalls").hidden, $("ownTypes").hidden], [["Choose"], true, true], v.join()) }
   await drop("type,SLA breached,fixed\n" + Array.from({ length: 60 }, (_, i) => `${"AB"[i % 2]},${i % 3 ? "No" : "Yes"},${i % 4 ? "Yes" : "No"}`).join("\n")); assert.deepEqual([all(2), menus(4), $("ownCalls").hidden], [["Choose"], { No: "Not fixed", Yes: "Fixed" }, true])
-  assert.equal(read("ownNote"), "Say below what “No” and “Yes” mean in “SLA breached”, or choose “My file does not say”."); says("Yes", "Late", 2); assert.equal($("ownCalls").hidden, true); says("No", "On time", 2); assert.equal($("ownCalls").hidden, false)
+  assert.equal(read("ownNote"), "Say below how to count “No” and “Yes” in “SLA breached”, or choose “My file does not say”."); says("Yes", "Late", 2); assert.equal($("ownCalls").hidden, true); says("No", "On time", 2); assert.equal($("ownCalls").hidden, false)
   await drop("type,closed on time,fixed\n" + ["Yes", "No", "Cancelled"].flatMap(t => Array(10).fill(`a,${t},no\na,${t},yes`)).join("\n")); assert.deepEqual(menus(2), { Cancelled: "Choose", No: "Late", Yes: "On time" }); says("Cancelled", "Not known", 2); assert.match(read("ownBoth"), /\(40 with an “on time” value\)/)
 })
 test("a plain yes or no, a 1 to 5 score and an NPS give the same downloaded lists as before the page asked", () => {

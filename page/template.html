@@ -208,6 +208,7 @@ const D = /*DATA*/null, $ = id => document.getElementById(id), pct = v => Math.r
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
 const svg = (tag, at, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e }
 const calm = matchMedia("(prefers-reduced-motion:reduce)"), slim = matchMedia("(max-width:860px)")
+const focusOn = node => node.focus({ preventScroll: true }), glide = (node, block = "start") => node.scrollIntoView({ block, behavior: calm.matches ? "auto" : "smooth" })
 const all = [D.all, ...D.kinds], bad = D.kinds.filter(k => k.onTime > 80 && k.fixed < 50); const guided = ["Litter on private property", "Missing street sign"].map(n => D.kinds.find(k => k.name === n))
 
 $("lead").textContent = `Cincinnati closes a request, then asks the resident: is it fixed? ${many(D.all.n)} real answers.`
@@ -224,7 +225,7 @@ function wall(node, list) {
     const late = key[0] === "0", open = key[1] === "0", t = el("div", null, "t" + (late ? " late" : "") + (open ? " open" : ""))
     t.append(el("i", late ? "◷" : "✓", "city"), el("i", open ? "✕" : "✓", "say"), el("i", null, "was"), el("i", null, "mine")); t.style.setProperty("--i", i); return t }))
 }
-// Guess, then see: the opening and the visitor's file. The squares are sorted, fixed first. mark: from the guess on, "not fixed"
+// Guess, then see: the opening and the visitor's file. mark: from the guess on, "not fixed"
 function mark(node, guess) { [...node.children].forEach((t, i) => { t.classList.toggle("no", i >= guess); t.lastChild.textContent = i < guess ? "✓" : "✕" }) }
 function onGuess(slider, node, set) { slider.oninput = e => set(+e.target.value); node.onclick = e => { const t = e.target.closest(".t"); if (t) set([...node.children].indexOf(t) + 1) } }
 function dress(node, legend, asked, moved, timed = true) {
@@ -269,8 +270,8 @@ function reveal() {
 $("ask").onclick = () => {
   if (performance.now() - shown < 500 || asked && !$("verdict").hasChildNodes()) return
   if (!asked) reveal()
-  else if (left.length) { show100(left[0]); shown = performance.now(); $("guess").focus({ preventScroll: true }) }
-  else { const h = document.querySelector("#types h2"); h.focus({ preventScroll: true }); h.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
+  else if (left.length) { show100(left[0]); shown = performance.now(); focusOn($("guess")) }
+  else { const h = document.querySelector("#types h2"); focusOn(h); glide(h) }
 }
 $("kind").onchange = e => { const k = all.find(k => k.name === e.target.value); left = k ? left.filter(g => g !== k) : guided; show100(k ?? guided[0], !!k) }
 show100(guided[0])
@@ -348,14 +349,14 @@ function learn() {
   for (const n of [10, 50, 200, 1000, 3000]) m.append(svg("text", { x: X(n), y: 312, "text-anchor": "middle" }, many(n)))
   m.append(svg("text", { x: 0, y: 12, class: "name" }, "↑ Unhappy resident ranked first, out of 100 pairs"), svg("text", { x: end, y: 338, "text-anchor": "end", class: "name" }, "Real answers collected →"))
   m.append(svg("path", { d: "M" + [...C.curve.map(r => [r.answers, r.band[1]]), ...C.curve.map(r => [r.answers, r.band[0]]).reverse()].map(([n, v]) => `${X(n)} ${Y(v)}`).join("L") + "Z", fill: "#17202b", opacity: .12 }))
-  for (const [v, name, dy] of [[odds, "AI gives the odds", -7], [played, "AI plays the resident", -7]]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v), y2: Y(v), stroke: "#6d7a86", "stroke-width": 2.5 }), svg("text", { x: end, y: Y(v) + dy, "text-anchor": "end", class: "name" }, `${name}: ${Math.round(100 * v)}`))
+  for (const [v, name] of [[odds, "AI gives the odds"], [played, "AI plays the resident"]]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v), y2: Y(v), stroke: "#6d7a86", "stroke-width": 2.5 }), svg("text", { x: end, y: Y(v) - 7, "text-anchor": "end", class: "name" }, `${name}: ${Math.round(100 * v)}`))
   m.append(svg("text", { x: end, y: Y(.5) + 18, "text-anchor": "end" }, "Chance: 50"), svg("polyline", { points: C.curve.map(r => `${X(r.answers)},${Y(r.auc)}`).join(" "), fill: "none", stroke: "#17202b", "stroke-width": 3 }))
   m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from), y: Y(at.auc) + 40, "text-anchor": "middle", class: "name" }, `${many(from)} answers: ${Math.round(100 * at.auc)}`))
   m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs, a tie counts as half. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
   $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
   $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
   const next = C.curve.find(r => r.answers > from).answers
-  $("learnNote").textContent = `${many(from)} answers only just pass our test; ${many(next)} pass it clearly. We started the list on many dates: the band holds 8 out of 10. An AI with the same answers was not tested. One city, one AI model, one run.`
+  $("learnNote").textContent = `${many(from)} answers only just pass our stricter test, added later; ${many(next)} pass it clearly. We started the list on many dates: the band holds 8 out of 10. An AI with the same answers was not tested. One city, one AI model, one run.`
 }
 learn()
 
@@ -372,7 +373,7 @@ learn()
     const end = () => $("held").replaceChildren(...opened ? [el("b", F["ranges that held"]), el("strong", `of ${T.length} types landed inside their range`), el("small", `${F["forecast passes"] ? "Both pass marks were met" : "The pass marks were not both met"}: at least 80% of the ranges hold, and at most half the error of the city average (${Math.round(F["mean error"])} points against ${Math.round(F["mean error, city average"])}).`, "soft")] : [el("small", "The real answers are hidden again.", "soft")])
     $("held").replaceChildren(); $("fcs").setAttribute("aria-label", say + (opened ? `${F["ranges that held"]} real answers fell inside their range.` : "The real answers are closed."))
     if (opened && !calm.matches) wait = setTimeout(end, T.length * 52 + 380); else end()
-    if (slim.matches && opened) $("openYear").scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" }) }
+    if (slim.matches && opened) glide($("openYear")) }
   const past = Object.entries(D.after["gain %"]).filter(([k]) => /^\d/.test(k)).map(([, v]) => v), f = C.found, best = Math.round(f.trees["10%"]), list = Math.round(f.rule["10%"])
   $("callText").textContent = `In the sealed year, ${many(C.unhappy)} of ${many(C.requests)} answers were unhappy. Say the city can call one in ten: ${C.calls} calls. How many reach an unhappy resident?`
   numbers("three", [[Math.round(C.chance), "Calls at random"], [list, "A simple list: worst request types first"], [best, "Machine learning, 12 facts per request"]])
@@ -393,7 +394,7 @@ learn()
     $("readAs").replaceChildren("Read as: " + names.filter(([key]) => key !== "time" || pick.timeYes.size).map(([key, , word]) => `${word} = ${pick[key] < 0 ? "?" : title(pick[key])}`).join(", ") + (groups && ` (${groups})`) + " ", el("u", "Change"))
     if (pick.type < 0 || pick.fixed < 0) return off("Choose the type of request and the customer’s answer below.")
     if (new Set([pick.type, pick.fixed, pick.time]).size < 3) return off("Choose different columns.")
-    for (const key of ["fixed", "time"]) if (pick[key + "Ask"].size) return off(`Say below what ${named([...pick[key + "Ask"]].sort(inOrder).map(name => ({ name })))} mean${key === "time" ? ` in “${title(pick.time)}”, or choose “My file does not say”` : ""}.`)
+    for (const key of ["fixed", "time"]) if (pick[key + "Ask"].size) return off(`Say below how to count ${named([...pick[key + "Ask"]].sort(inOrder).map(name => ({ name })))}${key === "time" ? ` in “${title(pick.time)}”, or choose “My file does not say”` : ""}.`)
     if (!pick.fixedYes.size) return off("Say below which answers mean “fixed”.")
     found = countFile(file.rows, pick)
     if (!found.all) return off("No line has both a type and a clear answer.")
@@ -404,7 +405,6 @@ learn()
     $("ownCalls").hidden = $("ownTypes").hidden = false
     calls(file.rows.length - found.all.n - left); picture(); $("pick").open ||= found.kinds.length === 1
   }
-  // The calls, in order
   function calls(silent) {
     const { all, kinds, differ } = found, list = callList(file.rows, pick, found), said = list.filter(l => !l.silent), n = $("callsN"), order = differ ? ", worst types first" : ", in a random order"
     const why = !list.length ? "Every request has a clear answer, and nobody said “not fixed”: there is nobody to call back." : !said.length ? "Nobody said “not fixed”, so nothing shows which type to call first."
@@ -426,7 +426,7 @@ learn()
     }
     n.oninput = () => { typed = +n.value; spend() }; n.onchange = () => { typed = n.value = now.length }; $("callsFile").onclick = () => save(now); spend()
   }
-  // The answers as 100 squares. With an "on time" column, a guess first, as in the opening
+  // 100 squares. With an "on time" column, a guess first, as in the opening
   function picture() {
     const { timed, said, seen, all } = found, squares = seen.length < FEW ? [] : hundredSquares(seen), of = end => squares.filter(s => s.endsWith(end)).length, open = of("0"), both = of("10"), onTime = both + of("11"), real = 100 - open, w = $("ownWall")
     let guess = onTime, moved = false, asked = !timed || !squares.length
@@ -434,7 +434,9 @@ learn()
     const tell = told => { $("ownPlay").hidden = asked; $("ownSaid").hidden = !asked; $("ownTold").textContent = told; table(asked) }
     cancelAnimationFrame(w.run); wall(w, squares); draw(); tell(""); $("own100").hidden = !squares.length; $("ownBig").textContent = timed ? both : open
     onGuess($("ownGuess"), w, v => { if (asked) return; guess = v; moved = true; draw(); mark(w, v) })
-    $("ownAsk").onclick = () => { if (asked) return; asked = true; draw(); flip(w, guess, real, () => { tell(`${moved ? "You said" : "On time:"} ${guess}. ${guess === real ? "" : `Fixed: ${real}, so `}${flipped(Math.abs(guess - real))}`); $("ownSaid").focus({ preventScroll: true }) }) }
+    $("ownAsk").onclick = () => { if (asked) return; asked = true; draw(); flip(w, guess, real, () => {
+      const gap = Math.abs(guess - real), elsewhere = ![document.body, $("ownAsk")].includes(document.activeElement)
+      tell(`${moved ? "You said" : "On time:"} ${guess}. ` + (gap ? `Fixed: ${real}, so ${flipped(gap)}` : moved ? flipped(0) : `Fixed: ${real} too${both ? ", but not the same requests" : ""}.`)); if (!elsewhere) focusOn($("ownSaid")) }) }
     $("ownBoth").textContent = `of 100 requests with a clear answer ${seen.length < all.n ? `(${many(seen.length)} with an “on time” value) ` : ""}${timed ? "were closed on time and are still" : "are"} ${said ? "not fixed for the customer" : "counted as not fixed"}`
   }
   // whole: with what gives the answer, "All types" or an only type
@@ -447,7 +449,7 @@ learn()
       row.append(c, ...[...none ? ["–", "–"] : [pct(100 * k.open / k.n), `${low} to ${high}%`], many(k.n)].map(v => el("td", v))); return row }))
   }
   function menu(options, at, chosen) { const s = el("select"); s.append(...options.map(t => el("option", t))); s.selectedIndex = at; s.onchange = () => chosen(s.selectedIndex); return s }
-  // The meaning of each value, unclear ones first
+  // The meaning of each value
   function chips(key) {
     const sets = ["Yes", "No", "None", "Ask"].map(g => pick[key + g]), [, , , ask] = sets, v = valuesOf(file.rows, pick[key]).sort((a, b) => ask.has(b) - ask.has(a) || inOrder(a, b)), text = key === "time" ? ["On time", "Late", "Not known"] : ["Fixed", "Not fixed", "No clear answer"]
     if (v.length > 12) return [el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)]
@@ -463,7 +465,7 @@ learn()
   function read(text, from) {
     file = { ...readCsv(text), from }; if (file.head.length < 2 || !file.rows.length) return off("This file does not look like a CSV with at least two columns.", true)
     pick = guessColumns(file); reset("time"); reset("fixed"); typed = 0; form(); count() }
-  const show = () => { if (slim.matches && !$("ownCalls").hidden) $("ownCalls").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
+  const show = () => { if (slim.matches && !$("ownCalls").hidden) glide($("ownCalls")) }
   async function open(f) {
     if (!f) return; if (f.size > 5e7) return off("This file is over 50 MB. Try a shorter one.", true)
     const text = decode(new Uint8Array(await f.arrayBuffer())); if (text.startsWith("PK\x03\x04")) return off("This is an Excel file. Save it as CSV first, then drop it here.", true)
@@ -489,9 +491,9 @@ learn()
     $("tally").replaceChildren(...seen ? [el("span", `AI right: ${good} of ${seen}`), el("span", `Saying “fixed” every time: ${easy}`)] : []); $("strip").setAttribute("aria-label", seen ? `AI right on fixed for ${good} of the ${seen} residents seen so far` : "No answer opened yet"); paint(from) }
   const live = v => ["real", "facts", "ai"].forEach(id => $(id).setAttribute("aria-live", v))
   function stop() { clearInterval(run); run = 0; live("polite") }
-  const look = id => $(id).scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" })
-  document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => { if (performance.now() - began < 500) return; stop(); choice = b.dataset.say; open = true; seat(); $("open").focus({ preventScroll: true }) })
-  $("open").onclick = () => { stop(); began = performance.now(); at = (at + 1) % S.cards.length; open = false; choice = null; seat(); document.querySelector("[data-say]").focus({ preventScroll: true }); look("facts") }
+  const look = id => glide($(id), "nearest")
+  document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => { if (performance.now() - began < 500) return; stop(); choice = b.dataset.say; open = true; seat(); focusOn($("open")) })
+  $("open").onclick = () => { stop(); began = performance.now(); at = (at + 1) % S.cards.length; open = false; choice = null; seat(); focusOn(document.querySelector("[data-say]")); look("facts") }
   $("all").onclick = () => {
     if (run) { if (performance.now() - began > 500) { stop(); seat() } return }
     choice = null
@@ -502,7 +504,7 @@ learn()
   document.querySelectorAll("[name=know]").forEach(r => r.onchange = () => { who = r.value; choice = null; seat() }); document.querySelector("[name=know]").checked = true
   $("stacks").append(...[["Real residents", S.real.overall], ["AI that saw only the request", S.who.blind.saysOverall], ["AI with past answers", S.who.briefed.saysOverall], ["No AI: past answers for the same kinds of request", S.past.overall]].map(([name, o]) => { const s = el("div", null, "stack"), b = el("div"); b.append(...L.map((v, i) => { const x = el("i", pct(100 * o[v]), "v" + i); x.style.flex = o[v]; return x })); b.setAttribute("role", "img"); b.setAttribute("aria-label", name + ": " + L.map(v => pct(100 * o[v]) + " " + v.toLowerCase()).join(", ")); s.append(el("span", name), b); return s }))
   $("levels").append(...L.map((v, i) => { const s = el("span"); s.append(el("i", null, "v" + i), low(v)); return s }))
-  $("mood").textContent = `Exact mood right, on four levels: AI with the request only ${S.who.blind.overall.right}, “very satisfied” every time ${S.who.always.overall.right}, AI with past answers ${S.who.briefed.overall.right}, simple rule ${S.who.simple.overall.right}.`
+  $("mood").textContent = `Exact mood right, on four levels, out of 240: AI with the request only ${S.who.blind.overall.right}, “very satisfied” every time ${S.who.always.overall.right}, AI with past answers ${S.who.briefed.overall.right}, simple rule ${S.who.simple.overall.right}.`
   const C = D.crowd
   numbers("crowd", [[C.fixed + "%", `of the AI residents say “fixed”. Real residents: ${C["really fixed"]}%.`], [C.wrong, `of ${S.people} are wrong about their person: ${C["one way"]} one way, ${C["the other"]} the other. The mistakes cancel out.`], [C.very + "%", `are “very” satisfied or “very” unsatisfied. Real residents: ${C["really very"]}%. The AI is too mild.`]])
   $("more").append(...[`When the AI that saw only the request said “not fixed”, it was right for ${C.rightly} of ${C.called} people (chance: ${C.luck}, give or take ${C["give or take"]}).`,

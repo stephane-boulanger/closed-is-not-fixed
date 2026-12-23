@@ -239,7 +239,8 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
     for sentence in (  # what a visitor needs to read these figures
         "how often is the unhappy one ranked first? The AI played each resident, or gave the odds.",
-        "answers only just pass our test; ${many(next)} pass it clearly",
+        "answers only just pass our stricter test, added later; ${many(next)} pass it clearly",
+        f"Exact mood right, on four levels, out of {size}: AI",
         "In the chart, a tie counts as half. Each AI score: give or take 5 points. With 10 answers, the list can be worse than chance.",
         'Our first rule said ${D.learn["ahead from"]} answers, but there the whole lead comes from bulky items. A stricter test was added after a review.',
         "of the ${many(D.all.n)} requests with an answer were closed on time",
