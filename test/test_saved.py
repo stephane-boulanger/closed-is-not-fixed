@@ -40,11 +40,10 @@ def shown():
 
 def test_the_page_is_built_from_the_saved_files():
     data = shown()
-    assert [data["exam"], data["survey"], data["after"], data["calls"], data["learn"]] == [
+    assert [data["exam"], data["survey"], data["after"], data["learn"]] == [
         exam,
         survey,
         read("page/after.json"),
-        read("page/calls.json"),
         read("residents/odds-curve.json"),
     ]
 
@@ -158,7 +157,7 @@ def test_the_readme_gives_the_saved_figures():
     summer, rest, top = (
         data["after"]["extra, June to September"],
         data["after"]["extra, other months"],
-        data["calls"]["top40"],
+        read("page/calls.json")["top40"],  # the first AI test: not on the page, only in the README
     )
     enough = data["learn"]["ahead from, types drawn again too"]
     low = {r["answers"]: r["lead, range over types"][0] for r in data["learn"]["curve"]}
@@ -240,9 +239,10 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     assert "wrong for one person in three</h3>" in text("page/template.html")
     assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
     for sentence in (  # what a visitor needs to read these figures
-        "how often is the unhappy one ranked first? A tie counts as half.",
-        'Our first rule said ${C["ahead from"]} answers',
-        "only just pass our stricter test, added after a review",
+        "how often is the unhappy one ranked first? The AI played each resident, or gave the odds.",
+        "answers only just pass our test; ${many(next)} pass it clearly",
+        "In the chart, a tie counts as half. Each AI score: give or take 5 points. With 10 answers, the list can be worse than chance.",
+        'Our first rule said ${D.learn["ahead from"]} answers, but there the whole lead comes from bulky items. A stricter test was added after a review.',
         "of the ${many(D.all.n)} requests with an answer were closed on time",
     ):
         assert sentence in text("page/template.html"), sentence

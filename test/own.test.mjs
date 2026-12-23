@@ -5,8 +5,8 @@ import { test } from "node:test"
 import { forecast } from "../explore/forecast_calls.mjs"
 
 const source = readFileSync(new URL("../page/own.js", import.meta.url), "utf8")
-const names = "flipOrder, decode, readCsv, meanings, readGroups, guessColumns, countFile, hundredSquares, callList, callFile, holds, typesDiffer, timesRandom, testedOn, madeOf, likely, asBad, random, shuffle, sampleCsv"
-const { flipOrder, decode, readCsv, meanings, readGroups, guessColumns, countFile, hundredSquares, callList, callFile, holds, typesDiffer, timesRandom, testedOn, madeOf, likely, asBad, random, shuffle, sampleCsv } = new Function(`${source}; return { ${names} }`)()
+const names = "flipOrder, decode, readCsv, meanings, readGroups, guessColumns, countFile, hundredSquares, callList, callFile, holds, typesDiffer, timesRandom, testedOn, madeOf, likely, asBad, alsoBad, random, shuffle, sampleCsv"
+const { flipOrder, decode, readCsv, meanings, readGroups, guessColumns, countFile, hundredSquares, callList, callFile, holds, typesDiffer, timesRandom, testedOn, madeOf, likely, asBad, alsoBad, random, shuffle, sampleCsv } = new Function(`${source}; return { ${names} }`)()
 // The same reading, one group at a time
 const guessYes = (...told) => [...meanings(...told).Yes], guessNeither = (...told) => [...meanings(...told).None], asks = (...told) => [...meanings(...told).Ask]
 // Reads a file as the page does. chosen: what the visitor then says of the values that the page does not know
@@ -200,8 +200,8 @@ test("when nobody said no, the list holds only those with no clear answer", () =
 })
 test("names what a group of lines really holds", () => {
   const { file, pick, said, quiet } = opened("type,csat score\n" + ["1", "2", "2", "3", "", "", "", "n/a", "4", "5"].map(v => "a," + v).join("\n")), text = lines => holds(file.rows, lines.map(line => ({ line })), pick.fixed)
-  assert.deepEqual([text(said), text(quiet), text([4, 5]), text([1, 2])], ["2 answered “2”, 1 “1”", "3 empty, 1 answered “3”, 1 “n/a”", "all empty", "all answered “2”"])
-  assert.equal(text([0, 1, 2, 3, 4, 5, 6, 7]), "3 empty, 2 answered “2”, 1 “1”, 2 other")
+  assert.deepEqual([text(said), text(quiet), text([4, 5]), text([1, 2])], ["2 answered “2”, 1 “1”", "4 with no answer, 1 answered “3”", "", ""])
+  assert.equal(text([0, 1, 2, 3, 4, 5, 6, 7]), "4 with no answer, 2 answered “2”, 1 “1”, 1 other")
 })
 test("the line under the calls goes from the worst answer to the mildest, and only the mildest go into other", () => {
   const line = (head, ...counts) => { const { file, pick, list } = opened(`type,${head}\n` + counts.flatMap(([answer, n]) => Array(n).fill("a," + answer)).join("\n")); return holds(file.rows, list.filter(l => !l.silent), pick.fixed) }
@@ -234,10 +234,10 @@ test("types differ only when chance cannot easily explain the gaps", () => {
   assert.ok(wrong <= 12, `${wrong} of 400 shuffled files`)
 })
 test("the test of the order is told as a past test, for the share that was checked, with a figure from 1,000 answers only", () => {
-  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], told = (found, here = " (here 380)") => `For those with no clear answer: tested on half of your own answers, worst types first ${found} random calls, when calling one in ten${here}.`
-  assert.equal(testedOn(kinds(300), 3800), told("found about 2.3 times as many “not fixed” as"))
-  assert.equal(testedOn(kinds(100), 3800), told("found more “not fixed” than")); assert.match(testedOn(kinds(40), 3800), /cannot be tested/)
-  assert.equal(testedOn(flat, 3800), told("did no better than")); assert.equal(testedOn(kinds(100), 3), told("found more “not fixed” than", ""))
+  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], told = found => `We tested this order on half of your answers. Calling one in ten, it ${found} random calls.`
+  assert.equal(testedOn(kinds(300)), told("found about 2.3 times as many “not fixed” as"))
+  assert.equal(testedOn(kinds(100)), told("found more “not fixed” than")); assert.match(testedOn(kinds(40)), /cannot be tested/)
+  assert.equal(testedOn(flat), told("did no better than"))
 })
 test("the test of the list never uses the answers it hides: with answers at random, it finds no gain", () => {
   const dice = random(5); let total = 0
@@ -248,16 +248,20 @@ test("says what the first calls are made of, and blames the process only when no
   const calls = (...list) => list.flatMap(([type, n]) => Array(n).fill({ type })), kinds = (...list) => list.map(([name, n, open]) => ({ name, n, open, few: n < 30 }))
   const apart = kinds(["a", 200, 160], ["b", 200, 80], ["c", 10, 8]), equal = kinds(["a", 200, 90], ["b", 200, 85], ["c", 200, 80], ["d", 200, 79], ["e", 200, 10])
   assert.equal(madeOf(calls(["a", 100]), apart), "All 100 are “a”: look at the process, not only at the calls.")
-  assert.equal(madeOf(calls(["a", 100]), equal), "All 100 are “a”, but “b” and 2 others may be as bad."); assert.equal(madeOf(calls(["a", 9]), equal.slice(0, 2)), "All 9 are “a”, but “b” may be as bad.")
+  assert.equal(madeOf(calls(["a", 100]), equal), "All 100 are “a”. Your answers do not separate it from “b” and 2 others yet."); assert.equal(madeOf(calls(["a", 9]), equal.slice(0, 2)), "All 9 are “a”. Your answers do not separate it from “b” yet.")
   assert.equal(madeOf(calls(["c", 100]), kinds(["c", 20, 20], ["b", 200, 40])), "All 100 are “c”.") // 20 answers are too few to blame a process
-  assert.equal(madeOf(calls(["c", 100]), kinds(["c", 20, 10], ["b", 200, 80], ["d", 9, 4])), "All 100 are “c”, but “b” may be as bad.")
+  assert.equal(madeOf(calls(["c", 100]), kinds(["c", 20, 10], ["b", 200, 80], ["d", 9, 4])), "All 100 are “c”. Your answers do not separate it from “b” yet.")
   assert.equal(madeOf(calls(["a", 1200], ["b", 1]), apart), "In this order: 1,200 “a”, then 1 “b”."); assert.equal(madeOf(calls(["a", 1]), apart), "It is “a”.")
   assert.equal(madeOf(calls(["a", 1], ["b", 1], ["c", 1], ["d", 1]), equal), "In this order: 1 “a”, then 1 “b”, then 1 “c”, then 1 other type.")
   assert.equal(madeOf(calls(["a", 40], ["new", 60]), apart), "In this order: 40 “a”, then 60 “new”. No clear answer yet about “new”: placed at the average.")
 })
 test("a type with few answers may be as bad as the worst one only when its range reaches it", () => {
   const kind = (n, open) => ({ n, open, few: n < 30 }), worst = kind(200, 150)
-  assert.deepEqual([kind(22, 15), kind(22, 8), kind(2, 1), kind(200, 149)].map(k => asBad(k, worst)), [true, false, true, false]); assert.equal(asBad(kind(22, 15), kind(20, 16)), false)
+  assert.deepEqual([kind(22, 15), kind(22, 8), kind(5, 3), kind(200, 149)].map(k => asBad(k, worst)), [true, false, true, false]); assert.equal(asBad(kind(22, 15), kind(20, 16)), false)
+  for (const open of [0, 1, 2, 4]) assert.equal(asBad(kind(4, open), worst), false) // under 5 answers, a type says nothing
+  const kinds = [["worst", 200, 150], ["few", 22, 15], ["one", 1, 1], ["good", 200, 20], ["rare", 9, 6]].map(([name, n, open]) => ({ name, ...kind(n, open) })), calls = (...types) => types.map(type => ({ type }))
+  assert.equal(alsoBad(calls("worst"), kinds.slice(0, 4)), " “few” may be as bad, with only 22 answers."); assert.equal(alsoBad(calls("worst"), kinds), " “few” and “rare” may be as bad, with fewer than 30 answers each.")
+  assert.equal(alsoBad(calls("worst", "few"), kinds.slice(0, 4)), ""); assert.equal(alsoBad(calls("worst"), [kinds[0], kinds[2]]), "") // already in the calls; one answer
 })
 test("the likely range is wide with few answers and stays between 0 and 100", () => {
   const range = (open, n) => likely(open, n).map(Math.round)
@@ -270,7 +274,7 @@ test("the sample is fictional, always the same, and 600 calls reach both groups"
   assert.deepEqual([said.length, silent.length, calls.findIndex(l => l.silent), calls[0].type], [478, 122, 478, "Damaged item"])
   assert.deepEqual([kind(100), kind(600)], [Array(100).fill("said not fixed"), [...Array(478).fill("said not fixed"), ...Array(122).fill("no clear answer")]])
   assert.ok(readFileSync(new URL("../README.md", import.meta.url), "utf8").includes(`Its first ${calls.length} calls are the ${said.length} customers who said "not fixed", then ${silent.length} of the ${quiet.length.toLocaleString("en-US")} with no clear answer`))
-  assert.equal(madeOf(silent, found.kinds), "All 122 are “Damaged item”: look at the process, not only at the calls."); assert.deepEqual(found.kinds.filter(k => asBad(k, found.kinds[0])).map(k => k.name), ["Lost gift card"]); assert.match(testedOn(found.kinds, 3800), /about \d\.\d times/)
+  assert.equal(madeOf(silent, found.kinds), "All 122 are “Damaged item”: look at the process, not only at the calls."); assert.deepEqual(found.kinds.filter(k => asBad(k, found.kinds[0])).map(k => k.name), ["Lost gift card"]); assert.match(testedOn(found.kinds), /about \d\.\d times/)
 })
 test("the forecast that failed its check counts what its rule says, on an example done by hand", () => {
   // a: 20 answers, all "not fixed", pulled to 0.75. new: no answer, so the average, 0.5. Expected: 4 x 0.75 + 6 x 0.5 = 6
@@ -288,9 +292,9 @@ function visitor() {
   new Function("document", "matchMedia", "URL", "Blob", "setTimeout", "cancelAnimationFrame", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])({ getElementById: $, createElement: made }, query => ({ matches: query.includes("motion") }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {}, () => {})
   return {
     $, read: id => $(id).textContent, save: () => { $("callsFile").onclick(); return saved.at(-1).map(String) },
-    calls: () => $("tell").kids.flatMap(p => p.kids?.length ? [[p.kids[0].textContent, p.kids[2].textContent, p.kids[2].kids[0].textContent]] : []), bold: () => $("tell").kids.at(-1).textContent,
+    calls: () => $("tell").kids.flatMap(p => p.kids?.length === 3 ? [[p.kids[0].textContent, p.kids[2].textContent, p.kids[2].kids[0].textContent]] : []), bold: () => $("tell").kids.at(-1)?.kids?.[0].textContent ?? "", plain: () => $("tell").kids.at(-1).kids[1],
     squares: () => ["", " open"].flatMap(open => ["", " late"].map(late => $("ownWall").kids.filter(t => t.className.replace(/ (miss|no)\b/g, "") === "t" + late + open).length)), // fixed: on time, late; not fixed: on time, late
-    flips: () => $("ownWall").kids.filter(t => / miss\b/.test(t.className)).length, guess: n => $("ownGuess").oninput({ target: { value: String(n) } }), press: () => $("ownAsk").onclick(), types: () => $("ownList").kids.map(r => r.kids[0].textContent),
+    flips: () => $("ownWall").kids.filter(t => / miss\b/.test(t.className)).length, guess: n => $("ownGuess").oninput({ target: { value: String(n) } }), press: () => $("ownAsk").onclick(), card: () => $("ownWall").parentNode.className, types: () => $("ownList").kids.map(r => r.kids[0].textContent),
     type: n => { $("callsN").value = String(n); $("callsN").oninput(); $("callsN").onchange() },
     // the small menus: what each value starts on, and a choice of the visitor. key: 2 for "on time", 4 for the answer
     menus: (key = 4) => Object.fromEntries($("choices").kids[key].kids.map(l => [l.textContent.slice(1, -1), l.kids[0].kids[l.kids[0].selectedIndex].textContent])),
@@ -300,46 +304,46 @@ function visitor() {
 }
 test("the page opens the sample on 600 calls, and saves the calls that it shows", () => {
   const { $, read, type, save, calls } = visitor(), { file, list } = opened(sampleCsv()); $("sample").onclick()
-  assert.equal($("callsN").value, 600); assert.deepEqual(calls(), [["478", "said “not fixed”, worst types first", "all answered “no”"], ["122", "of 3,800 with no clear answer, worst types first", "all empty"]]); assert.deepEqual([$("pick").open, $("ownCalls").hidden], [false, false])
+  assert.equal($("callsN").value, 600); assert.deepEqual(calls(), [["478", "said “not fixed”, worst types first", ""], ["122", "of 3,800 with no clear answer, worst types first", ""]]); assert.deepEqual([$("pick").open, $("ownCalls").hidden], [false, false])
   assert.deepEqual(save(), ["call-list-600.csv", callFile(file, list.slice(0, 600))]); assert.match(read("ownOrder"), /^Worst types first\. A type with few answers is placed closer to the average\./)
-  type(100); assert.deepEqual(calls(), [["100", "of 478 who said “not fixed”, worst types first", "all answered “no”"]]); assert.deepEqual(save(), ["call-list-100.csv", callFile(file, list.slice(0, 100))])
-  type(2.6); assert.equal($("callsN").value, 3); const [onTime] = $("choices").kids[1].kids; onTime.value = "-1"; onTime.onchange(); assert.equal($("callsN").value, 3) // the corrected number stays when a choice changes
+  type(100); assert.deepEqual(calls(), [["100", "of 478 who said “not fixed”, worst types first", ""]]); assert.deepEqual(save(), ["call-list-100.csv", callFile(file, list.slice(0, 100))])
+  type(2.6); assert.equal($("callsN").value, 3); const [onTime] = $("choices").kids[1].kids; onTime.selectedIndex = 0; onTime.onchange(); assert.equal($("callsN").value, 3) // the corrected number stays when a choice changes
 })
 test("the test of the order and the bold line are there only when a call goes to a customer with no clear answer", async () => {
-  const { $, read, type, bold, drop } = visitor(), proof = /^For those with no clear answer: .* 1\.9 times .* \(here 380\)\. Customers who did not answer may differ from those who did\.$/; $("sample").onclick()
-  assert.match(read("ownWhy"), proof); assert.equal(bold(), "All 122 are “Damaged item”: look at the process, not only at the calls.")
+  const { $, read, type, bold, plain, drop } = visitor(), proof = /^We tested this order on half of your answers\. Calling one in ten, it found about 1\.9 times as many “not fixed” as random calls\. Customers who did not answer may differ\.$/; $("sample").onclick()
+  assert.match(read("ownWhy"), proof); assert.equal(bold(), "All 122 are “Damaged item”: look at the process, not only at the calls."); assert.equal(plain(), " “Lost gift card” may be as bad, with only 22 answers.")
   for (const n of [100, 478]) { type(n); assert.deepEqual([read("ownWhy"), bold()], ["", ""]) }
   type(479); assert.match(read("ownWhy"), proof); assert.equal(bold(), "It is “Damaged item”.")
   await drop("type,fixed\n" + answered(["a", 0, 40], ["b", 0, 40]).join("\n")); assert.match(read("ownWhy"), /nobody to call back/); assert.equal(bold(), "")
   await drop("type,fixed\n" + answered(["a", 14, 0], ["b", 0, 15]).join("\n")); assert.match(read("ownWhy"), /^With 29 answers, the types cannot be compared yet\./); await drop("type,fixed\n" + answered(["a", 8, 8], ["b", 7, 7]).join("\n")); assert.match(read("ownWhy"), /^With 30 answers, chance alone could explain/)
 })
 test("the visitor's answers as 100 squares: with an \"on time\" column, a guess first, and nothing that gives the answer away", async () => {
-  const { $, read, squares, drop, press, guess, flips, types, type, calls, save, says } = visitor(), guessing = () => [$("ownPlay").hidden, $("ownSaid").hidden, types().includes("All types")]; $("sample").onclick()
-  assert.deepEqual([$("ownGuess").value, $("own100").hidden, $("own100").className, $("ownWall").className], [78, false, "board", "wall play"]); assert.deepEqual(guessing(), [false, true, false]); assert.deepEqual(squares(), [46, 14, 32, 8])
+  const { $, read, squares, press, guess, flips, types, type, calls, save, says, card } = visitor(), guessing = () => [$("ownPlay").hidden, $("ownSaid").hidden, types().includes("All types")]; $("sample").onclick()
+  assert.deepEqual([$("ownGuess").value, $("own100").hidden, card(), $("ownWall").className], [78, false, "", "play"]); assert.deepEqual(guessing(), [false, true, false]); assert.deepEqual(squares(), [46, 14, 32, 8])
   assert.deepEqual([$("ownWall")["aria-label"], $("ownLegend").kids.map(s => s.kids[1])], ["100 requests: 78 closed on time", ["Closed on time", "Closed late"]]); assert.equal(calls().length, 2); assert.equal(save()[0], "call-list-600.csv") // the list never waits
   press(); assert.deepEqual([flips(), read("ownBig"), read("ownBoth"), read("ownTold")], [18, 32, "of 100 requests with a clear answer were closed on time and are still not fixed for the customer", "On time: 78. Fixed: 60, so 18 squares flipped."])
-  assert.deepEqual([guessing(), $("own100").className, types().at(-1), $("ownWall")["aria-label"]], [[true, false, true], "board asked", "All types", "100 requests: 40 not fixed, 32 of them closed on time"]); assert.deepEqual($("ownLegend").kids.map(s => s.kids[1]), ["Fixed", "Not fixed", "Closed on time"])
+  assert.deepEqual([guessing(), card(), types().at(-1), $("ownWall")["aria-label"]], [[true, false, true], "asked", "All types", "100 requests: 40 not fixed, 32 of them closed on time"]); assert.deepEqual($("ownLegend").kids.map(s => s.kids[1]), ["Fixed", "Not fixed", "Closed on time"])
   press(); guess(3); type(100); assert.deepEqual([flips(), guessing()], [18, [true, false, true]]) // a second press, a late guess or another number of calls changes nothing
   for (const [n, told] of [[0, "You said 0. Fixed: 60, so 60 squares flipped."], [60, "You said 60. Exactly right, no square flipped."], [61, "You said 61. Fixed: 60, so 1 square flipped."], [100, "You said 100. Fixed: 60, so 40 squares flipped."]]) {
-    $("sample").onclick(); guess(n); type(300); assert.deepEqual([$("ownGuess").value, $("ownWall").className, $("ownWall").kids.filter(t => / no\b/.test(t.className)).length, guessing()], [n, "wall play mine", 100 - n, [false, true, false]]); press(); assert.deepEqual([flips(), read("ownTold")], [Math.abs(n - 60), told]) }
-  says("yes", "Late", 2); assert.deepEqual([read("ownBig"), guessing(), $("own100").className], [40, [true, false, true], "board asked still"]); says("no", "On time", 2); assert.deepEqual([read("ownBig"), $("ownGuess").value, guessing()], [8, 22, [false, true, false]]) // no value means "on time": the share not fixed, at once. Then the two are swapped: a new guess
+    $("sample").onclick(); guess(n); type(300); assert.deepEqual([$("ownGuess").value, $("ownWall").className, $("ownWall").kids.filter(t => / no\b/.test(t.className)).length, guessing()], [n, "play mine", 100 - n, [false, true, false]]); press(); assert.deepEqual([flips(), read("ownTold")], [Math.abs(n - 60), told]) }
+  says("yes", "Late", 2); assert.deepEqual([read("ownBig"), guessing(), card()], [40, [true, false, true], "asked"]); says("no", "On time", 2); assert.deepEqual([read("ownBig"), $("ownGuess").value, guessing()], [8, 22, [false, true, false]]) // no value means "on time": the share not fixed, at once. Then the two are swapped: a new guess
 })
 test("without an \"on time\" column the squares are there at once, and below 30 usable answers there are none", async () => {
-  const { $, read, squares, drop, press, types } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"), file = name => readFileSync(new URL(name, import.meta.url), "utf8")
+  const { $, read, squares, drop, press, types, card } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"), file = name => readFileSync(new URL(name, import.meta.url), "utf8")
   await drop(few(29)); assert.deepEqual([$("own100").hidden, $("ownCalls").hidden, types().at(-1)], [true, false, "All types"]); await drop(few(30)); assert.deepEqual([$("own100").hidden, $("ownPlay").hidden, read("ownBig")], [false, false, 17])
-  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), read("ownTold"), squares(), $("ownPlay").hidden, $("own100").className, types().at(-1), $("ownLegend").kids.length], [50, "of 100 requests with a clear answer are counted as not fixed", "", [0, 50, 0, 50], true, "board asked still", "All types", 2])
+  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), read("ownTold"), squares(), $("ownPlay").hidden, card(), types().at(-1), $("ownLegend").kids.length], [50, "of 100 requests with a clear answer are counted as not fixed", "", [0, 50, 0, 50], true, "asked", "All types", 2])
   await drop(few(80).replaceAll("a,no", "a,")); press(); assert.match(read("ownBoth"), /^of 100 requests with a clear answer \(40 with an “on time” value\) were closed/); await drop("nothing"); assert.equal($("ownCalls").hidden, true)
   $("sample").onclick(); assert.ok(file("../README.md").includes(`100 squares: ${read("ownBig")} were closed on time and are not fixed`))
 })
 test("the guess and the flip are written once, for the opening and for the visitor's file", () => {
   const page = readFileSync(new URL("../page/template.html", import.meta.url), "utf8"), times = text => page.split(text).length - 1
-  assert.deepEqual([times('classList.add("miss")'), times('classList.toggle("no"'), times("flipOrder("), times("requestAnimationFrame(")], [1, 1, 1, 1]); assert.deepEqual([times("  flip($("), times("; flip(w, ")], [1, 1])
+  assert.deepEqual([times('classList.add("miss")'), times('classList.toggle("no"'), times('classList.toggle("mine"'), times("flipOrder("), times("requestAnimationFrame(")], [1, 1, 1, 1, 1]); assert.deepEqual([times("  flip($("), times("; flip(w, ")], [1, 1])
 })
 test("the page says how it reads a score, and what the calls shown answered", async () => {
   const { $, type, drop, calls, save } = visitor(), bad = [["Battery", 5], ["Screen", 1]].flatMap(([kind, n]) => Array.from({ length: 200 }, (_, i) => `${kind},${i % 8 < n ? 1 + i % 2 : 4 + i % 2}`)); await drop("type,csat score\n" + bad.join("\n") + "\nBattery,".repeat(300))
   assert.equal($("readAs").kids[0], "Read as: type = type, answer = csat score (4, 5 = fixed; 1, 2 = not fixed) "); assert.equal($("pick").open, false)
-  type(50); assert.deepEqual(calls(), [["50", "of 150 counted as “not fixed”, worst answers first", "all answered “1”"]]); assert.match(save()[1], /\r\n1,counted as not fixed,/)
-  type(200); assert.deepEqual(calls().map(([n, , what]) => [n, what]), [["150", "100 answered “1”, 50 “2”"], ["50", "all empty"]])
+  type(50); assert.deepEqual(calls(), [["50", "of 150 counted as “not fixed”, worst answers first", ""]]); assert.match(save()[1], /\r\n1,counted as not fixed,/)
+  type(200); assert.deepEqual(calls().map(([n, , what]) => [n, what]), [["150", "100 answered “1”, 50 “2”"], ["50", ""]])
   await drop("type,NPS score\n" + Array.from({ length: 110 }, (_, i) => `a,${i % 11}`).join("\n")); assert.equal($("readAs").kids[0], "Read as: type = type, answer = NPS score (9, 10 = fixed; 7, 8 = no clear answer; 0 to 6 = not fixed) "); assert.equal(calls()[0][2], "10 answered “0”, 10 “1”, 10 “2”, 40 other")
 })
 test("no list, no table and no squares until every unclear value is chosen, and the page names them", async () => {

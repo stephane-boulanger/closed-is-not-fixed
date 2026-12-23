@@ -54,18 +54,15 @@ svg { width:100%; height:auto; display:block; overflow:visible; } svg text { fon
 #tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; padding:10px 13px; border-radius:8px; font-size:14px; line-height:1.4; opacity:0; max-width:270px; z-index:9; } #tip b { display:block; font-size:15px; }
 details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-height:44px; display:flex; align-items:center; gap:9px; list-style:none; } summary::-webkit-details-marker { display:none; } summary::before { content:"▸"; } [open] > summary::before { content:"▾"; }
 .scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:15px; width:100%; min-width:640px; } th,td { text-align:right; padding:8px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th:first-child,td:first-child { text-align:left; } td small, .tell small { color:var(--soft); display:block; font-weight:400; }
-.row { display:grid; grid-template-columns:230px 1fr 76px; gap:22px; align-items:center; padding:17px 0; border-top:1px solid var(--line); } .row:first-child { border:0; }
-.row b { display:block; } .row small { color:var(--soft); font-size:14px; line-height:1.35; display:block; } .row strong { font-size:34px; letter-spacing:-.03em; text-align:right; }
-.forty { display:grid; grid-template-columns:repeat(20,1fr); gap:5px; } .forty i { aspect-ratio:1; border-radius:50%; border:1.5px solid var(--quiet); } .forty i.hit { background:var(--open); border-color:var(--open); }
 .know { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; border:0; padding:0; } .know legend { float:left; font-weight:650; margin-right:6px; padding:0; } .know label { margin:0; font-weight:500; cursor:pointer; } .know input { position:absolute; opacity:0; } .know span { display:flex; align-items:center; min-height:44px; padding:0 16px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); } .know input:checked + span { background:var(--ink); border-color:var(--ink); color:#fff; } .know input:focus-visible + span { outline:3px solid var(--clock); outline-offset:3px; }
 .room { margin-top:22px; } .facts { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; margin-bottom:16px; min-height:56px; } .facts b { font-size:21px; } .facts span { color:var(--soft); font-size:15px; } .facts p { flex-basis:100%; max-width:none; font-size:15px; }
-.two { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; } .seat { border-radius:12px; padding:20px 22px; min-height:236px; display:flex; flex-direction:column; } .seat h3 { font-size:15px; } .seat small { color:var(--soft); font-size:14px; }
+.two { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; } .seat { border-radius:12px; padding:20px 22px; min-height:236px; display:flex; flex-direction:column; } .seat h3 { font-size:15px; }
 .ai { background:#e9edf0; } .ai q { font-size:clamp(21px,2.3vw,27px); line-height:1.24; font-weight:650; letter-spacing:-.01em; margin:14px 0 18px; quotes:"“" "”"; } .real { border:2px solid var(--ink); } .real.shut { border-style:dashed; border-color:var(--quiet); }
 .said { margin-top:auto; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:15px; } .said dt { color:var(--soft); } .said dd { margin:0; font-weight:700; } .no { color:#b23c05; }
 .big { font-size:44px; line-height:1.05; font-weight:800; letter-spacing:-.03em; margin:14px 0 18px; } .say-it { display:flex; flex-wrap:wrap; gap:12px 10px; margin:auto 0; } .say-it p { flex-basis:100%; font-size:19px; font-weight:650; line-height:1.3; } .say-it .main { margin:0; flex:1; min-width:112px; } [hidden] { display:none !important; }
 .match { font-weight:700; margin-top:12px; font-size:15px; min-height:24px; } .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:18px; } .bar .main { margin:0; min-width:206px; } .plain-btn { cursor:pointer; background:none; border:1px solid #9aa5aa; padding:0 18px; font-weight:600; } .plain-btn:hover { background:#e4e8e8; } .tally { font-weight:650; font-variant-numeric:tabular-nums; display:flex; flex-wrap:wrap; gap:0 22px; } .tally span + span { color:var(--soft); }
 .strip { display:grid; grid-template-columns:repeat(60,1fr); gap:3px; margin-top:18px; } .strip i { aspect-ratio:1; border-radius:2px; background:#dfe4e5; } .strip .ok { background:var(--ink); } .strip .off { background:var(--open); } .strip .here { outline:2px solid var(--clock); outline-offset:1px; }
-.sum { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; margin-top:52px; } .sum h3 { margin-bottom:14px; } .hbar { display:grid; grid-template-columns:1fr auto; gap:2px 12px; margin-top:12px; font-size:15px; } .hbar b { font-variant-numeric:tabular-nums; } .hbar div { grid-column:1/-1; height:14px; background:#dfe4e5; border-radius:4px; } .hbar div i { display:block; height:100%; background:var(--ink); border-radius:4px; } .hbar.ai-row div i { background:#6d7a86; }
+.sum { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; margin-top:14px; } .sum h3 { margin-bottom:14px; }
 .stack { margin-top:12px; font-size:15px; } .stack div { display:flex; gap:2px; margin-top:4px; } .stack i { height:34px; display:grid; place-items:center; font-style:normal; font-size:14px; font-weight:700; } .stack i:first-child { border-radius:4px 0 0 4px; } .stack i:last-child { border-radius:0 4px 4px 0; } .v0 { background:#17202b; color:#fff; } .v1 { background:#b9c2c9; } .v2 { background:#f3b897; } .v3 { background:#cf4a0a; color:#fff; } .legend i[class^=v] { width:14px; height:14px; border-radius:4px; }
 .env { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.75fr); gap:48px; margin-top:28px; align-items:start; } .env .left { position:sticky; top:32px; } .env .main { margin-top:22px; } .held { display:grid; grid-template-columns:auto 1fr; gap:0 16px; align-items:center; min-height:84px; margin-top:22px; } .held b { font-size:64px; line-height:1; font-weight:800; letter-spacing:-.04em; } .held strong { font-size:19px; line-height:1.25; } .held small { grid-column:1/-1; font-size:15px; }
 .fc { display:grid; grid-template-columns:210px 1fr; gap:14px; align-items:center; height:28px; font-size:15px; } .fc > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .rail { position:relative; height:100%; border-left:1px solid var(--line); background:linear-gradient(90deg,transparent calc(100% - 1px),var(--line) 0) 0 0/25% 100%; } .rail i { position:absolute; top:50%; } .rng { height:13px; margin-top:-6.5px; background:#c5ced4; border-radius:4px; } .tick { width:3px; height:21px; margin:-10.5px 0 0 -1.5px; background:#6d7a86; }
@@ -76,11 +73,11 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .own .bar { gap:10px 18px; margin-top:14px; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } #pick .chips label { margin:0; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); } #pick .chips label:has(:nth-child(4):checked) { border:2px solid var(--ink); font-weight:700; } #pick .chips select { width:auto; min-height:42px; margin:0 -11px 0 0; padding:0 8px; border:0; border-left:1px solid #9aa5aa; border-radius:0 7px 7px 0; background:none; } #ownNote { margin-top:16px; }
 #ownCalls { scroll-margin-top:12px; grid-area:1/2/3/3; } #pick { margin-top:8px; } #pick summary { font-size:14px; font-weight:500; } #pick u { font-weight:650; } #choices { margin-bottom:10px; }
 .ask, .ask label { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin:14px 0 6px; } .ask label, .ask .main { margin:0; } .ask label { gap:0 12px; } #callsN { font-weight:650; width:90px; padding:0 10px; border:1px solid #9aa5aa; background:var(--card); }
-#spent { height:14px; border-radius:4px; margin:16px 0 14px; background:linear-gradient(90deg,var(--open) var(--said),var(--quiet) 0); } .tell { display:grid; grid-template-columns:auto 14px 1fr; gap:14px 10px; line-height:1.35; } .tell p { display:contents; font-weight:600; } .tell b { font-size:44px; line-height:1; font-weight:800; letter-spacing:-.03em; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .tell .key { margin-top:5px; } .tell .key:not(.open) { background:var(--quiet); } .tell small { font-size:15px; } .tell strong { grid-column:1/-1; } .tell strong:empty { display:none; }
-#own100 { --row:18px; display:grid; grid-template:auto 1fr/3fr 4fr; gap:0 24px; margin-top:20px; } #own100 .held { grid-template-columns:1fr; min-height:0; margin:0; outline-offset:6px; } #own100 strong { font-size:17px; } #ownPlay { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 10px; } #ownPlay label, #ownPlay .main { grid-column:1/-1; margin:0; line-height:1.3; } #ownMine { font-size:26px; font-variant-numeric:tabular-nums; } #ownWall { grid-area:1/2/3/3; gap:4px; align-content:start; } #ownWall i { font-size:11px; border-width:5px; }
+#spent { height:14px; border-radius:4px; margin:16px 0 14px; background:linear-gradient(90deg,var(--open) var(--said),var(--quiet) 0); } .tell { display:grid; grid-template-columns:auto 14px 1fr; gap:14px 10px; align-items:center; line-height:1.35; } .tell p { display:contents; font-weight:600; } .tell b { font-size:44px; line-height:1; font-weight:800; letter-spacing:-.03em; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .tell .key:not(.open) { background:var(--quiet); } .tell small { font-size:15px; } .tell div { grid-column:1/-1; }
+#own100 { --row:18px; display:grid; grid-template:auto 1fr/3fr 4fr; gap:0 24px; margin-top:20px; } #own100 .held { grid-template-columns:1fr; align-content:center; min-height:0; margin:0; outline-offset:6px; } #own100 strong { font-size:17px; } #ownPlay { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 10px; } #ownPlay label, #ownPlay .main { grid-column:1/-1; margin:0; line-height:1.3; } #ownMine { font-size:26px; font-variant-numeric:tabular-nums; } #ownWall { grid-area:1/2/3/3; gap:4px; align-content:start; } #ownWall i { font-size:11px; border-width:5px; }
 #ownWhy, #ownTypes p { font-size:15px; margin-top:10px; } #ownTypes { margin-top:18px; } #ownTypes summary { font-size:19px; } #ownTypes table { min-width:0; margin-top:12px; } #ownList td:first-child { font-weight:600; } #pick, #ownNote, #ownCalls, #ownList td:first-child { overflow-wrap:anywhere; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; grid-template-rows:none; } #ownTypes { margin:0; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #ownCalls { grid-area:auto; } #own100 { --row:16px; display:block; } #own100 .held { grid-template-columns:auto 1fr; } #ownPlay, #own100 .held { min-height:142px; margin-bottom:10px; } .tell b { font-size:36px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .ask .main, .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; grid-template-rows:none; } #ownTypes { margin:0; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #ownCalls { grid-area:auto; } #own100 { --row:16px; display:block; } #own100 .held { grid-template-columns:auto 1fr; } #ownPlay, #own100 .held { min-height:142px; margin-bottom:10px; } .tell b { font-size:36px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .ask .main, .bar .main { flex:1 1 100%; } }
 @media (max-width:860px) { main { padding-top:14px; } .hero { gap:10px; } .hero > div:first-child { display:contents; } .hero h1 { font-size:min(9.6vw,64px); white-space:nowrap; } .hero #lead { margin-top:0; font-size:15.5px; line-height:1.4; } .hero .board { order:1; } .hero label[for=kind] { order:2; margin-top:12px; } .hero #kind { order:3; margin-top:-6px; } .hero .links { order:4; margin-top:4px; }
   #board { --row:clamp(18px,calc((100svh - 376px)/10),30px); padding:10px 14px 12px; } #board h3 { font-size:17px; margin-bottom:4px; } #board .scores { margin-bottom:8px; gap:8px; } #board .scores b { font-size:32px; } #board .scores span { font-size:13px; gap:6px; white-space:nowrap; } .wall { gap:3px; } .under { min-height:68px; margin-top:6px; } .under label { font-size:15.5px; } [type=range] { height:40px; } #verdict strong { font-size:15.5px; } #verdict small { font-size:14px; margin-top:2px; } #ask { margin-top:4px; } }
 @media (max-width:350px) { #board { --row:17px; } #board .scores { gap:4px; } #board .scores span { font-size:12px; gap:4px; } }
@@ -146,12 +143,10 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
       <div><h3 class="sub" style="margin-top:0" id="learnTitle"></h3><p id="learnText" style="margin-top:12px"></p><p class="soft" id="learnNote" style="margin-top:12px;font-size:15px"></p></div>
       <svg id="learn" role="img"></svg>
     </div>
-    <details><summary>More scores: four levels of satisfaction, and an earlier test</summary><div class="sum" style="margin-top:14px">
-      <div><h3>Person by person: right on “fixed”, out of 240</h3><div id="bars"></div><p class="soft" id="mood" style="font-size:15px;margin-top:16px"></p></div>
-      <div><h3>As a crowd: how satisfied overall?</h3><div id="stacks"></div><div class="legend" id="levels"></div></div>
-    </div>
-      <h3 style="margin-top:44px">An earlier test: can the AI find the unhappy ones?</h3><p style="margin-top:8px">Each method picks 40 of the same 400 requests, closed from March to August 2021. A full dot is a resident who really was unhappy.</p>
-      <div id="calls" style="margin-top:14px"></div><p id="callsText"></p></details>
+    <details><summary>More scores, and the limits of these tests</summary><div class="sum">
+      <div><h3>As a crowd: how satisfied overall?</h3><div id="stacks"></div><div class="legend" id="levels"></div><p class="soft" id="mood" style="font-size:15px;margin-top:16px"></p></div>
+      <div><h3>What limits these tests</h3><ul class="plain" id="more"></ul></div>
+    </div></details>
   </section>
 
   <section id="sealed">
@@ -185,11 +180,11 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
         <div id="spent"></div>
         <div class="tell" id="tell" aria-live="polite"></div>
         <p class="soft" id="ownWhy"></p></div>
-        <div class="board" id="own100"><div id="ownPlay"><label for="ownGuess">Of 100 requests with a clear answer, how many are fixed?</label><input id="ownGuess" type="range" min="0" max="100" autocomplete="off"><b id="ownMine"></b><button class="main" id="ownAsk" type="button">Show the answer</button></div>
+        <div class="board" id="own100"><div id="ownPlay"><label for="ownGuess">Of 100 requests with a clear answer, how many are fixed?</label><input id="ownGuess" type="range"><b id="ownMine"></b><button class="main" id="ownAsk" type="button">Show the answer</button></div>
           <p class="held" id="ownSaid" tabindex="-1"><b id="ownBig"></b><strong id="ownBoth"></strong><small id="ownTold"></small></p><div class="wall" id="ownWall" role="img"></div><div class="legend" id="ownLegend"></div></div>
       </div>
       <details id="ownTypes" hidden><summary id="ownSee"></summary><p class="soft" id="ownOrder"></p>
-        <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table></details>
+        <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table><p class="soft">“Likely between” should be right about 9 times in 10, over all types.</p></details>
     </div>
   </section>
 
@@ -198,7 +193,7 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
     <ul class="plain">
       <li>The city’s results do not speak for the people who did not answer. Almost all answers come from people who used the website or the app.</li>
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
-      <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once (100 in the earlier test). The survey questions are in our own words.</li>
+      <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once. The survey questions are in our own words.</li>
       <li>When it played a resident, the AI was told to answer as one person, not to give the most common answer. That makes a simple rule harder to beat. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
       <li>The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.</li>
       <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
@@ -229,34 +224,36 @@ function wall(node, list) {
     const late = key[0] === "0", open = key[1] === "0", t = el("div", null, "t" + (late ? " late" : "") + (open ? " open" : ""))
     t.append(el("i", late ? "◷" : "✓", "city"), el("i", open ? "✕" : "✓", "say"), el("i", null, "was"), el("i", null, "mine")); t.style.setProperty("--i", i); return t }))
 }
-// Guess, then see: for the opening and for the visitor's file. The squares are sorted, fixed first. Those from the guess on are marked "not fixed"
+// Guess, then see: for the opening and for the visitor's file. The squares are sorted, fixed first. mark: those from the guess on are "not fixed"
 function mark(node, guess) { [...node.children].forEach((t, i) => { t.classList.toggle("no", i >= guess); t.lastChild.textContent = i < guess ? "✓" : "✕" }) }
 function onGuess(slider, node, set) { slider.oninput = e => set(+e.target.value); node.onclick = e => { const t = e.target.closest(".t"); if (t) set([...node.children].indexOf(t) + 1) } }
-// The squares that the visitor got wrong flip one by one: step gets the number that goes along
-function flip(node, guess, real, step, end) {
+function dress(node, legend, asked, moved, timed = true) {
+  node.parentNode.classList.toggle("asked", asked); node.classList.toggle("play", !asked); node.classList.toggle("mine", moved && !asked)
+  legend.replaceChildren(...(asked || moved ? [["key ok", "Fixed"], ["key open", "Not fixed"], ["corner", "Closed on time"]].slice(0, timed ? 3 : 2) : [["key", "Closed on time"], ["key late", "Closed late"]]).map(([cls, text]) => { const s = el("span"); s.append(el("i", null, cls), text); return s }))
+}
+// The squares that the visitor got wrong flip one by one. step gets the number that goes along
+function flip(node, guess, real, end, step) {
   const flips = flipOrder(guess, real), start = performance.now()
   flips.forEach((i, k) => { const t = node.children[i]; t.classList.add("miss"); t.style.setProperty("--k", k) })
-  const count = () => { const n = calm.matches ? flips.length : Math.min(flips.length, Math.floor((performance.now() - start) / 22)); step(guess + Math.sign(real - guess) * n); if (n < flips.length) node.run = requestAnimationFrame(count); else end() }
+  const count = () => { const n = calm.matches ? flips.length : Math.min(flips.length, Math.floor((performance.now() - start) / 22)); step?.(guess + Math.sign(real - guess) * n); if (n < flips.length) node.run = requestAnimationFrame(count); else end() }
   count()
 }
-const flipped = (guess, real) => guess === real ? "Exactly right, no square flipped." : `${Math.abs(guess - real)} ${Math.abs(guess - real) === 1 ? "square" : "squares"} flipped.`
-function legend(node, seen, timed = true) { node.replaceChildren(...(seen ? [["key ok", "Fixed"], ["key open", "Not fixed"], ...timed ? [["corner", "Closed on time"]] : []] : [["key", "Closed on time"], ["key late", "Closed late"]]).map(([cls, text]) => { const s = el("span"); s.append(el("i", null, cls), text); return s })) }
+const flipped = gap => gap ? `${gap} ${gap === 1 ? "square" : "squares"} flipped.` : "Exactly right, no square flipped."
 
 // The opening: two guesses, or any type from the menu
 const onTime = k => k.tickets["11"] + k.tickets["10"], fixed = k => k.tickets["11"] + k.tickets["01"]
 let now, guess, moved, asked, shown = -1e3, left = guided
 function board() {
-  const t = now.tickets, seen = asked || moved, free = guess == null
-  $("board").classList.toggle("asked", asked); $("wall").classList.toggle("play", !asked); $("wall").classList.toggle("mine", moved && !asked); $("said").classList.toggle("wait", !asked); $("mineBox").classList.toggle("wait", !moved)
+  const t = now.tickets, free = guess == null
+  dress($("wall"), $("legend"), asked, moved); $("said").classList.toggle("wait", !asked); $("mineBox").classList.toggle("wait", !moved)
   $("title").textContent = now.name; $("onTime").textContent = onTime(now); $("mineBox").hidden = free || asked && !moved; $("mine").textContent = moved ? guess : "?"; $("real100").textContent = asked ? fixed(now) : "?"
   $("play").hidden = asked; $("verdict").replaceChildren(); $("guess").value = guess; $("guess").setAttribute("aria-valuetext", `${guess} of 100 fixed`); $("kind").value = asked ? now.name : ""
   if (!asked) $("ask").textContent = "Ask the residents"
-  legend($("legend"), seen)
   $("based").textContent = `Based on ${many(now.n)} answers.${free ? "" : " Two types, chosen for contrast."}`
   $("wall").setAttribute("aria-label", `100 requests: ${onTime(now)} closed on time` + (asked ? `, ${fixed(now)} fixed, ${t["10"]} closed on time and not fixed` : ""))
 }
 function verdict() {
-  const t = now.tickets, flips = flipped(guess, fixed(now))
+  const t = now.tickets, flips = flipped(Math.abs(guess - fixed(now)))
   $("verdict").replaceChildren(el("strong", t["10"] >= t["01"] ? `${t["10"]} of 100 were closed on time, and are still not fixed for the resident` : `${t["01"]} of 100 were closed late, and residents still call them fixed`),
     el("small", guess == null ? `Typical time to close: ${days(now.days)}, with ${now.plan} allowed.` : moved ? `You said ${guess}. ${flips}` : `${guess} on time, ${fixed(now)} fixed: ${flips}`))
   $("ask").textContent = left.length ? `Next: ${left[0].name.toLowerCase()}` : `See all ${D.kinds.length} types`
@@ -266,7 +263,7 @@ function show100(k, answer = false) { cancelAnimationFrame($("wall").run); now =
 onGuess($("guess"), $("wall"), v => { if (asked) return; guess = v; moved = true; shown = -1e3; board(); mark($("wall"), v) })
 function reveal() {
   left = left.filter(k => k !== now); asked = true; shown = performance.now(); board()
-  flip($("wall"), guess, fixed(now), n => { $("real100").textContent = n }, verdict)
+  flip($("wall"), guess, fixed(now), verdict, n => { $("real100").textContent = n })
 }
 // A double click skips nothing: the button waits half a second after each step, and for the sentence under the squares
 $("ask").onclick = () => {
@@ -343,11 +340,6 @@ years()
 
 $("rows").append(...D.kinds.map(k => { const r = el("tr"), c = el("td", k.name); c.append(el("small", k.city)); r.append(c, ...[many(k.n), pct(k.onTime), pct(k.fixed), k.days, k.plan].map(v => el("td", v))); return r }))
 
-const c = D.calls, rows = [["A simple list", "Request types with the most unhappy answers in the past come first", c.top40["rule, type"]], ["Machine learning", "A trained model, 12 facts per request", c.top40["model, trees"]], ["AI residents", "An AI plays each resident, with no past answers", c.top40["AI residents"]], ["Chance", "40 requests drawn at random, on average", Math.round(c.chance)]]
-$("calls").append(...rows.map(([name, what, n]) => { const r = el("div", null, "row"), l = el("div"), f = el("div", null, "forty"); l.append(el("b", name), el("small", what))
-  f.setAttribute("role", "img"); f.setAttribute("aria-label", `${n} unhappy residents out of 40`); for (let i = 0; i < 40; i++) f.append(el("i", null, i < n ? "hit" : "")); r.append(l, f, el("strong", n)); return r }))
-$("callsText").textContent = `The AI residents came close on the overall mood: ${pct(100 * c.ai_says)} unhappy, against ${pct(100 * c.unhappy)} in the real answers. They were much weaker at finding who.`
-
 // How many real answers does the simple list need to pass the AI? Its average, with the middle 8 starts out of 10
 function learn() {
   const m = $("learn"), s = slim.matches, C = D.learn, W = s ? 300 : 500, X = n => 40 + Math.log10(n / 10) / Math.log10(300) * W, Y = v => 292 - (100 * v - 38) * 6.2, end = X(3000), played = C["AI plays the resident"], odds = C["AI gives the odds"], from = C["ahead from, types drawn again too"], at = C.curve.find(r => r.answers === from)
@@ -361,9 +353,9 @@ function learn() {
   m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from), y: Y(at.auc) + 40, "text-anchor": "middle", class: "name" }, `${many(from)} answers: ${Math.round(100 * at.auc)}`))
   m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs, a tie counts as half. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
   $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
-  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? A tie counts as half. The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
+  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
   const next = C.curve.find(r => r.answers > from).answers
-  $("learnNote").textContent = `Our first rule said ${C["ahead from"]} answers, but there the whole lead comes from bulky items. ${many(from)} only just pass our stricter test, added after a review; ${many(next)} pass it clearly. The band holds 8 of 10 starting dates: with 10 answers, the list can be worse than chance. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
+  $("learnNote").textContent = `${many(from)} answers only just pass our test; ${many(next)} pass it clearly. We started the list on many dates: the band holds 8 out of 10. An AI with the same answers was not tested. One city, one AI model, one run.`
 }
 learn()
 
@@ -418,7 +410,7 @@ learn()
     const why = !list.length ? "Every request has a clear answer, and nobody said “not fixed”: there is nobody to call back." : !said.length ? "Nobody said “not fixed”, so nothing shows which type to call first."
       : !differ ? (kinds.length === 1 ? "There is only one type. Choose another type column." : `With ${many(all.n)} answers, ${all.n < FEW ? "the types cannot be compared yet" : "chance alone could explain the gaps between types, so they are not ranked"}. Collect more answers, or choose another type column.`) + (silent ? ` The ${many(silent)} with no clear answer are not in this list.` : "")
       : list.length === said.length ? "Every request with a type has a clear answer. Add those without one, to see which to call first." : ""
-    const proof = why ? "" : testedOn(kinds, silent) + " Customers who did not answer may differ from those who did."
+    const proof = why ? "" : testedOn(kinds) + " Customers who did not answer may differ."
     const row = (color, lines, total, text) => {
       const p = el("p"), what = el("span", (lines.length < total ? `of ${many(total)} ` : "") + text); what.append(el("small", holds(file.rows, lines, pick.fixed)))
       p.append(el("b", many(lines.length)), el("i", null, "key " + color), what); return lines.length ? p : ""
@@ -426,51 +418,48 @@ learn()
     n.parentNode.parentNode.hidden = $("spent").hidden = !list.length
     let now; n.max = list.length; n.value = Math.min(typed || Math.ceil(said.length / 100 + .5) * 100, list.length)
     const spend = () => {
-      now = list.slice(0, Math.max(1, Math.round(+n.value))); const quiet = now.filter(l => l.silent), asked = now.length - quiet.length, verb = !found.said ? "counted as" : asked < said.length ? "who said" : "said"
+      now = list.slice(0, Math.max(1, Math.round(+n.value))); const more = el("div"), quiet = now.filter(l => l.silent), asked = now.length - quiet.length, verb = !found.said ? "counted as" : asked < said.length ? "who said" : "said"
+      if (quiet.length) more.append(el("strong", madeOf(quiet, kinds)), alsoBad(quiet, kinds))
       $("tell").replaceChildren(row("open", now.slice(0, asked), said.length, `${verb} “not fixed”${said[0]?.far > said.at(-1)?.far ? ", worst answers first" : order}`),
-        row("", quiet, silent, "with no clear answer" + order), el("strong", quiet.length && differ ? madeOf(quiet, kinds) : ""))
+        row("", quiet, silent, "with no clear answer" + order), ...quiet.length && differ ? [more] : [])
       $("ownWhy").textContent = why || (quiet.length ? proof : ""); $("spent").style.setProperty("--said", 100 * asked / now.length + "%")
     }
     n.oninput = () => { typed = +n.value; spend() }; n.onchange = () => { typed = n.value = now.length }; $("callsFile").onclick = () => save(now); spend()
   }
   // The answers as 100 squares. With an "on time" column, the visitor guesses first, as in the opening
   function picture() {
-    const { timed, said, seen, all } = found, squares = seen.length < FEW ? [] : hundredSquares(seen), of = end => squares.filter(s => s.endsWith(end)).length, open = of("0"), both = of("10"), onTime = both + of("11"), w = $("ownWall"), play = timed && squares.length > 0
-    let guess = onTime, moved = false, asked = !play
-    const paint = () => {
-      $("own100").className = "board" + (asked ? " asked" : "") + (play ? "" : " still"); w.className = "wall" + (asked ? "" : moved ? " play mine" : " play"); legend($("ownLegend"), asked || moved, timed)
-      $("ownMine").textContent = $("ownGuess").value = guess; $("ownGuess").setAttribute("aria-valuetext", `${guess} of 100 fixed`)
-      w.setAttribute("aria-label", "100 requests: " + (asked ? `${open} not fixed` + (timed ? `, ${both} of them closed on time` : "") : `${onTime} closed on time`))
-    }
-    const show = () => { $("ownPlay").hidden = asked; $("ownSaid").hidden = !asked; $("ownTold").textContent = play ? `${moved ? "You said" : "On time:"} ${guess}. ${guess === 100 - open ? "" : `Fixed: ${100 - open}, so `}${flipped(guess, 100 - open)}` : ""; table(asked) }
-    cancelAnimationFrame(w.run); wall(w, squares); paint(); show(); $("own100").hidden = !squares.length; $("ownBig").textContent = timed ? both : open
-    onGuess($("ownGuess"), w, v => { if (asked) return; guess = v; moved = true; paint(); mark(w, v) })
-    $("ownAsk").onclick = () => { if (asked) return; asked = true; paint(); flip(w, guess, 100 - open, () => {}, () => { show(); $("ownSaid").focus({ preventScroll: true }) }) }
+    const { timed, said, seen, all } = found, squares = seen.length < FEW ? [] : hundredSquares(seen), of = end => squares.filter(s => s.endsWith(end)).length, open = of("0"), both = of("10"), onTime = both + of("11"), real = 100 - open, w = $("ownWall")
+    let guess = onTime, moved = false, asked = !timed || !squares.length
+    const draw = () => { dress(w, $("ownLegend"), asked, moved, timed); $("ownMine").textContent = $("ownGuess").value = guess; w.setAttribute("aria-label", "100 requests: " + (asked ? `${open} not fixed` + (timed ? `, ${both} of them closed on time` : "") : onTime + " closed on time")) }
+    const tell = told => { $("ownPlay").hidden = asked; $("ownSaid").hidden = !asked; $("ownTold").textContent = told; table(asked) }
+    cancelAnimationFrame(w.run); wall(w, squares); draw(); tell(""); $("own100").hidden = !squares.length; $("ownBig").textContent = timed ? both : open
+    onGuess($("ownGuess"), w, v => { if (asked) return; guess = v; moved = true; draw(); mark(w, v) })
+    $("ownAsk").onclick = () => { if (asked) return; asked = true; draw(); flip(w, guess, real, () => { tell(`${moved ? "You said" : "On time:"} ${guess}. ${guess === real ? "" : `Fixed: ${real}, so `}${flipped(Math.abs(guess - real))}`); $("ownSaid").focus({ preventScroll: true }) }) }
     $("ownBoth").textContent = `of 100 requests with a clear answer ${seen.length < all.n ? `(${many(seen.length)} with an “on time” value) ` : ""}${timed ? "were closed on time and are still" : "are"} ${said ? "not fixed for the customer" : "counted as not fixed"}`
   }
-  // whole: may the row "All types" be there? It gives the answer
+  // whole: with the row "All types", which gives the answer
   function table(whole) {
     const { all, kinds, differ } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
-    $("ownSee").textContent = kinds.length > 1 ? `See the ${kinds.length} types, with a range for each` : "See the only type, with its range"
-    $("ownOrder").textContent = (differ ? "Worst types first. A type with few answers is placed closer to the average." : "In alphabetical order, not ranked.") + " “Likely between” should hold the real share about 9 times in 10, over all types." + (list.length > 40 ? ` The first 40 of ${list.length} types.` : "")
+    $("ownSee").textContent = `See the ${kinds.length > 1 ? kinds.length + " types" : "type"}, with a range for each`
+    $("ownOrder").textContent = (differ ? "Worst types first. A type with few answers is placed closer to the average." : "In alphabetical order, not ranked.") + (list.length > 40 ? ` The first 40 of ${list.length} types.` : "")
     $("ownList").replaceChildren(...[...list.slice(0, 40), ...whole ? [all] : []].map(k => {
-      const row = el("tr"), c = el("td", k.name), [low, high] = likely(k.open, k.n).map(Math.round); if (k.few) c.append(el("small", `Few answers: ${differ && asBad(k, kinds[0]) ? "may be as bad" : "wide range"}`))
-      row.append(c, ...[pct(100 * k.open / k.n), `${low} to ${high}%`, many(k.n)].map(v => el("td", v))); return row }))
+      const row = el("tr"), c = el("td", k.name), [low, high] = likely(k.open, k.n).map(Math.round), none = k.n < NONE; if (k.few) c.append(el("small", none ? "Too few answers to say" : `Few answers: ${differ && asBad(k, kinds[0]) ? "may be as bad" : "wide range"}`))
+      row.append(c, ...[...none ? ["–", "–"] : [pct(100 * k.open / k.n), `${low} to ${high}%`], many(k.n)].map(v => el("td", v))); return row }))
   }
+  function menu(options, at, chosen) { const s = el("select"); s.append(...options.map(t => el("option", t))); s.selectedIndex = at; s.onchange = () => chosen(s.selectedIndex); return s }
   // The meaning of each value, unclear ones first
   function chips(key) {
     const sets = ["Yes", "No", "None", "Ask"].map(g => pick[key + g]), [, , , ask] = sets, v = valuesOf(file.rows, pick[key]).sort((a, b) => ask.has(b) - ask.has(a) || inOrder(a, b)), text = key === "time" ? ["On time", "Late", "Not known"] : ["Fixed", "Not fixed", "No clear answer"]
     if (v.length > 12) return [el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)]
     return v.map(x => {
-      const l = el("label", `“${x}”`), s = el("select"); s.append(...[...text, ...ask.has(x) ? ["Choose"] : []].map(t => el("option", t))); s.selectedIndex = sets.findIndex(g => g.has(x))
-      s.onchange = () => { sets.forEach((g, i) => i === s.selectedIndex ? g.add(x) : g.delete(x)); count() }; l.append(s); return l })
+      const l = el("label", `“${x}”`); l.append(menu(ask.has(x) ? [...text, "Choose"] : text, sets.findIndex(g => g.has(x)), at => { sets.forEach((g, i) => i === at ? g.add(x) : g.delete(x)); count() })); return l })
   }
   const reset = key => { const v = valuesOf(file.rows, pick[key]), head = file.head[pick[key]], read = meanings(v.length > 12 ? [] : v, head, key === "fixed"); for (const g in read) pick[key + g] = read[g]; if (key === "fixed") pick.head = head }
   function form() {
     $("pick").hidden = $("pick").open = false; $("ownTypes").open = !slim.matches; $("choices").replaceChildren(...names.flatMap(([key, text]) => {
-      const l = el("label", text), s = el("select"), box = el("div", null, "chips"), fill = () => { if (key !== "type") box.replaceChildren(...chips(key)) }; s.append(...[[-1, key === "time" ? "My file does not say" : "Choose a column"], ...file.head.map((_, i) => [i, title(i)])].map(([v, t]) => Object.assign(el("option", t), { value: v }))); s.value = pick[key]
-      s.onchange = () => { pick[key] = +s.value; reset(key); fill(); count() }
-      l.append(s); fill(); return key === "type" ? [l] : [l, box] })) }
+      const l = el("label", text), box = el("div", null, "chips"), fill = () => box.replaceChildren(...chips(key))
+      l.append(menu([key === "time" ? "My file does not say" : "Choose a column", ...file.head.map((_, i) => title(i))], pick[key] + 1, at => { pick[key] = at - 1; reset(key); fill(); count() }))
+      if (key === "type") return l; fill(); return [l, box] })) }
   function read(text, from) {
     file = { ...readCsv(text), from }; if (file.head.length < 2 || !file.rows.length) return off("This file does not look like a CSV with at least two columns.", true)
     pick = guessColumns(file); reset("time"); reset("fixed"); typed = 0; form(); count() }
@@ -511,14 +500,15 @@ learn()
     live("off"); open = true; began = performance.now()
     run = setInterval(() => { if (at === S.cards.length - 1) { stop(); return seat() } at++; seat(at - 1) }, 38); seat(); look("strip") }
   document.querySelectorAll("[name=know]").forEach(r => r.onchange = () => { who = r.value; choice = null; seat() }); document.querySelector("[name=know]").checked = true
-  const names = [["blind", "AI that saw only the request"], ["always", "No AI: say “fixed” every time"], ["briefed", "AI with past answers"], ["simple", "Simple rule: most common past answer for that kind of request"]]
-  $("bars").append(...names.map(([k, name]) => { const r = el("div", null, "hbar" + (k[0] === "b" ? " ai-row" : "")), t = el("div"), f = el("i"); f.style.width = 100 * S.who[k].fixed.right / S.people + "%"; t.append(f); r.append(el("span", name), el("b", S.who[k].fixed.right), t); return r }))
   $("stacks").append(...[["Real residents", S.real.overall], ["AI that saw only the request", S.who.blind.saysOverall], ["AI with past answers", S.who.briefed.saysOverall], ["No AI: past answers for the same kinds of request", S.past.overall]].map(([name, o]) => { const s = el("div", null, "stack"), b = el("div"); b.append(...L.map((v, i) => { const x = el("i", pct(100 * o[v]), "v" + i); x.style.flex = o[v]; return x })); b.setAttribute("role", "img"); b.setAttribute("aria-label", name + ": " + L.map(v => pct(100 * o[v]) + " " + v.toLowerCase()).join(", ")); s.append(el("span", name), b); return s }))
   $("levels").append(...L.map((v, i) => { const s = el("span"); s.append(el("i", null, "v" + i), low(v)); return s }))
   $("mood").textContent = `Exact mood right, on four levels: AI with the request only ${S.who.blind.overall.right}, “very satisfied” every time ${S.who.always.overall.right}, AI with past answers ${S.who.briefed.overall.right}, simple rule ${S.who.simple.overall.right}.`
   const C = D.crowd
   numbers("crowd", [[C.fixed + "%", `of the AI residents say “fixed”. Real residents: ${C["really fixed"]}%.`], [C.wrong, `of ${S.people} are wrong about their person: ${C["one way"]} one way, ${C["the other"]} the other. The mistakes cancel out.`], [C.very + "%", `are “very” satisfied or “very” unsatisfied. Real residents: ${C["really very"]}%. The AI is too mild.`]])
-  $("ruleText").replaceChildren(`When this AI said “not fixed”, it was right for ${C.rightly} of ${C.called} people (chance: ${C.luck}, give or take ${C["give or take"]}). On all ${S.people}, it was right ${S.who.blind.fixed.right} times. Saying “fixed” every time: ${S.who.always.fixed.right}. The AI with past answers: ${S.who.briefed.fixed.right}. `, el("b", `A simple rule, the most common past answer for that kind of request: ${S.who.simple.fixed.right}.`))
+  $("more").append(...[`When the AI that saw only the request said “not fixed”, it was right for ${C.rightly} of ${C.called} people (chance: ${C.luck}, give or take ${C["give or take"]}).`,
+    `In the chart, a tie counts as half. Each AI score: give or take 5 points. With 10 answers, the list can be worse than chance.`,
+    `Our first rule said ${D.learn["ahead from"]} answers, but there the whole lead comes from bulky items. A stricter test was added after a review.`].map(t => el("li", t)))
+  $("ruleText").replaceChildren(`On all ${S.people} people, this AI was right ${S.who.blind.fixed.right} times. Saying “fixed” every time: ${S.who.always.fixed.right}. The AI with past answers: ${S.who.briefed.fixed.right}. `, el("b", `A simple rule, the most common past answer for that kind of request: ${S.who.simple.fixed.right}.`))
   seat() }
 </script>
 </body>

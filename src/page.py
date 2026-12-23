@@ -105,7 +105,6 @@ if __name__ == "__main__":
             for y, g in d[d.sr_type_desc == "METAL FURNITURE, SPEC COLLECTN"].groupby("year")
             if y > 2015
         ],
-        "calls": json.loads(Path("page/calls.json").read_text()),
         "points": whole(sum(abs(k["onTime"] - k["fixed"]) for k in kinds) / len(kinds)),
         "crowd": crowd(survey),
         "survey": survey,
