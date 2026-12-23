@@ -8,7 +8,7 @@ import numpy as np
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from odds import auc, decide, rounded, score
+from odds import auc, curve, decide, rounded, score
 from residents import LEVELS
 
 read = lambda name: json.loads((ROOT / "residents" / name).read_text())
@@ -107,5 +107,34 @@ def test_the_figures_added_after_the_review_follow_from_the_saved_answers():
         f"A is clearly worse: {a[0]:.1f} to {a[1]:.1f} points. B is lower too, but not clearly: {b[0]:.1f} to {b[1]:.1f} points",
         f"Without sheet 3, B is {gap['value']:.3f} ahead ({span(gap['range over residents'])} over the residents, {span(gap['range over types'])} over the types): still no clear difference",
         f"just above chance: {s['auc']['B']['value']:.3f} ({span(s['auc']['B']['range'])})",
+    ):
+        assert sentence in protocol, sentence
+
+
+def test_the_list_learns_from_answers_in_a_row_and_must_stay_ahead():
+    """Fictional city: types a to d are always unhappy, e to h never. The answers come in turn: a, e, b, f..."""
+    turn = np.array(list("aebfcgdh") * 40)
+    rows = [{"kind": k, "overall": "Unsatisfied" if k < "e" else "Satisfied", "fixed": "Yes", "past fixed": 1, "past unhappy": 0} for k in "abcdefgh" * 20]
+    given = {"A": [{"overall": "Satisfied", "fixed": "Yes"}] * 160, "B": [{"chance": 60 if r["kind"] in "abce" else 40, "fixed": "Yes"} for r in rows]}
+    learn = lambda unhappy: curve(turn, unhappy.astype(float), rows, given, sizes=(2, 4, 8), starts=5)
+    with np.errstate(invalid="ignore"):  # some resamples hold no unhappy type
+        s, wrong = learn(turn < "e"), learn(turn > "d")
+    # n answers in a row show n types: these are ranked right, and the others are equal to each other
+    assert [r["auc"] for r in s["curve"]] == [.71875, .875, 1] and s["AI gives the odds"] == .75 and s["ahead from"] == 4
+    assert wrong["curve"][2]["auc"] == 0 and wrong["ahead from"] is None
+
+
+def test_the_saved_curve_uses_the_fair_test_and_is_the_one_in_the_protocol():
+    c, s, protocol = read("odds-curve.json"), read("odds-score.json"), (ROOT / "PROTOCOL.md").read_text()
+    at, n = {r["answers"]: r for r in c["curve"]}, c["ahead from"]
+    assert (c["AI plays the resident"], c["AI gives the odds"]) == tuple(s["auc"][v]["value"] for v in "AB")
+    ahead = {k: r["band"][0] > c["AI gives the odds"] and r["lead over the better AI"][0] > 0 for k, r in at.items()}
+    assert n == min(k for k in ahead if all(ahead[j] for j in ahead if j >= k)) and at[20]["band"][0] < c["AI plays the resident"]
+    for sentence in (
+        f"**The simple list is ahead of both AI versions from {n} answers.** There, its average AUC is {at[n]['auc']:.3f}, and the band goes from {span(at[n]['band'])}",
+        f"The AI scores {c['AI plays the resident']:.3f} when it plays the resident and {c['AI gives the odds']:.3f} when it gives the odds. The lead over the better one: {span(at[n]['lead over the better AI'])}",
+        f"With 10 answers, the average is {at[10]['auc']:.3f}, but the band goes from {span(at[10]['band'])}",
+        f"still below both AI versions ({at[20]['band'][0]:.3f})",
+        f"100 answers: {at[100]['auc']:.3f}. 1,000: {at[1000]['auc']:.3f}. 3,000: {at[3000]['auc']:.3f} ({span(at[3000]['band'])}). With all {c['past answers']:,} past answers, the list of the fair test scored {s['auc']['simple list']['value']:.3f}",
     ):
         assert sentence in protocol, sentence

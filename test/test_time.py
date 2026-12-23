@@ -71,6 +71,8 @@ def test_the_fair_test_loads_nothing_closed_after_august_2021_and_draws_only_new
     who = odds.new_people(d)
     assert len(used) == 640 and who.sr_number.nunique() == len(who) == 480 and not who.sr_number.isin(used).any()
     assert who.date_closed.between("2021-03-01", "2021-08-31").all()
+    kinds, unhappy = odds.in_a_row(d)  # what the learning curve may read: answers from before 30 January 2021, where nobody is unhappy
+    assert len(kinds) == (d.date_closed < "2021-01-30").sum() and unhappy.sum() == 2
 
 
 def test_both_versions_get_the_same_facts_and_no_answer(city, monkeypatch):

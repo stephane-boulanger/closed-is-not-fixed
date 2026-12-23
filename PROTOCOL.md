@@ -129,3 +129,10 @@ Done after the exam, decides nothing. The simple list of the fair test had learn
 - **Shown.** The average AUC over the 200 starting points, and a band that holds the middle 8 out of 10 of them.
 - **The sentence.** "The simple list is ahead of both AI versions from N answers." N is the smallest size where, for this size and every larger one, two things hold: the lower edge of the band is above both AI versions, and the 95 % interval of the lead of the average list over the better AI version stays above zero (2,000 resamples of the residents, seeds 0 to 1999, percentiles 2.5 and 97.5). If no size does, the page says that the list is not clearly ahead.
 - **Not tested:** other cities, and other ways to learn from few answers. Most starting points are years before the six months of the test, so the list also pays for what changed since.
+
+### Result of the learning curve (one city; done after the exam, decides nothing)
+- **The simple list is ahead of both AI versions from 50 answers.** There, its average AUC is 0.646, and the band goes from 0.599 to 0.689. The AI scores 0.517 when it plays the resident and 0.553 when it gives the odds. The lead over the better one: 0.032 to 0.152 (95 % interval over the residents).
+- **With fewer answers, it is not clear.** With 10 answers, the average is 0.571, but the band goes from 0.402 to 0.657: a bad start is worse than chance. With 20 answers, the lower edge of the band is still below both AI versions (0.496).
+- **Then it rises slowly.** 100 answers: 0.666. 1,000: 0.711. 3,000: 0.724 (0.718 to 0.733). With all 18,838 past answers, the list of the fair test scored 0.734.
+- **The band shows the luck of the starting point only.** The luck of the 480 residents comes on top: each AI score could be about 5 points out of 100 higher or lower.
+- **Evidence.** `residents/odds-curve.json`, rebuilt by `python src/odds.py curve` and by `src/check.sh`. A second computation from the raw file, with other code (not in this repository), gives the same averages and bands for five of the nine sizes.

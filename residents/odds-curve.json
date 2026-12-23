@@ -1,0 +1,116 @@
+{
+ "AI plays the resident": 0.516546,
+ "AI gives the odds": 0.552607,
+ "past answers": 18838,
+ "ahead from": 50,
+ "curve": [
+  {
+   "answers": 10,
+   "auc": 0.571057,
+   "band": [
+    0.401679,
+    0.657352
+   ],
+   "lead over the better AI": [
+    -0.037629,
+    0.072004
+   ]
+  },
+  {
+   "answers": 20,
+   "auc": 0.614401,
+   "band": [
+    0.496378,
+    0.676109
+   ],
+   "lead over the better AI": [
+    0.001961,
+    0.118247
+   ]
+  },
+  {
+   "answers": 50,
+   "auc": 0.64626,
+   "band": [
+    0.599241,
+    0.689106
+   ],
+   "lead over the better AI": [
+    0.031678,
+    0.152248
+   ]
+  },
+  {
+   "answers": 100,
+   "auc": 0.666332,
+   "band": [
+    0.620841,
+    0.704464
+   ],
+   "lead over the better AI": [
+    0.051462,
+    0.174094
+   ]
+  },
+  {
+   "answers": 200,
+   "auc": 0.681404,
+   "band": [
+    0.644232,
+    0.715634
+   ],
+   "lead over the better AI": [
+    0.065214,
+    0.190207
+   ]
+  },
+  {
+   "answers": 500,
+   "auc": 0.697937,
+   "band": [
+    0.668639,
+    0.722156
+   ],
+   "lead over the better AI": [
+    0.07989,
+    0.207379
+   ]
+  },
+  {
+   "answers": 1000,
+   "auc": 0.711334,
+   "band": [
+    0.690938,
+    0.727547
+   ],
+   "lead over the better AI": [
+    0.092271,
+    0.220548
+   ]
+  },
+  {
+   "answers": 2000,
+   "auc": 0.720625,
+   "band": [
+    0.709826,
+    0.729843
+   ],
+   "lead over the better AI": [
+    0.103911,
+    0.229774
+   ]
+  },
+  {
+   "answers": 3000,
+   "auc": 0.724481,
+   "band": [
+    0.717523,
+    0.732601
+   ],
+   "lead over the better AI": [
+    0.105838,
+    0.235236
+   ]
+  }
+ ]
+}
