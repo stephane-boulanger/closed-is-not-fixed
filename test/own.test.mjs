@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 const source = readFileSync(new URL("../page/own.js", import.meta.url), "utf8")
-const names = "flipOrder, readCsv, guessYes, guessColumns, hundredSquares, countFile, callLists, callFile, typesDiffer, testedOn, madeOf, likely, random, shuffle, sampleCsv"
-const { flipOrder, readCsv, guessYes, guessColumns, hundredSquares, countFile, callLists, callFile, typesDiffer, testedOn, madeOf, likely, random, shuffle, sampleCsv } = new Function(`${source}; return { ${names} }`)()
+const names = "flipOrder, decode, readCsv, guessYes, guessNeither, guessColumns, hundredSquares, countFile, callLists, callFile, typesDiffer, timesRandom, testedOn, madeOf, likely, random, shuffle, sampleCsv"
+const { flipOrder, decode, readCsv, guessYes, guessNeither, guessColumns, hundredSquares, countFile, callLists, callFile, typesDiffer, timesRandom, testedOn, madeOf, likely, random, shuffle, sampleCsv } = new Function(`${source}; return { ${names} }`)()
 // Reads a file as the page does before the visitor touches anything
 function opened(text) {
-  const file = readCsv(text), g = guessColumns(file), yes = c => new Set(c < 0 ? [] : guessYes([...new Set(file.rows.map(r => r[c]).filter(Boolean))], file.head[c]))
-  const pick = { ...g, timeYes: yes(g.time), fixedYes: yes(g.fixed) }, found = countFile(file.rows, pick)
+  const file = readCsv(text), g = guessColumns(file), values = c => [...new Set(file.rows.map(r => r[c]).filter(Boolean))]
+  const pick = { ...g, timeYes: new Set(guessYes(values(g.time), file.head[g.time], false)), fixedYes: new Set(guessYes(values(g.fixed), file.head[g.fixed])), fixedNone: new Set(guessNeither(values(g.fixed))) }, found = countFile(file.rows, pick)
   return { file, pick, found, ...found.all ? callLists(file.rows, pick, found) : {} }
 }
 const guessed = text => opened(text).found
@@ -45,6 +45,37 @@ test("never guesses on a column that says the opposite, or on a number of days",
   assert.deepEqual(guessYes(["3", "5", "10"], "SLA (days)", false), [])
 })
 test("a score keeps its scale when nobody gave the lowest marks", () => { assert.deepEqual(guessYes(["3", "4", "5"]), ["4", "5"]) })
+test("a score with words in it is read the right way up, and the words and the middle are no clear answer", () => {
+  for (const silent of ["Not rated", "No response", "Refused"]) {
+    const { pick, said, quiet } = opened("type,csat score\na,1\na,2\na,3\na,4\na,5\na," + silent)
+    assert.deepEqual([[...pick.fixedYes], said, quiet.map(q => q.line)], [["4", "5"], [0, 1], [2, 5]], silent)
+  }
+  for (const unsure of [["1", "2"], ["1", "2", "Not rated"], ["1 - Bad", "2", "3", "4", "5 - Good"]]) assert.deepEqual(guessYes(unsure), []) // the visitor is asked
+  assert.deepEqual(guessYes(["0", "1"]), ["1"])
+})
+test("the usual ways to write no answer, and the neutral ones, are never a no", () => {
+  for (const silent of ["N.A.", "#N/A", "NaN", "(blank)", "[NULL]", "--", "??", "I don't know", "I don’t know", "Unknown", "No response", "No reply", "No opinion", "Not answered", "Unanswered", "Not rated", "Not sure", "Prefer not to say", "Skipped", "Pending", "Unoffered", "Offered", "nsp", "Je ne sais pas", "Sans avis", "Neutral", "Neither satisfied nor dissatisfied"]) {
+    const { said, quiet } = opened(`type,satisfied\na,yes\na,no\na,${silent}`); assert.deepEqual([said, quiet.map(q => q.line)], [[1], [2]], silent)
+  }
+  for (const said of ["No", "Not fixed", "Not at all", "Not satisfied", "Partly", "Dissatisfied", "Nothing done"]) assert.deepEqual(opened(`type,satisfied\na,yes\na,${said}`).said, [1], said)
+  const file = readCsv("type,score\na,Good\na,Bad\na,Maybe"), pick = { type: 0, time: -1, fixed: 1, fixedYes: new Set(["Good"]), fixedNone: new Set(["Maybe"]) } // what the visitor chose
+  assert.deepEqual([countFile(file.rows, pick).all.n, callLists(file.rows, pick, countFile(file.rows, pick)).said], [2, [1]])
+})
+test("the answer is the customer's column, never the company's code or a number of days, and the visitor chooses between two", () => {
+  const picked = (head, line = "1,a,x,3,yes") => { const { head: titles, rows } = readCsv(head + "\n" + line); return titles[guessColumns({ head: titles, rows }).fixed] }
+  assert.equal(picked("ticket,category,resolution,resolution_days,customer satisfied"), "customer satisfied")
+  for (const days of ["resolution_days", "days to fix"]) assert.equal(picked(`ticket,category,depot,${days},customer satisfied`), "customer satisfied")
+  assert.equal(picked("ticket,category,depot,CSAT 1-5,Q3. Was your issue resolved?"), "Q3. Was your issue resolved?")
+  assert.equal(picked("ticket,category,resolved,days,customer satisfied"), undefined)
+  assert.equal(picked("ticket,category,resolution,date solved,agent"), undefined)
+})
+test("one damaged character does not break the accents of the whole file", () => {
+  const text = "type,nom,fixed\nColis abîmé,René,No\nRetard,Jos\uFFFD,No\n", bytes = [...new TextEncoder().encode(text)]
+  for (const t of [text, "Jos\uFFFD"]) assert.equal(decode(new TextEncoder().encode(t)), t) // the "\uFFFD" was already in the file
+  assert.equal(decode(new Uint8Array([...bytes, 0xE9])), text + "\uFFFD")
+  assert.equal(decode(new Uint8Array([...new TextEncoder().encode("Zo"), 0xE9, ..."\nFran".split("").map(c => c.charCodeAt()), 0xE7, 0x6F, 0x69, 0x73])), "Zoé\nFrançois") // the old Windows code page
+  assert.equal(decode(new Uint8Array([0xFF, 0xFE, 0x61, 0, 0xE9, 0])), "aé")
+})
 test("an empty answer is never counted as a no: it goes to the list of requests with no clear answer", () => {
   const { found, said, quiet } = opened("type,on time,fixed\na,yes,yes\na,yes,no\na,yes,N/A\na,yes,Don't know\na,no,-")
   assert.equal(found.all.notFixed, 50); assert.deepEqual([said, quiet.map(q => q.line)], [[1], [2, 3, 4]])
@@ -53,8 +84,14 @@ test("reads the first line that Excel adds", () => { assert.deepEqual(readCsv("s
 test("counts by type, leaves out empty cells, and ranks rare types carefully", () => {
   const rows = [...Array(100).fill("a,yes,no"), ...Array(100).fill("b,no,yes"), "c,yes,no", "d,,yes", ",yes,yes"]
   const r = guessed("type,on time,fixed\n" + rows.join("\n"))
-  assert.equal(r.all.n, 201); assert.equal(r.all.both, 101)
-  assert.deepEqual(r.kinds.map(k => k.name), ["a", "c", "b"]); assert.equal(r.kinds[1].few, true)
+  assert.equal(r.all.n, 202); assert.equal(r.all.both, 101)
+  assert.deepEqual(r.kinds.map(k => k.name), ["a", "c", "d", "b"]); assert.equal(r.kinds[1].few, true)
+})
+test("a half-empty on-time column changes the squares, never the ranking", () => {
+  const lines = Array.from({ length: 200 }, (_, i) => ["a", i < 10 ? "yes" : "", i % 5 ? "no" : "yes"]).concat(Array.from({ length: 200 }, (_, i) => ["b", "", i % 5 ? "yes" : "no"]))
+  const { all, kinds } = guessed("type,on time,fixed\n" + lines.map(l => l.join(",")).join("\n")), without = guessed("type,fixed\n" + lines.map(l => l[0] + "," + l[2]).join("\n"))
+  assert.deepEqual(kinds.map(k => [k.name, k.n, k.notFixed, k.score]), without.kinds.map(k => [k.name, k.n, k.notFixed, k.score]))
+  assert.deepEqual([all.n, all.seen, all.tickets, kinds[1].seen, kinds[1].tickets], [400, 10, { "11": 20, "10": 80, "01": 0, "00": 0 }, 0, { "11": 0, "10": 0, "01": 80, "00": 20 }])
 })
 test("a type named like a built-in word is only a name", () => {
   assert.deepEqual(guessed("type,on time,fixed\n__proto__,yes,no\nconstructor,yes,yes").kinds.map(k => k.n), [1, 1])
@@ -89,18 +126,26 @@ test("types differ only when chance cannot easily explain the gaps", () => {
   let wrong = 0; for (let i = 0; i < 400; i++) { shuffle(answers, dice); let at = 0; wrong += typesDiffer(real.map(k => ({ n: k.n, open: answers.slice(at, at += k.n).filter(Boolean).length }))) }
   assert.ok(wrong <= 12, `${wrong} of 400 shuffled files`)
 })
-test("the test of the list is told as a past test, with a figure from 1,000 answers only", () => {
-  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }]
-  assert.match(testedOn(kinds(300), .1), /^Tested on half of your own answers, the list found about 2\.3 times as many “not fixed” as calling at random\.$/)
-  assert.match(testedOn(kinds(100), .1), /the list found more “not fixed” than calling at random/); assert.match(testedOn(kinds(40), .1), /cannot be tested/)
-  assert.match(testedOn(kinds(300), 1), /no better/); assert.match(testedOn(flat, .1), /no better/)
+test("the test of the list is told as a past test, for the share that was checked, with a figure from 1,000 answers only", () => {
+  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], test = "Tested on half of your own answers: calling one request in ten, worst types first, "
+  assert.equal(testedOn(kinds(300)), test + "found about 2.3 times as many “not fixed” as calling at random.")
+  assert.ok(testedOn(kinds(100)).startsWith(test + "found more “not fixed” than calling at random.")); assert.match(testedOn(kinds(40)), /cannot be tested/)
+  assert.equal(testedOn(flat), test + "did no better than calling at random.")
 })
-test("says what the first calls are made of", () => {
-  const calls = (...list) => list.flatMap(([type, n]) => Array(n).fill({ type }))
-  assert.equal(madeOf(calls(["Damaged item", 100])), "All 100 are “Damaged item”: look at the process, not only at the calls.")
-  assert.equal(madeOf(calls(["a", 1200], ["b", 1])), "In this order: 1,200 “a”, then 1 “b”.")
-  assert.equal(madeOf(calls(["a", 1], ["b", 1], ["c", 1], ["d", 1])), "In this order: 1 “a”, then 1 “b”, then 1 “c”, then 1 other type.")
-  assert.equal(madeOf(calls(["a", 1])), "It is “a”.")
+test("the test of the list never uses the answers it hides: with answers at random, it finds no gain", () => {
+  const dice = random(5); let total = 0
+  for (let i = 0; i < 200; i++) total += timesRandom(countFile(Array.from({ length: 200 }, () => ["type " + Math.floor(dice() * 60), dice() < .3 ? "no" : "yes"]), { type: 0, time: -1, fixed: 1, fixedYes: new Set(["yes"]), fixedNone: new Set() }).kinds, .1)
+  assert.ok(Math.abs(total / 200 - 1) < .05, `${total / 200} times, for 1`)
+})
+test("says what the first calls are made of, and blames the process only when no other type may be as bad", () => {
+  const calls = (...list) => list.flatMap(([type, n]) => Array(n).fill({ type })), kinds = (...list) => list.map(([name, n, open]) => ({ name, n, open, few: n < 30 }))
+  const apart = kinds(["a", 200, 160], ["b", 200, 80], ["c", 10, 8]), equal = kinds(["a", 200, 90], ["b", 200, 85], ["c", 200, 80], ["d", 200, 79], ["e", 200, 10])
+  assert.equal(madeOf(calls(["a", 100]), apart), "All 100 are “a”: look at the process, not only at the calls.")
+  assert.equal(madeOf(calls(["a", 100]), equal), "All 100 are “a”, but “b” and 2 others may be as bad."); assert.equal(madeOf(calls(["a", 9]), equal.slice(0, 2)), "All 9 are “a”, but “b” may be as bad.")
+  assert.equal(madeOf(calls(["c", 100]), kinds(["c", 20, 20], ["b", 200, 40])), "All 100 are “c”.") // 20 answers are too few to blame a process
+  assert.equal(madeOf(calls(["a", 1200], ["b", 1]), apart), "In this order: 1,200 “a”, then 1 “b”."); assert.equal(madeOf(calls(["a", 1]), apart), "It is “a”.")
+  assert.equal(madeOf(calls(["a", 1], ["b", 1], ["c", 1], ["d", 1]), equal), "In this order: 1 “a”, then 1 “b”, then 1 “c”, then 1 other type.")
+  assert.equal(madeOf(calls(["a", 40], ["new", 60]), apart), "In this order: 40 “a”, then 60 “new”. No clear answer yet about “new”: placed at the average.")
 })
 test("the likely range is wide with few answers and stays between 0 and 100", () => {
   const range = (open, n) => likely(open, n).map(Math.round)
@@ -111,5 +156,5 @@ test("the sample is fictional, always the same, and shows both lists", () => {
   const { file, found, said, quiet } = opened(sampleCsv()), asked = quiet.slice(0, 100)
   assert.deepEqual([file.rows.length, found.all.n, quiet.length, found.kinds.length, found.kinds.filter(k => k.few).length], [5000, 1200, 3800, 7, 1])
   assert.ok(readFileSync(new URL("../README.md", import.meta.url), "utf8").includes(`${said.length} customers who said "not fixed", then the worst types among ${quiet.length.toLocaleString("en-US")} with no clear answer`))
-  assert.equal(said.length, found.all.open); assert.match(madeOf(asked), /^All 100 are “Damaged item”/); assert.match(testedOn(found.kinds, 100 / quiet.length), /about \d\.\d times/)
+  assert.equal(said.length, found.all.open); assert.equal(madeOf(asked, found.kinds), "All 100 are “Damaged item”: look at the process, not only at the calls."); assert.match(testedOn(found.kinds), /about \d\.\d times/)
 })

@@ -73,7 +73,7 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .axis { display:grid; grid-template-columns:210px 1fr; gap:14px; font-size:14px; color:var(--soft); margin-top:4px; } .axis div { position:relative; height:20px; } .axis div span { position:absolute; transform:translateX(-50%); } .axis div span:first-child { transform:none; } .axis div span:last-child { transform:translateX(-100%); } .legend .rk { width:26px; height:13px; border-radius:4px; background:#c5ced4; } .legend .tk { width:3px; height:17px; background:#6d7a86; } .legend .dk { width:13px; height:13px; border-radius:50%; background:var(--ink); } .legend .dk.miss { background:var(--open); }
 .top { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:48px; align-items:center; } .top p { margin-top:14px; } .top .three { margin:0; gap:22px; font-size:15px; line-height:1.4; } .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:20px; } .sub { margin-top:44px; font-size:clamp(23px,2.6vw,30px); line-height:1.15; letter-spacing:-.015em; } .three b { display:block; font-size:clamp(40px,5vw,60px); line-height:1.05; letter-spacing:-.04em; font-weight:800; }
 .own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:48px; margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:124px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
-.own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
+.own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #pick .chips select { width:auto; min-height:42px; margin:0 -11px 0 0; padding:0 8px; border:0; border-left:1px solid #9aa5aa; border-radius:0 7px 7px 0; background:none; } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
 #ownCalls { display:grid; gap:14px; scroll-margin-top:12px; } #ownCalls .seat { min-height:0; } #ownCalls h4 { font-size:18px; line-height:1.3; } .tell { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-top:10px; line-height:1.4; } .tell b { font-size:48px; line-height:1.05; font-weight:800; letter-spacing:-.03em; } #ownCalls strong { margin-top:14px; line-height:1.35; } #ownCalls small { margin-top:6px; } .ask { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; } .ask label, .ask .main { margin:0; } #callsN { font:inherit; font-weight:650; color:inherit; width:96px; min-height:48px; margin-left:8px; padding:0 10px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); } #pick, #ownNote, #ownCalls, #ownVerdict, #ownList td:first-child { overflow-wrap:anywhere; } #ownTypes { margin-top:44px; } #ownTypes table { min-width:0; margin-top:12px; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
 @media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } .ask .main { flex:1 1 100%; } #ownTypes { margin-top:34px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
@@ -178,7 +178,7 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
       </div>
       <div id="ownCalls" hidden><h3>Who to call back first</h3>
         <div class="seat real"><h4>1. They said “not fixed”</h4><p class="tell"><b id="saidN"></b><span id="saidText"></span></p><div class="ask" id="saidAsk"><button class="main" id="saidFile" type="button"></button></div></div>
-        <div class="seat ai" aria-live="polite"><h4 id="quietTitle"></h4><p class="tell" id="quiet"><b id="quietN"></b><span>closed requests. The answer is empty, or says something like “n/a” or “don’t know”.</span></p><p id="quietText" style="margin-top:10px"></p>
+        <div class="seat ai" aria-live="polite"><h4 id="quietTitle"></h4><p class="tell" id="quiet"><b id="quietN"></b><span>closed requests. The answer is empty, or something like “n/a”, “don’t know” or “neutral”.</span></p><p id="quietText" style="margin-top:10px"></p>
           <div class="ask" id="quietAsk"><label>Calls you can make <input id="callsN" type="number" min="1" inputmode="numeric" autocomplete="off"></label><button class="main" id="quietFile" type="button"></button></div>
           <strong id="madeOf"></strong><small id="testedOn"></small></div>
       </div>
@@ -393,24 +393,24 @@ learn()
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
   }
   function result(k) {
-    const t = k.tickets, open = t["10"] + t["00"]
+    const t = k.tickets, open = t["10"] + t["00"], used = k.seen || k.n
     $("ownTime").textContent = t["11"] + t["10"] + "%"; $("ownOpen").textContent = open + "%"; wall($("ownWall"), tickets(k))
-    document.querySelectorAll("[data-timed]").forEach(e => { e.hidden = !found.timed })
-    $("ownWall").setAttribute("aria-label", `100 requests: ${open} not fixed` + (found.timed ? `, ${t["10"]} of them closed on time` : ""))
-    $("ownVerdict").replaceChildren(...found.timed ? [el("b", t["10"]), el("strong", "of 100 were closed on time, and are still not fixed for the customer")] : [], el("small", `${k.name}: ${many(k.n)} ${k.n === 1 ? "answer" : "answers"}.${k.few ? " That is too few to conclude." : ""}`))
+    document.querySelectorAll("[data-timed]").forEach(e => { e.hidden = !k.seen })
+    $("ownWall").setAttribute("aria-label", `100 requests: ${open} not fixed` + (k.seen ? `, ${t["10"]} of them closed on time` : ""))
+    $("ownVerdict").replaceChildren(...k.seen ? [el("b", t["10"]), el("strong", "of 100 were closed on time, and are still not fixed for the customer")] : [], el("small", `${k.name}: ${many(k.n)} ${k.n === 1 ? "answer" : "answers"}.${used < k.n ? ` The squares use only the ${many(used)} with an “on time” value.` : found.timed && !k.seen ? " None has an “on time” value." : ""}${used < FEW ? " That is too few to conclude." : ""}`))
     document.querySelectorAll("#ownList tr").forEach(r => r.classList.toggle("on", r.dataset.type === k.name))
   }
   function count() {
     const used = names.map(([key]) => pick[key]).filter(i => i >= 0)
     if (pick.type < 0 || pick.fixed < 0) return off("Choose the type of request and the customer’s answer below.")
     if (new Set(used).size < used.length) return off("Choose different columns.")
-    if (!pick.fixedYes.size) return off("Tick the values that mean “fixed” below.")
+    if (!pick.fixedYes.size) return off("Say below which answers mean “fixed”.")
     found = countFile(file.rows, pick)
-    if (!found.all) return off("No line has both a type and an answer.")
+    if (!found.all) return off("No line has both a type and a clear answer.")
     if (found.kinds.length > 60 && found.kinds.length > found.all.n / 5) return off(`“${file.head[pick.type]}” has ${many(found.kinds.length)} different values. Choose a column with fewer types.`)
     lists = callLists(file.rows, pick, found)
     const left = file.rows.length - found.all.n - lists.quiet.length
-    note(`${file.from}${many(file.rows.length)} lines, ${many(found.all.n)} with a clear answer.` + (left ? ` ${many(left)} left out of the table: a value is missing.` : "")
+    note(`${file.from}${many(file.rows.length)} lines, ${many(found.all.n)} with a clear answer.` + (left ? ` ${many(left)} left out of the table: no type.` : "")
       + (found.timed ? "" : pick.time < 0 ? " No “on time” column found: choose it below if your file has one." : ` To add “on time”, tick the right values of “${file.head[pick.time]}” below.`))
     $("ownCalls").hidden = $("ownTypes").hidden = false
     const differ = typesDiffer(found.kinds); calls(differ); table(differ); result(found.all)
@@ -427,14 +427,15 @@ learn()
     if (!some) return
     const n = $("callsN"); let calls; $("quietN").textContent = many(quiet.length); n.max = quiet.length; n.value = Math.min(+n.value || 100, quiet.length)
     n.oninput = () => {
-      calls = quiet.slice(0, Math.max(1, Math.round(+n.value))); $("quietFile").textContent = calls.length === 1 ? "Download the first one" : `Download the first ${many(calls.length)}`
-      $("madeOf").textContent = madeOf(calls); $("testedOn").textContent = `${testedOn(found.kinds, calls.length / quiet.length)} Customers who did not answer may differ from those who did. Inside a type, the list keeps the order of your file.`
+      calls = quiet.slice(0, Math.max(1, Math.round(+n.value))); $("madeOf").textContent = madeOf(calls, found.kinds)
+      $("quietFile").textContent = calls.length === 1 ? "Download the first one" : `Download the first ${many(calls.length)}`
     }
+    $("testedOn").textContent = `${testedOn(found.kinds)} Customers who did not answer may differ from those who did. Inside a type, the list keeps the order of your file.`
     n.onchange = () => { n.value = calls.length }; $("quietFile").onclick = () => save(`call-list-${calls.length}.csv`, calls.map(q => q.line)); n.oninput()
   }
   function table(differ) {
     const { all, kinds } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
-    $("ownOrder").textContent = (differ ? "In the order of the calls. Types with few answers are pulled towards the average, so the order can differ from the percentages." : "In alphabetical order, because the types do not clearly differ.") + " “Likely between” should hold the real share 9 times in 10."
+    $("ownOrder").textContent = (differ ? (lists.quiet.length ? "In the order of the calls." : "Worst types first.") + " Types with few answers are pulled towards the average, so the order can differ from the percentages." : "In alphabetical order, because the types do not clearly differ.") + " “Likely between” should hold the real share about 9 times in 10, over all types."
     $("ownRest").textContent = list.length > 40 ? `The first 40 of ${list.length} types.` : ""
     $("ownList").replaceChildren(...[all, ...list.slice(0, 40)].map(k => {
       const row = el("tr"), c = el("td"), b = el("button", k.name), [low, high] = likely(k.open, k.n).map(Math.round)
@@ -445,8 +446,12 @@ learn()
   function chips(key) {
     const box = el("div", null, "chips"), col = pick[key], yes = pick[key + "Yes"], v = col < 0 ? [] : valuesOf(file.rows, col); if (!v.length) return box
     if (v.length > 12) { box.append(el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)); return box }
-    box.append(el("span", key === "time" ? "Means “on time”:" : "Means “fixed”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l })); if (key === "fixed") box.append(el("span", "Every other answer counts as “not fixed”.")); return box }
-  const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]); pick[key + "Yes"] = new Set(v.length > 12 ? [] : guessYes(v, file.head[pick[key]], key === "fixed")) }
+    if (key === "time") box.append(el("span", "Means “on time”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l }))
+    else box.append(...v.map(x => {
+      const l = el("label", `“${x}”`), s = el("select"), none = pick.fixedNone; s.append(...["Fixed", "Not fixed", "No clear answer"].map(t => el("option", t))); s.selectedIndex = yes.has(x) ? 0 : none.has(x) ? 2 : 1
+      s.onchange = () => { yes.delete(x); none.delete(x); [yes, null, none][s.selectedIndex]?.add(x); count() }; l.append(s); return l }))
+    return box }
+  const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]), few = v.length > 12 ? [] : v; pick[key + "Yes"] = new Set(guessYes(few, file.head[pick[key]], key === "fixed")); if (key === "fixed") pick.fixedNone = new Set(guessNeither(few)) }
   function form() {
     $("pick").hidden = false; $("pick").replaceChildren(...names.map(([key, text]) => {
       const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", key === "time" ? "My file does not say" : "Choose a column"], ...file.head.map((h, i) => [i, h || "Column " + (i + 1)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
@@ -458,8 +463,8 @@ learn()
   const show = () => { if (slim.matches && !$("ownCalls").hidden) look("ownCalls", "start") }
   async function open(f) {
     if (!f) return; if (f.size > 5e7) { $("pick").hidden = true; return off("This file is larger than 50 MB. Try a shorter one.") }
-    const bytes = await f.arrayBuffer(), [a, b] = new Uint8Array(bytes), wide = a === 255 && b === 254, utf = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes)
-    read(!wide && utf.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf, f.name + ": "); show() }
+    const text = decode(new Uint8Array(await f.arrayBuffer())); if (text.startsWith("PK\x03\x04")) { $("pick").hidden = true; return off("This is an Excel file. Save it as CSV first, then drop it here.") }
+    read(text, f.name + ": "); show() }
   $("file").onchange = e => { open(e.target.files[0]); e.target.value = "" }
   const drop = $("drop"); for (const [name, on] of [["dragover", true], ["dragleave", false], ["drop", false]]) drop.addEventListener(name, e => { e.preventDefault(); drop.classList.toggle("over", on); if (name === "drop") open(e.dataTransfer.files[0]) })
   $("sample").onclick = () => { read(sampleCsv(), "Fictional parcel company: "); show() }
