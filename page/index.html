@@ -46,8 +46,6 @@ select { width:100%; max-width:380px; margin-top:6px; padding:0 12px; background
 .still .t, .still .t i { transition:none; animation:none; }
 @keyframes flip { 50% { transform:rotateX(90deg); } }
 .legend { display:flex; flex-wrap:wrap; gap:6px 20px; margin-top:14px; font-size:14px; color:var(--soft); min-height:22px; } .legend span { display:flex; gap:7px; align-items:center; } .corner { width:0; height:0; border:7px solid var(--clock); border-right-color:transparent; border-bottom-color:transparent; }
-.verdict { min-height:92px; margin-top:14px; display:grid; grid-template-columns:auto 1fr; gap:0 16px; align-items:center; }
-.verdict b { font-size:58px; line-height:1; letter-spacing:-.04em; font-weight:800; } .verdict strong { font-size:19px; line-height:1.25; } .verdict small { grid-column:1/-1; font-size:15px; color:var(--soft); }
 .pair { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:48px; margin-top:32px; align-items:start; } .pair.flip { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); align-items:center; margin-top:48px; }
 svg { width:100%; height:auto; display:block; overflow:visible; } svg text { font:14px "Avenir Next","Segoe UI",system-ui,sans-serif; fill:var(--soft); } svg .name { fill:var(--ink); font-weight:600; } svg .num { fill:#fff; font-weight:800; font-size:12px; }
 #map { cursor:pointer; touch-action:pan-y; } .see { stroke:var(--road); stroke-width:2; } .on .see { stroke:var(--ink); stroke-width:3; }
@@ -74,11 +72,14 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .dot { width:15px; height:15px; margin:-7.5px 0 0 -7.5px; border-radius:50%; background:var(--ink); border:2px solid var(--road); opacity:0; } .dot.miss { background:var(--open); } .opened .dot { opacity:1; animation:land .38s calc(var(--i)*52ms) backwards; } @keyframes land { from { opacity:0; transform:translateY(-22px) scale(1.7); } }
 .axis { display:grid; grid-template-columns:210px 1fr; gap:14px; font-size:14px; color:var(--soft); margin-top:4px; } .axis div { position:relative; height:20px; } .axis div span { position:absolute; transform:translateX(-50%); } .axis div span:first-child { transform:none; } .axis div span:last-child { transform:translateX(-100%); } .legend .rk { width:26px; height:13px; border-radius:4px; background:#c5ced4; } .legend .tk { width:3px; height:17px; background:#6d7a86; } .legend .dk { width:13px; height:13px; border-radius:50%; background:var(--ink); } .legend .dk.miss { background:var(--open); }
 .top { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:48px; align-items:center; } .top p { margin-top:14px; } .top .three { margin:0; gap:22px; font-size:15px; line-height:1.4; } .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:20px; } .sub { margin-top:44px; font-size:clamp(23px,2.6vw,30px); line-height:1.15; letter-spacing:-.015em; } .three b { display:block; font-size:clamp(40px,5vw,60px); line-height:1.05; letter-spacing:-.04em; font-weight:800; }
-.own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:48px; margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:124px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
-.own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #pick .chips select { width:auto; min-height:42px; margin:0 -11px 0 0; padding:0 8px; border:0; border-left:1px solid #9aa5aa; border-radius:0 7px 7px 0; background:none; } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
-#ownCalls { display:grid; gap:14px; scroll-margin-top:12px; } #ownCalls .seat { min-height:0; } #ownCalls h4 { font-size:18px; line-height:1.3; } .tell { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-top:10px; line-height:1.4; } .tell b { font-size:48px; line-height:1.05; font-weight:800; letter-spacing:-.03em; } #ownCalls strong { margin-top:14px; line-height:1.35; } #ownCalls small { margin-top:6px; } .ask { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; } .ask label, .ask .main { margin:0; } #callsN { font:inherit; font-weight:650; color:inherit; width:96px; min-height:48px; margin-left:8px; padding:0 10px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); } #pick, #ownNote, #ownCalls, #ownVerdict, #ownList td:first-child { overflow-wrap:anywhere; } #ownTypes { margin-top:44px; } #ownTypes table { min-width:0; margin-top:12px; }
+.own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:124px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
+.own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #pick .chips select { width:auto; min-height:42px; margin:0 -11px 0 0; padding:0 8px; border:0; border-left:1px solid #9aa5aa; border-radius:0 7px 7px 0; background:none; } #ownNote { margin-top:16px; }
+#ownCalls { scroll-margin-top:12px; grid-area:1/2/3/3; } .own { grid-template-rows:auto 1fr; gap:0 48px; } #pick { margin-top:8px; } #pick summary { font-size:14px; font-weight:500; } #pick u { font-weight:650; } #choices { margin-bottom:10px; }
+.ask { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; margin:14px 0 6px; } .ask label, .ask .main { margin:0; } .ask label { display:flex; flex-wrap:wrap; gap:0 12px; align-items:center; } #callsN { font:inherit; font-weight:650; color:inherit; width:90px; min-height:48px; padding:0 10px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); }
+#spent { height:14px; border-radius:4px; margin:16px 0 14px; background:linear-gradient(90deg,var(--open) var(--said),var(--quiet) 0); } .tell { display:grid; grid-template-columns:auto 14px 1fr; gap:14px 10px; line-height:1.35; } .tell p { display:contents; font-weight:600; } .tell b { font-size:44px; line-height:1; font-weight:800; letter-spacing:-.03em; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } .tell .key { margin-top:5px; } .tell .key:not(.open) { background:var(--quiet); } .tell small { display:block; font-weight:400; font-size:15px; color:var(--soft); } .tell strong { grid-column:1/-1; } .tell strong:empty { display:none; }
+#ownWhy, #ownTypes p { font-size:15px; margin-top:10px; } #ownTypes { margin-top:26px; } #ownTypes table { min-width:0; margin-top:12px; } #ownList td:first-child { font-weight:600; } #ownList small { font-weight:400; } #pick, #ownNote, #ownCalls, #ownList td:first-child { overflow-wrap:anywhere; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } .ask .main { flex:1 1 100%; } #ownTypes { margin-top:34px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; grid-template-rows:none; } #ownTypes { margin:0; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } .ask .main { flex:1 1 100%; } #ownCalls { grid-area:auto; } .tell b { font-size:36px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
 @media (max-width:860px) { main { padding-top:14px; } .hero { gap:10px; } .hero > div:first-child { display:contents; } .hero h1 { font-size:min(9.6vw,64px); white-space:nowrap; } .hero #lead { margin-top:0; font-size:15.5px; line-height:1.4; } .hero .board { order:1; } .hero label[for=kind] { order:2; margin-top:12px; } .hero #kind { order:3; margin-top:-6px; } .hero .links { order:4; margin-top:4px; }
   #board { --row:clamp(18px,calc((100svh - 376px)/10),30px); padding:10px 14px 12px; } #board h3 { font-size:17px; margin-bottom:4px; } #board .scores { margin-bottom:8px; gap:8px; } #board .scores b { font-size:32px; } #board .scores span { font-size:13px; gap:6px; white-space:nowrap; } .wall { gap:3px; } .under { min-height:68px; margin-top:6px; } .under label { font-size:15.5px; } #guess { height:40px; } #verdict strong { font-size:15.5px; } #verdict small { font-size:14px; margin-top:2px; } #ask { margin-top:4px; } }
 @media (max-width:350px) { #board { --row:17px; } #board .scores { gap:4px; } #board .scores span { font-size:12px; gap:4px; } }
@@ -93,7 +94,7 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
       <p id="lead"></p>
       <label for="kind">Or see any type of request</label>
       <select id="kind" autocomplete="off"><option value="">Two types to guess first</option></select>
-      <p class="links" style="font-size:16px"><a href="#ai-residents">Watch 240 AI residents take the survey</a>, or <a href="#your-file">make a call list from your file</a></p>
+      <p class="links" style="font-size:16px"><a href="#ai-residents">Watch 240 AI residents take the survey</a>, or <a href="#your-file">make a call list</a></p>
     </div>
     <div class="board" id="board">
       <h3 id="title"></h3>
@@ -176,24 +177,19 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
         <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><span>Choose a CSV file, or drop it here</span><small>It stays in this browser. Nothing is sent.</small></label>
         <div class="bar"><button class="main" id="sample" type="button">Try a fictional sample</button><a id="sampleFile" download="fictional-parcel-survey.csv">Download the sample</a></div>
         <p id="ownNote" aria-live="polite"></p>
-        <div id="pick" hidden></div>
+        <details id="pick" hidden><summary><span id="readAs"></span></summary><div id="choices"></div></details>
       </div>
-      <div id="ownCalls" hidden><h3>Who to call back first</h3>
-        <div class="seat real"><h4>1. They said “not fixed”</h4><p class="tell"><b id="saidN"></b><span id="saidText"></span></p><div class="ask" id="saidAsk"><button class="main" id="saidFile" type="button"></button></div></div>
-        <div class="seat ai" aria-live="polite"><h4 id="quietTitle"></h4><p class="tell" id="quiet"><b id="quietN"></b><span>closed requests. The answer is empty, or something like “n/a”, “don’t know” or “neutral”.</span></p><p id="quietText" style="margin-top:10px"></p>
-          <div class="ask" id="quietAsk"><label>Calls you can make <input id="callsN" type="number" min="1" inputmode="numeric" autocomplete="off"></label><button class="main" id="quietFile" type="button"></button></div>
-          <strong id="madeOf"></strong><small id="testedOn"></small></div>
+      <div class="board" id="ownCalls" hidden><h3>Who to call back first</h3>
+        <div class="ask"><label>Calls you can make <input id="callsN" type="number" min="1" inputmode="numeric" autocomplete="off"></label><button class="main" id="callsFile" type="button">Download the list</button></div>
+        <div id="spent"></div>
+        <div class="tell" aria-live="polite">
+          <p><b id="saidN"></b><i class="key open"></i><span><span id="saidText"></span><small id="saidHas"></small></span></p>
+          <p><b id="quietN"></b><i class="key"></i><span><span id="quietText"></span><small id="quietHas"></small></span></p>
+          <strong id="madeOf"></strong></div>
+        <p class="soft" id="ownWhy"></p>
       </div>
-    </div>
-    <div class="own" id="ownTypes" hidden>
-      <div><h3>What the answers say, type by type</h3><p class="soft" id="ownOrder" style="font-size:15px;margin-top:6px"></p>
-        <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table><p class="soft" id="ownRest" style="font-size:15px;margin-top:10px"></p></div>
-      <div class="board asked" id="ownBoard">
-        <div class="scores"><div data-timed><span><i class="key"></i>Closed on time</span><b id="ownTime"></b></div><div><span><i class="key open"></i>Not fixed, customers say</span><b id="ownOpen"></b></div></div>
-        <div class="wall" id="ownWall" role="img"></div>
-        <div class="legend"><span><i class="key open"></i>Not fixed</span><span><i class="key ok"></i>Fixed</span><span data-timed><i class="corner"></i>Was closed on time</span></div>
-        <p class="verdict" id="ownVerdict" aria-live="polite"></p>
-      </div>
+      <div id="ownTypes" hidden><h3>What the answers say, type by type</h3><p id="ownBoth"></p><p class="soft" id="ownOrder"></p>
+        <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table><p class="soft" id="ownRest"></p></div>
     </div>
   </section>
 
@@ -412,12 +408,12 @@ function decode(bytes) {
   return broken > times(utf, /[^\x00-\x7F\uFFFD]/) ? old : utf
 }
 
-// Comma, semicolon or tab, quoted fields, line breaks inside quotes, any line ending. raw keeps each line as it was written, title line first, for the downloads
+// Comma, semicolon or tab, quoted fields, line breaks inside quotes, any line ending. raw keeps each line as it was written, title line first, for the download. row.words keeps a "n/a", which counts as empty
 function readCsv(text) {
   text = text.replace(/^\uFEFF?(sep=.(\r\n|\r|\n))?/i, "")
   const head = text.split(/\r?\n|\r/, 1)[0], cut = [",", ";", "\t"].sort((a, b) => head.split(b).length - head.split(a).length)[0]
   const rows = [], raw = []; let row = [], cell = "", quoted = false, start = 0
-  const endCell = () => { const v = cell.trim(); row.push(BLANK.test(v) ? "" : v); cell = "" }, endRow = end => { endCell(); if (row.some(Boolean)) { rows.push(row); raw.push(text.slice(start, end)) } row = [] }
+  const endCell = () => { const v = cell.trim(), no = BLANK.test(v); if (no) (row.words ??= {})[row.length] = v; row.push(no ? "" : v); cell = "" }, endRow = end => { endCell(); if (row.some(Boolean)) { rows.push(row); raw.push(text.slice(start, end)) } row = [] }
   for (let i = 0; i < text.length; i++) {
     const c = text[i]
     if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++ } else quoted = false }
@@ -469,50 +465,52 @@ function guessColumns({ head, rows }) {
   return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && valuesOf(rows, i).length > 1 && valuesOf(rows, i).length <= 60) }
 }
 
-// The four outcomes as 100 squares, in step with the two rounded scores: the same sums as hundred() in src/page.py
-function hundredSquares(n, time, open, both) {
-  const a = Math.round(100 * time / n), b = Math.round(100 * open / n), c = Math.min(a, b, Math.max(a + b - 100, Math.round(100 * both / n)))
-  return { "11": a - c, "10": c, "01": 100 - a - b + c, "00": b - c }
-}
-
 const same = name => name.toLowerCase().replace(/\s+/g, " "), sum = (list, key) => list.reduce((t, x) => t + x[key], 0)
 
 // A clear answer: not empty, and not one of those that say neither
 const clear = (answer, pick) => answer && !pick.fixedNone.has(answer)
 
-// The clear answers, by type. "Wi-Fi" and "WI-FI" are one type. The squares show "on time" too: they use the lines that say it (seen), or every line when none does
+// The clear answers, by type. "Wi-Fi" and "WI-FI" are one type. seen: the lines that also say if they were on time. both: on time, and not fixed
 function countFile(rows, pick) {
-  const empty = name => ({ name, n: 0, open: 0, seen: 0, seenOpen: 0, time: 0, both: 0 }), groups = new Map(), total = empty("All types"), timed = pick.time >= 0 && pick.timeYes.size > 0
+  const all = { name: "All types", n: 0, open: 0, seen: 0, both: 0 }, groups = new Map(), timed = pick.time >= 0 && pick.timeYes.size > 0
   for (const r of rows) {
-    const name = r[pick.type], f = r[pick.fixed]
+    const name = r[pick.type], f = r[pick.fixed], open = !pick.fixedYes.has(f), time = timed && r[pick.time]
     if (!name || !clear(f, pick)) continue
-    if (!groups.has(same(name))) groups.set(same(name), empty(name))
-    const mine = groups.get(same(name)), open = !pick.fixedYes.has(f), seen = timed && !!r[pick.time], inTime = seen && pick.timeYes.has(r[pick.time])
-    if (mine.name === mine.name.toUpperCase()) mine.name = name
-    for (const g of [mine, total]) { g.n++; g.open += open; g.seen += seen; g.seenOpen += seen && open; g.time += inTime; g.both += inTime && open }
+    if (!groups.has(same(name))) groups.set(same(name), { name, n: 0, open: 0 })
+    const mine = groups.get(same(name)); if (mine.name === mine.name.toUpperCase()) mine.name = name
+    for (const g of [mine, all]) { g.n++; g.open += open }
+    if (time) { all.seen++; all.both += open && pick.timeYes.has(time) }
   }
-  const mean = total.open / total.n, finish = g => ({ ...g, notFixed: 100 * g.open / g.n, few: g.n < FEW, score: pulled(g.open, g.n, mean), tickets: g.seen ? hundredSquares(g.seen, g.time, g.seenOpen, g.both) : hundredSquares(g.n, 0, g.open, 0) })
-  return { timed, all: total.n ? finish(total) : null, kinds: [...groups.values()].map(finish).sort((a, b) => b.score - a.score) }
+  const finish = g => ({ ...g, notFixed: 100 * g.open / g.n, few: g.n < FEW, score: pulled(g.open, g.n, all.open / all.n) }), kinds = [...groups.values()].map(finish).sort((a, b) => b.score - a.score)
+  return { timed, all: all.n ? finish(all) : null, kinds, differ: typesDiffer(kinds) }
 }
 
 // The share of "not fixed" in a type, as if 20 average answers had been added
 const pulled = (open, n, mean) => (open + PULL * mean) / (n + PULL)
 
-// Two lists of lines to call. said: every line answered "not fixed". quiet: the lines with a type and no clear answer, worst types first; inside a type, in the order of the file
-function callLists(rows, pick, { all, kinds }) {
-  const known = new Map(kinds.map(k => [same(k.name), k])), said = [], quiet = []
-  rows.forEach((r, line) => {
-    const name = r[pick.type], f = r[pick.fixed]
-    if (clear(f, pick) && !pick.fixedYes.has(f)) said.push(line)
-    if (clear(f, pick) || !name) return
-    if (!known.has(same(name))) known.set(same(name), { name, score: all.open / all.n }) // no answer yet about this type: the average
-    const { name: type, score } = known.get(same(name)); quiet.push({ line, type, score })
-  })
-  return { said, quiet: quiet.sort((a, b) => b.score - a.score) }
+// One list of lines to call. First every line answered "not fixed": the worst score (the farthest from the "fixed" ones), then the worst type. Then the lines with a type and no clear answer, worst type first.
+// When the types do not differ, only the first group, if there is one. Equal lines are in a random order, always the same: a longer list starts with the same lines
+function callList(rows, pick, { all, kinds, differ }) {
+  const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values) ?? middle(values.filter(v => clear(v, pick)))
+  const fixed = scale === null ? [] : [...pick.fixedYes].filter(isNumber), far = f => fixed.length && isNumber(f) ? Math.min(...fixed.map(v => Math.abs(v - f))) : 0
+  const lines = shuffle(rows.flatMap((r, line) => {
+    const name = r[pick.type] ?? "", f = r[pick.fixed], silent = !clear(f, pick); if (silent ? !name : pick.fixedYes.has(f)) return []
+    if (!known.has(same(name))) known.set(same(name), { name, score: name ? all.open / all.n : -1 }) // no answer yet about this type: the average. No type: last
+    const { name: type, score } = known.get(same(name)); return [{ line, silent, type, far: silent ? 0 : far(f), score: differ ? score : 0 }]
+  }), random(311)).sort((a, b) => a.silent - b.silent || b.far - a.far || b.score - a.score)
+  return differ || lines.every(l => l.silent) ? lines : lines.filter(l => !l.silent)
 }
 
-// The visitor's own lines, untouched, with the order of the calls in front
-const callFile = ({ raw, cut }, lines) => "\uFEFF" + ["call order" + cut + raw[0], ...lines.map((line, i) => i + 1 + cut + raw[line + 1])].join("\r\n") + "\r\n"
+// The visitor's own lines, untouched, with the order of the calls and the reason in front
+const callFile = ({ raw, cut }, lines) => "\uFEFF" + [["call order", "why", raw[0]], ...lines.map(({ line, silent }, i) => [i + 1, silent ? "no clear answer" : "said not fixed", raw[line + 1]])].map(l => l.join(cut)).join("\r\n") + "\r\n"
+
+const countBy = (list, key) => list.reduce((map, x) => map.set(key(x), (map.get(key(x)) ?? 0) + 1), new Map()), comma = n => n.toLocaleString("en-US")
+
+// What these lines hold in the column of the answer: 3,680 empty, 17 answered “3”
+function holds(rows, lines, col) {
+  const kinds = [...countBy(lines, ({ line }) => rows[line][col] ? `answered “${rows[line][col]}”` : rows[line].words?.[col] ? `“${rows[line].words[col]}”` : "empty")].sort((a, b) => b[1] - a[1]), rest = kinds.slice(3)
+  return kinds.length === 1 ? "all " + kinds[0][0] : [...kinds.slice(0, 3).map(([what, n]) => comma(n) + " " + what), ...rest.length ? [comma(rest.reduce((t, [, n]) => t + n, 0)) + " other"] : []].join(", ")
+}
 
 // Do the types really differ, or could chance alone explain the gaps? A chi-square test at 1 %, with the Wilson-Hilferty approximation. The rare types count as one
 function typesDiffer(kinds) {
@@ -538,27 +536,25 @@ function timesRandom(kinds, share) {
 }
 
 // The sentence about that test, for the one share that was checked, whatever the number of calls. PROTOCOL.md explains the 1,000: with fewer answers, "how many times more" is not steady
-function testedOn(kinds) {
-  const n = sum(kinds, "n"), times = n < 200 ? 0 : timesRandom(kinds, .1), start = "Tested on half of your own answers: calling one request in ten, worst types first, "
-  if (n < 200) return "With fewer than 200 answers, this list cannot be tested on your own file."
+function testedOn(kinds, silent) {
+  const n = sum(kinds, "n"), times = n < 200 ? 0 : timesRandom(kinds, .1), start = `Tested on half of your own answers: calling one request in ten (here ${comma(Math.max(1, Math.round(silent / 10)))}), worst types first, `
+  if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
   if (times < 1.05) return start + "did no better than calling at random."
-  if (n < 1000) return start + "found more “not fixed” than calling at random. From 1,000 answers, this page also says how many times more."
-  return start + `found about ${times.toFixed(1)} times as many “not fixed” as calling at random.`
+  return start + `found ${n < 1000 ? "more" : `about ${times.toFixed(1)} times as many`} “not fixed” ${n < 1000 ? "than" : "as"} calling at random.`
 }
 
 // “a”, “a” and “b”, or “a” and 2 others
-const named = list => `“${list[0]}”` + (list.length > 2 ? ` and ${list.length - 1} others` : list.length === 2 ? ` and “${list[1]}”` : "")
+const named = list => `“${list[0].name}”` + (list.length > 2 ? ` and ${list.length - 1} others` : list.length === 2 ? ` and “${list[1].name}”` : "")
 
-// What the first calls are made of. "Look at the process" only when every other type with enough answers clearly does better
+// What these calls are made of. "Look at the process" only when every other type with enough answers clearly does better. A type with few answers that may be as bad is named
 function madeOf(calls, kinds) {
-  const mix = new Map(), count = n => n.toLocaleString("en-US"); for (const { type } of calls) mix.set(type, (mix.get(type) ?? 0) + 1)
-  const types = [...mix.keys()], unknown = types.filter(type => !kinds.some(k => k.name === type)), rest = types.length - 3
+  const mix = [...countBy(calls, l => l.type)].map(([name, n]) => ({ name, n })), unknown = mix.filter(t => !kinds.some(k => k.name === t.name)), rest = mix.length - 3
   const note = unknown.length ? ` No clear answer yet about ${named(unknown)}: placed at the average.` : ""
-  if (types.length > 1) return `In this order: ${types.slice(0, 3).map(type => `${count(mix.get(type))} “${type}”`).join(", then ")}${rest > 0 ? `, then ${rest} other ${rest === 1 ? "type" : "types"}` : ""}.` + note
-  if (calls.length === 1) return `It is “${types[0]}”.` + note
-  const first = kinds.find(k => k.name === types[0]), others = kinds.filter(k => k !== first && !k.few), close = first ? others.filter(k => !typesDiffer([first, k])) : []
-  const advice = close.length ? `, but ${named(close.map(k => k.name))} may be as bad.` : !first || first.few || !others.length ? "." : ": look at the process, not only at the calls."
-  return `All ${count(calls.length)} are “${types[0]}”${advice}` + note
+  if (mix.length > 1) return `In this order: ${mix.slice(0, 3).map(t => `${comma(t.n)} “${t.name}”`).join(", then ")}${rest > 0 ? `, then ${rest} other ${rest === 1 ? "type" : "types"}` : ""}.` + note
+  if (calls.length === 1) return `It is “${mix[0].name}”.` + note
+  const first = kinds.find(k => k.name === mix[0].name), others = first ? kinds.filter(k => k !== first) : [], enough = others.filter(k => !k.few), close = enough.filter(k => !typesDiffer([first, k])), few = others.filter(k => !first.few && k.few && likely(k.open, k.n)[1] >= 100 * first.open / first.n)
+  const advice = close.length ? `, but ${named(close)} may be as bad.` : !first || first.few || !enough.length ? "." : ": look at the process, not only at the calls."
+  return `All ${comma(calls.length)} are “${mix[0].name}”${advice}` + (few.length ? ` ${named(few)} ${few.length > 1 ? "have" : "has"} too few answers to compare.` : "") + note
 }
 
 // The range that should hold the real share 9 times in 10, when chance is the only problem (Wilson)
@@ -579,67 +575,59 @@ function sampleCsv() {
   return ["ticket,reason,closed on time,fixed", ...shuffle(rows, dice).map((r, i) => [`T-${1001 + i}`, ...r].join(","))].join("\n") + "\n"
 }
 
-{ let file, pick, found, lists
-  const names = [["type", "Type of request"], ["time", "Closed on time?"], ["fixed", "Fixed, says the customer?"]], note = t => { $("ownNote").textContent = t }
-  const look = (id, block) => $(id).scrollIntoView({ block, behavior: calm.matches ? "auto" : "smooth" })
-  const off = t => { note(t); $("ownCalls").hidden = $("ownTypes").hidden = true }
+{ let file, pick, found, typed
+  const names = [["type", "Type of request", "type"], ["time", "Closed on time?", "on time"], ["fixed", "Fixed, says the customer?", "answer"]], note = t => { $("ownNote").textContent = t }
+  const title = i => file.head[i] || "Column " + (i + 1)
+  const off = t => { note(t); $("ownCalls").hidden = $("ownTypes").hidden = true; $("pick").open = true }
   function save(name, lines) {
     const a = el("a"); a.download = name; a.href = URL.createObjectURL(new Blob([callFile(file, lines)], { type: "text/csv" }))
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
   }
-  function result(k) {
-    const t = k.tickets, open = t["10"] + t["00"], used = k.seen || k.n
-    $("ownTime").textContent = t["11"] + t["10"] + "%"; $("ownOpen").textContent = open + "%"; wall($("ownWall"), tickets(k))
-    document.querySelectorAll("[data-timed]").forEach(e => { e.hidden = !k.seen })
-    $("ownWall").setAttribute("aria-label", `100 requests: ${open} not fixed` + (k.seen ? `, ${t["10"]} of them closed on time` : ""))
-    $("ownVerdict").replaceChildren(...k.seen ? [el("b", t["10"]), el("strong", "of 100 were closed on time, and are still not fixed for the customer")] : [], el("small", `${k.name}: ${many(k.n)} ${k.n === 1 ? "answer" : "answers"}.${used < k.n ? ` The squares use only the ${many(used)} with an “on time” value.` : found.timed && !k.seen ? " None has an “on time” value." : ""}${used < FEW ? " That is too few to conclude." : ""}`))
-    document.querySelectorAll("#ownList tr").forEach(r => r.classList.toggle("on", r.dataset.type === k.name))
-  }
   function count() {
     const used = names.map(([key]) => pick[key]).filter(i => i >= 0)
+    $("readAs").replaceChildren("Read as: " + names.filter(([key]) => key !== "time" || pick.timeYes.size).map(([key, , word]) => `${word} = ${pick[key] < 0 ? "?" : title(pick[key])}`).join(", ") + " ", el("u", "Change"))
     if (pick.type < 0 || pick.fixed < 0) return off("Choose the type of request and the customer’s answer below.")
     if (new Set(used).size < used.length) return off("Choose different columns.")
     if (!pick.fixedYes.size) return off("Say below which answers mean “fixed”.")
     found = countFile(file.rows, pick)
     if (!found.all) return off("No line has both a type and a clear answer.")
     if (found.kinds.length > 60 && found.kinds.length > found.all.n / 5) return off(`“${file.head[pick.type]}” has ${many(found.kinds.length)} different values. Choose a column with fewer types.`)
-    lists = callLists(file.rows, pick, found)
-    const left = file.rows.length - found.all.n - lists.quiet.length
+    const left = file.rows.filter(r => !r[pick.type]).length
     note(`${file.from}${many(file.rows.length)} lines, ${many(found.all.n)} with a clear answer.` + (left ? ` ${many(left)} left out of the table: no type.` : "")
-      + (found.timed ? "" : pick.time < 0 ? " No “on time” column found: choose it below if your file has one." : ` To add “on time”, tick the right values of “${file.head[pick.time]}” below.`))
+      + (found.timed ? "" : pick.time < 0 ? " No “on time” column found: use “Change” if your file has one." : ` To add “on time”, use “Change” and tick the right values of “${file.head[pick.time]}”.`))
     $("ownCalls").hidden = $("ownTypes").hidden = false
-    const differ = typesDiffer(found.kinds); calls(differ); table(differ); result(found.all)
+    calls(file.rows.length - found.all.n - left); table()
   }
-  // Two lists to call: the customers who said "not fixed", then those with no clear answer, worst types first
-  function calls(differ) {
-    const { said, quiet } = lists, words = [...new Set(said.map(line => file.rows[line][pick.fixed]))].map(v => `“${v}”`), some = differ && quiet.length > 0, one = found.kinds.length === 1
-    $("saidN").textContent = many(said.length); $("saidText").textContent = !said.length ? "closed requests got a bad answer." : `closed requests got the answer ${words.length > 4 ? `${words.slice(0, 3).join(", ")} or ${words.length - 3} others` : words.join(", ").replace(/, (“[^“]*)$/, " or $1")}. Call these first.`
-    $("saidAsk").hidden = !said.length; $("saidFile").textContent = said.length === 1 ? "Download this one" : `Download these ${many(said.length)}`; $("saidFile").onclick = () => save("said-not-fixed.csv", said)
-    $("quietTitle").textContent = differ ? "2. No clear answer: worst types first" : one ? "No second list: there is only one type" : "No second list: the types do not clearly differ"
-    for (const id of ["quiet", "quietAsk", "madeOf", "testedOn"]) $(id).hidden = !some
-    $("quietText").hidden = some; $("quietText").textContent = differ ? "Every request with a type has a clear answer. Add your closed requests without one, and this page will say which to call first."
-      : one ? "Choose another column for the type." : `With ${many(found.all.n)} answers, chance alone could explain any gap between the types, so this page does not rank them. Collect more answers, or choose another column for the type.`
-    if (!some) return
-    const n = $("callsN"); let calls; $("quietN").textContent = many(quiet.length); n.max = quiet.length; n.value = Math.min(+n.value || 100, quiet.length)
-    n.oninput = () => {
-      calls = quiet.slice(0, Math.max(1, Math.round(+n.value))); $("madeOf").textContent = madeOf(calls, found.kinds)
-      $("quietFile").textContent = calls.length === 1 ? "Download the first one" : `Download the first ${many(calls.length)}`
+  // One number of calls, spent in order on one list
+  function calls(silent) {
+    const { all, kinds, differ } = found, list = callList(file.rows, pick, found), said = list.filter(l => !l.silent), n = $("callsN"), some = list.length > said.length, order = differ ? ", worst types first" : ", in a random order"
+    const has = lines => holds(file.rows, lines, pick.fixed), show = (id, on) => { $(id).parentNode.hidden = !on }
+    show("saidN", said.length); show("quietN", some); $("callsN").parentNode.parentNode.hidden = !list.length
+    $("saidHas").textContent = said.length ? has(said) : ""; $("quietHas").textContent = some ? has(list.slice(said.length)) : ""
+    $("ownWhy").textContent = !list.length ? "Nobody said “not fixed”, and every request has a clear answer: there is nobody to call back." : !said.length ? "Nobody said “not fixed”, so nothing shows which type to call first."
+      : !differ ? (kinds.length === 1 ? "There is only one type. Choose another column for the type." : `With ${many(all.n)} answers, chance alone could explain any gap between the types, so this page does not rank them. Collect more answers, or choose another column for the type.`) + (silent ? ` The ${many(silent)} with no clear answer are not in this list.` : "")
+      : !some ? "Every request with a type has a clear answer. Add your closed requests without one, and this page will say which to call first." : `${testedOn(kinds, silent)} Customers who did not answer may differ from those who did.`
+    if (!list.length) return
+    let now; n.max = list.length; n.value = Math.min(typed || Math.ceil(said.length / 100 + .5) * 100, list.length)
+    const spend = () => {
+      now = list.slice(0, Math.max(1, Math.round(+n.value))); const quiet = now.filter(l => l.silent), asked = now.length - quiet.length
+      $("saidN").textContent = many(asked); $("saidText").textContent = (asked < said.length ? `of the ${many(said.length)} who ` : "") + "said “not fixed”" + (new Set(said.map(l => l.far)).size > 1 ? ", worst scores first" : order)
+      $("quietN").textContent = many(quiet.length); $("quietText").textContent = (quiet.length < silent ? `of the ${many(silent)} ` : "") + "with no clear answer" + order
+      $("madeOf").textContent = quiet.length && differ ? madeOf(quiet, kinds) : ""; $("spent").style.setProperty("--said", 100 * asked / now.length + "%")
     }
-    $("testedOn").textContent = `${testedOn(found.kinds)} Customers who did not answer may differ from those who did. Inside a type, the list keeps the order of your file.`
-    n.onchange = () => { n.value = calls.length }; $("quietFile").onclick = () => save(`call-list-${calls.length}.csv`, calls.map(q => q.line)); n.oninput()
+    n.oninput = () => { typed = +n.value; spend() }; n.onchange = () => { n.value = now.length }; $("callsFile").onclick = () => save(`call-list-${now.length}.csv`, now); spend()
   }
-  function table(differ) {
-    const { all, kinds } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
-    $("ownOrder").textContent = (differ ? (lists.quiet.length ? "In the order of the calls." : "Worst types first.") + " Types with few answers are pulled towards the average, so the order can differ from the percentages." : "In alphabetical order, because the types do not clearly differ.") + " “Likely between” should hold the real share about 9 times in 10, over all types."
+  function table() {
+    const { all, kinds, differ } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
+    $("ownBoth").textContent = all.seen < FEW ? "" : `Of 100 requests with an answer, ${Math.round(100 * all.both / all.seen)} were closed on time and are still not fixed for the customer.` + (all.seen < all.n ? ` This uses the ${many(all.seen)} with an “on time” value.` : "")
+    $("ownOrder").textContent = (differ ? "In the order of the calls." : "In alphabetical order, because the types do not clearly differ.") + " “Likely between” should hold the real share about 9 times in 10."
     $("ownRest").textContent = list.length > 40 ? `The first 40 of ${list.length} types.` : ""
     $("ownList").replaceChildren(...[all, ...list.slice(0, 40)].map(k => {
-      const row = el("tr"), c = el("td"), b = el("button", k.name), [low, high] = likely(k.open, k.n).map(Math.round)
-      row.dataset.type = k.name; b.type = "button"; b.onclick = () => { result(k); if (slim.matches) look("ownBoard", "center") }
-      c.append(b); if (k.few) c.append(el("small", "Few answers: wide range"))
+      const row = el("tr"), c = el("td", k.name), [low, high] = likely(k.open, k.n).map(Math.round); if (k.few) c.append(el("small", "Few answers: wide range"))
       row.append(c, ...[pct(k.notFixed), `${low} to ${high}%`, many(k.n)].map(v => el("td", v))); return row }))
   }
   function chips(key) {
-    const box = el("div", null, "chips"), col = pick[key], yes = pick[key + "Yes"], v = col < 0 ? [] : valuesOf(file.rows, col); if (!v.length) return box
+    const box = el("div", null, "chips"), col = pick[key], yes = pick[key + "Yes"], v = (col < 0 ? [] : valuesOf(file.rows, col)).sort((a, b) => isNumber(b) - isNumber(a) || (isNumber(a) ? a - b : 0)); if (!v.length) return box
     if (v.length > 12) { box.append(el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)); return box }
     if (key === "time") box.append(el("span", "Means “on time”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l }))
     else box.append(...v.map(x => {
@@ -648,14 +636,14 @@ function sampleCsv() {
     return box }
   const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]), few = v.length > 12 ? [] : v; pick[key + "Yes"] = new Set(guessYes(few, file.head[pick[key]], key === "fixed")); if (key === "fixed") pick.fixedNone = new Set(guessNeither(few)) }
   function form() {
-    $("pick").hidden = false; $("pick").replaceChildren(...names.map(([key, text]) => {
-      const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", key === "time" ? "My file does not say" : "Choose a column"], ...file.head.map((h, i) => [i, h || "Column " + (i + 1)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
+    $("pick").hidden = $("pick").open = false; $("choices").replaceChildren(...names.map(([key, text]) => {
+      const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", key === "time" ? "My file does not say" : "Choose a column"], ...file.head.map((_, i) => [i, title(i)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
       let set = key === "type" ? el("span") : chips(key); s.onchange = () => { pick[key] = +s.value; if (key !== "type") { reset(key); const fresh = chips(key); set.replaceWith(fresh); set = fresh } count() }
       l.append(s); wrap.append(l, set); return wrap })) }
   function read(text, from) {
     file = { ...readCsv(text), from }; if (file.head.length < 2 || !file.rows.length) { $("pick").hidden = true; return off("This file does not look like a CSV with at least two columns.") }
-    pick = guessColumns(file); reset("time"); reset("fixed"); $("callsN").value = 100; form(); count() }
-  const show = () => { if (slim.matches && !$("ownCalls").hidden) look("ownCalls", "start") }
+    pick = guessColumns(file); reset("time"); reset("fixed"); typed = 0; form(); count() }
+  const show = () => { if (slim.matches && !$("ownCalls").hidden) $("ownCalls").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }) }
   async function open(f) {
     if (!f) return; if (f.size > 5e7) { $("pick").hidden = true; return off("This file is larger than 50 MB. Try a shorter one.") }
     const text = decode(new Uint8Array(await f.arrayBuffer())); if (text.startsWith("PK\x03\x04")) { $("pick").hidden = true; return off("This is an Excel file. Save it as CSV first, then drop it here.") }
