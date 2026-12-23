@@ -1,4 +1,9 @@
-// The visitor's own file. Pure functions, tested in test/own.test.mjs, then copied into the page by src/page.py.
+// Pure functions, tested in test/own.test.mjs, then copied into the page by src/page.py.
+
+// The opening: 100 squares, fixed first. Which ones flip after a guess, starting from the guess: one per point between the guess and the real answer
+const flipOrder = (guess, real) => Array.from({ length: Math.abs(guess - real) }, (_, k) => guess > real ? guess - 1 - k : guess + k)
+
+// The visitor's own file
 const YES = /^(yes|y|true|1|oui|o|vrai|ok|on.?time|in.?time|fixed|resolved|solved|satisfied|very satisfied|à temps|dans les délais|réglé|résolu)$/i
 // A column that says the opposite ("SLA breached", "Unresolved"): no guess, the visitor ticks the values
 const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass/i

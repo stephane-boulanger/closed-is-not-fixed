@@ -4,15 +4,17 @@
 
 The requests are about litter, potholes, missed trash and more, from October 2015 to August 2021. This project shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents. **The simple rule is hard to beat.**
 
-![Of 100 requests about litter on private property, 94 were closed on time. When the residents answer, 71 turn orange: not fixed. Then 240 AI residents answer the survey next to the real answers: 154 are right, against 174 for saying "fixed" every time. Last, the real answers land inside the forecast range for 25 of 27 types of request](docs/demo.gif)
+![Of 100 requests about litter on private property, 94 were closed on time. A visitor guesses that 60 were fixed. The residents say 29, so 31 squares flip. For missing street signs, 29 were closed on time and 84 were fixed. Then 240 AI residents answer the survey next to the real answers: 154 are right, against 174 for saying "fixed" every time. Last, the real answers land inside the forecast range for 25 of 27 types of request](docs/demo.gif)
 
-*First, litter on private property: 94% closed on time, 71% not fixed. Then the AI residents, then the forecast.*
+*First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, then the forecast.*
 
 **Try it:** download this repository (**Code**, then **Download ZIP**), unzip it, and open `page/index.html` in a browser. There is nothing to install, and the page sends nothing.
 
 ## What it shows
 
+- **"On time" and "fixed" are two different things.** They are 33 points apart on average, over 29 types of request. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
+- **With 50 real answers, a simple list beats the AI.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. This is one city and one model, tested once, after the exam.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 - **Your own file.** Drop a CSV with three columns and get the same view for your customers. The file stays in the browser.
 
@@ -65,7 +67,7 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
-- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat. A third test, on 480 other requests, compared playing the resident with giving the odds: no clear difference, and both scored below the simple list (`PROMPT-ODDS.md` and the `odds-*.json` files in `residents/`).
+- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat. A third test, on 480 other requests, compared playing the resident with giving the odds: no clear difference, and both scored below the simple list (`PROMPT-ODDS.md` and the `odds-*.json` files in `residents/`). With only 10 answers to learn from, the simple list can be worse than chance.
 
 ## Background
 

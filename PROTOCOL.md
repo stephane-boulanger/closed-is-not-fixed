@@ -136,3 +136,10 @@ Done after the exam, decides nothing. The simple list of the fair test had learn
 - **Then it rises slowly.** 100 answers: 0.666. 1,000: 0.711. 3,000: 0.724 (0.718 to 0.733). With all 18,838 past answers, the list of the fair test scored 0.734.
 - **The band shows the luck of the starting point only.** The luck of the 480 residents comes on top: each AI score could be about 5 points out of 100 higher or lower.
 - **Evidence.** `residents/odds-curve.json`, rebuilt by `python src/odds.py curve` and by `src/check.sh`. A second computation from the raw file, with other code (not in this repository), gives the same averages and bands for five of the nine sizes.
+
+## The page, changed after the fair test (what its new figures are)
+The visitor now guesses before seeing the answers. No result changed. Four figures were not written in this file before. They describe answers already used above, and they decide nothing.
+- **Two types to guess, chosen for contrast.** Litter on private property: 94 of 100 on time, 29 fixed. Missing street sign: 29 on time, 84 fixed. They are far from the usual type, on purpose, and the page says so.
+- **33 points.** For each of the 29 types with at least 150 answers, take the distance between the share closed on time and the share fixed. The average distance is 33.4 points (32.4 to 34.6, 95 % interval over the answers). Each type counts the same. If each answer counted the same, it would be 29.5.
+- **24 of 68.** Among the 240 residents, the AI that saw only the request said "not fixed" for 68, and 24 of them really said so. 66 of the 240 did, so 68 people drawn at random hold 19 on average, give or take 6 (95 %). So this is not clearly better than chance.
+- **45 % against 75 %.** The share of "very satisfied" and "very unsatisfied" answers together, AI against real residents: 30 points too low.

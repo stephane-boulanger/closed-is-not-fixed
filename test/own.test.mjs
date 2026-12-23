@@ -3,9 +3,23 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 const source = readFileSync(new URL("../page/own.js", import.meta.url), "utf8")
-const { readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv } = new Function(source + "; return { readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv }")()
+const { flipOrder, readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv } = new Function(source + "; return { flipOrder, readCsv, guessYes, guessColumns, hundredSquares, countFile, sampleCsv }")()
 const guessed = text => { const f = readCsv(text), g = guessColumns(f), yes = c => new Set(guessYes([...new Set(f.rows.map(r => r[c]))])); return countFile(f.rows, { ...g, timeYes: yes(g.time), fixedYes: yes(g.fixed) }) }
 
+test("as many squares flip as points missed, from the guess to the real answer", () => {
+  assert.deepEqual([flipOrder(5, 2), flipOrder(2, 5), flipOrder(29, 29)], [[4, 3, 2], [2, 3, 4], []])
+  // the two types of the opening, with the figures of the built page: squares 0 to real - 1 are fixed
+  const kinds = JSON.parse(readFileSync(new URL("../page/index.html", import.meta.url), "utf8").match(/const D = (\{.*\}), \$ = id/)[1]).kinds
+  for (const [name, onTime, real] of [["Litter on private property", 94, 29], ["Missing street sign", 29, 84]]) {
+    const t = kinds.find(k => k.name === name).tickets
+    assert.deepEqual([t["11"] + t["10"], t["11"] + t["01"]], [onTime, real])
+    for (let guess = 0; guess <= 100; guess++) {
+      const flips = flipOrder(guess, real), fixed = new Set(Array.from({ length: guess }, (_, i) => i))
+      for (const i of flips) fixed.has(i) ? fixed.delete(i) : fixed.add(i)
+      assert.equal(flips.length, Math.abs(guess - real)); assert.deepEqual([...fixed].sort((a, b) => a - b), Array.from({ length: real }, (_, i) => i))
+    }
+  }
+})
 test("reads quotes, line breaks inside quotes, and any separator or line ending", () => {
   assert.deepEqual(readCsv('\uFEFFa;b\r\n"x; ""y""";"two\nlines"\r\n\r\n').rows, [['x; "y"', "two\nlines"]])
   assert.deepEqual(readCsv("a\tb\r1\t2\r3\t").rows, [["1", "2"], ["3", ""]])

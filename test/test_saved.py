@@ -28,7 +28,7 @@ def shown():
 
 def test_the_page_is_built_from_the_saved_files():
     data = shown()
-    assert [data["exam"], data["survey"], data["after"], data["calls"]] == [exam, survey, read("page/after.json"), read("page/calls.json")]
+    assert [data["exam"], data["survey"], data["after"], data["calls"], data["learn"]] == [exam, survey, read("page/after.json"), read("page/calls.json"), read("residents/odds-curve.json")]
 
 
 def test_every_type_on_the_page_matches_its_forecast_and_its_100_squares():
@@ -76,8 +76,9 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
 
 def test_the_readme_gives_the_saved_figures():
     data, readme, f, who, sealed = shown(), text("README.md"), exam["forecasts"], exam["who to call"], exam["closed is not fixed"]
-    litter = next(k for k in data["kinds"] if k["name"] == "Litter on private property")
-    (on_time, open_), (litter_on_time, litter_open) = ((whole(k["onTime"]), whole(100 - k["fixed"])) for k in (data["all"], litter))
+    on_time, open_ = whole(data["all"]["onTime"]), whole(100 - data["all"]["fixed"])
+    (litter, litter_fixed), (sign, sign_fixed) = ((whole(k["onTime"]), whole(k["fixed"])) for name in ("Litter on private property", "Missing street sign") for k in data["kinds"] if k["name"] == name)
+    points, types = np.mean([abs(k["onTime"] - k["fixed"]) for k in data["kinds"]]), len(data["kinds"])
     n, right = survey["people"], {k: v["fixed"]["right"] for k, v in survey["who"].items()}
     in_range, more = f"inside the forecast range for {f['ranges that held']} of {f['scored']} types of request", f"{100 * who['trees find more by']:.1f}%"
     side = whole(np.mean([(t["high"] - t["low"]) / 2 for t in forecast]))
@@ -92,10 +93,12 @@ def test_the_readme_gives_the_saved_figures():
         f"In {data['all']['n']:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests, the resident said \"not fixed\".",
         "**The simple rule is hard to beat.**",
         # the text of the demo image, then its caption
-        f"litter on private property, {litter_on_time} were closed on time. When the residents answer, {litter_open} turn orange: not fixed. Then {n} AI residents",
+        f"litter on private property, {litter} were closed on time. A visitor guesses that 60 were fixed. The residents say {litter_fixed}, so {60 - litter_fixed} squares flip. For missing street signs, {sign} were closed on time and {sign_fixed} were fixed. Then {n} AI residents",
         f"next to the real answers: {right['blind']} are right, against {right['always']} for saying \"fixed\" every time",
         f"land {in_range}](docs/demo.gif)",
-        f"private property: {litter_on_time}% closed on time, {litter_open}% not fixed",
+        f"They are {whole(points)} points apart on average, over {types} types of request",
+        f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
+        f"**With {data['learn']['ahead from']} real answers, a simple list beats the AI.** In a new test with {len(read('residents/odds-score.json')['people'])} other people",
         f"in place of {n} real people. Knowing only the request, it was right {right['blind']} times; saying \"fixed\" every time is right {right['always']} times",
         f"fell {in_range}. The ranges are wide: about {side} points on each side",
         f"Forecast off by **{f['mean error']} points** on average. One average for the whole city: {f['mean error, city average']} | At most half of {f['mean error, city average']}, and 80% of the ranges right: **both met**",
@@ -110,6 +113,25 @@ def test_the_readme_gives_the_saved_figures():
         f"machine learning found {again}% more unhappy residents, against {more} here",
     ):
         assert sentence in readme, sentence
+
+
+def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
+    data, protocol, cards = shown(), text("PROTOCOL.md"), survey["cards"]
+    called = [c for c in cards if c["blind"]["fixed"] == "No"]
+    k, size, share = len(called), len(cards), np.mean([c["fixed"] == "No" for c in cards])
+    luck = 1.96 * np.sqrt(k * share * (1 - share) * (size - k) / (size - 1))
+    very = [100 * (o["Very Satisfied"] + o["Very Unsatisfied"]) for o in (survey["who"]["blind"]["saysOverall"], survey["real"]["overall"])]
+    gaps = [(k["n"], abs(k["onTime"] - k["fixed"])) for k in data["kinds"]]
+    wrong = survey["who"]["blind"]["wrong"]
+    assert wrong["said fixed"] + wrong["said not fixed"] == size - survey["who"]["blind"]["fixed"]["right"] == 86 and abs(86 / size - 1 / 3) < .03  # "about one person in three"
+    for sentence in (
+        f"The average distance is {np.mean([g for _, g in gaps]):.1f} points",
+        f"If each answer counted the same, it would be {np.average([g for _, g in gaps], weights=[n for n, _ in gaps]):.1f}",
+        f'said "not fixed" for {k}, and {sum(c["fixed"] == "No" for c in called)} of them really said so. {share * size:.0f} of the {size} did, so {k} people drawn at random hold {k * share:.0f} on average, give or take {luck:.0f} (95 %)',
+        f"**{very[0]:.0f} % against {very[1]:.0f} %.**",
+        f"{very[1] - very[0]:.0f} points too low",
+    ):
+        assert sentence in protocol, sentence
 
 
 def test_the_ai_quote_in_the_readme_is_real():

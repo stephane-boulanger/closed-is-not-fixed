@@ -44,7 +44,8 @@ if __name__ == "__main__":
             "years": [{"year": int(y)} | {k: v for k, v in line("", "", g).items() if k in ("n", "onTime", "fixed")}
                       for y, g in d[d.sr_type_desc == "METAL FURNITURE, SPEC COLLECTN"].groupby("year") if y > 2015],
             "calls": json.loads(Path("page/calls.json").read_text()),
-            "survey": json.loads(Path("page/residents.json").read_text()), "exam": json.loads(Path("page/exam.json").read_text()), "after": json.loads(Path("page/after.json").read_text())}
+            "survey": json.loads(Path("page/residents.json").read_text()), "exam": json.loads(Path("page/exam.json").read_text()), "after": json.loads(Path("page/after.json").read_text()),
+            "learn": json.loads(Path("residents/odds-curve.json").read_text())}
     page = Path("page/template.html").read_text().replace("/*DATA*/null", json.dumps(data)).replace("/*OWN*/", Path("page/own.js").read_text())
     Path("page/index.html").write_text(page)
     print(len(kinds), "types,", len(page) // 1000, "KB")
