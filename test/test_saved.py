@@ -103,6 +103,17 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
         assert (sha(sheet), sha(json.dumps(given[name][mine]))) == (a["sheet sha256"], a["answers sha256"])
 
 
+def test_the_readme_counts_the_agents_and_their_residents():
+    for people, name in ((survey["people"], "run"), (480, "odds-run")):
+        agents = read(f"residents/{name}.json")["agents"]
+        ranges = [[int(n) for n in a["residents"].split(" to ")] for a in agents]
+        assert {last - first + 1 for first, last in ranges} == {60} and max(max(r) for r in ranges) == people
+        assert re.search(rf"\*\*{people} (other )?people, {len(agents)} agents\.\*\*", text("README.md")), (
+            name
+        )
+    assert "Each agent read one sheet of 60 residents" in text("README.md")
+
+
 def test_the_readme_gives_the_saved_figures():
     data, readme, f, who, sealed = (
         shown(),
