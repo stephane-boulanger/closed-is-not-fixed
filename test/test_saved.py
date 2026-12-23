@@ -265,7 +265,7 @@ def test_the_forecast_that_failed_its_check_is_told_as_a_failure():
     held = re.findall(r"^\| (500|1,000) \| (50|100|300) \| \**([\d.]+) %", protocol, re.M)
     assert len(held) == 6 and [case for case in held if float(case[2]) < 85] == [("1,000", "300", "82.7")]
     assert "- **Failed.** Five cases of six pass. With 1,000 answers and 300 calls, the range holds in 82.7 %" in protocol
-    assert "the forecast failed its check, and the page does not give it" in text("README.md")
+    assert "a forecast of their answers failed its check, so the page gives none" in text("README.md")
 
 
 def test_the_ai_quote_in_the_readme_is_real():

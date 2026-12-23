@@ -93,7 +93,7 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 
 - The city sends the survey only to people who left an e-mail address, and it only speaks for those who answered. Almost all of them used the website or the app.
 - The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.
-- The call list from your own file learns from the customers who answered; the others may be different, and a forecast of their answers failed its check ([`PROTOCOL.md`](PROTOCOL.md)).
+- The list from your own file learns from the customers who answered; the others may be different, and a forecast of their answers failed its check, so the page gives none ([`PROTOCOL.md`](PROTOCOL.md)).
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
