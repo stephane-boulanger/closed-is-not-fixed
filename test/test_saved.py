@@ -95,7 +95,7 @@ def test_the_readme_gives_the_saved_figures():
         # the text of the demo image, then its caption
         f"litter on private property, {litter} were closed on time. A visitor guesses that 60 were fixed. The residents say {litter_fixed}, so {60 - litter_fixed} squares flip. For missing street signs, {sign} were closed on time and {sign_fixed} were fixed. Then {n} AI residents",
         f"next to the real answers: {right['blind']} are right, against {right['always']} for saying \"fixed\" every time",
-        f"land {in_range}](docs/demo.gif)",
+        f"land {in_range}. Last, a fictional file gives two call lists",
         f"They are {whole(points)} points apart on average, over {types} types of request",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
         f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
