@@ -9,9 +9,11 @@ import numpy as np
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from odds import auc, decide, rounded, score
+from residents import LEVELS
 
 read = lambda name: json.loads((ROOT / "residents" / name).read_text())
 sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
+span = lambda r: f"{r[0]:.3f} to {r[1]:.3f}"
 
 
 def test_a_pair_with_equal_scores_counts_for_half():
@@ -46,6 +48,11 @@ def test_one_big_type_is_not_enough_to_win():
     assert s["B minus A"]["range over types"][0] == 0 and s["winner"] == "no clear difference"
 
 
+def test_the_rule_written_before_the_answers_was_not_edited():
+    rule = (ROOT / "PROTOCOL.md").read_text().split("## One fair test")[1].split("\n### Result")[0]
+    assert sha(rule.strip()) == "02393b61dff6800340b1822c622c6f5a622342d94e1940d86020624efb72278c"
+
+
 def test_the_saved_result_follows_from_the_answers_and_is_the_one_in_the_protocol():
     s, given, run, protocol = read("odds-score.json"), read("odds-answers.json"), read("odds-run.json"), (ROOT / "PROTOCOL.md").read_text()
     rows = s.pop("people")
@@ -61,12 +68,44 @@ def test_the_saved_result_follows_from_the_answers_and_is_the_one_in_the_protoco
         assert [r["id"] for r in mine] == list(range(60 * k - 59, 60 * k + 1)) and a["residents"] == f"{60 * k - 59} to {60 * k}"
         assert (sha(sheets[k - 1]), sha(json.dumps(mine))) == (a["sheet sha256"], a["answers sha256"])
     n, gap, right, (low, high) = {k: v["value"] for k, v in s["auc"].items()}, s["B minus A"], s["resolved"]["right"], s["resolved"]["B minus A, range in points"]
-    span = lambda r: f"{r[0]:.3f} to {r[1]:.3f}"
     assert s["winner"] == "no clear difference" and "**We found no clear difference between playing the resident and giving the odds.**" in protocol
+    # what the words rest on: less than 0.05, both intervals include zero, not clearly better than chance, list far ahead, below "Yes"
+    assert gap["value"] < .05 and all(r[0] < 0 < r[1] for r in (gap["range over residents"], gap["range over types"]))
+    assert max(s["auc"][v]["range"][0] for v in "AB") < .5 and max(s["auc"][v]["range"][1] for v in "AB") < s["auc"]["simple list"]["range"][0]
+    assert max(right["A"], right["B"]) < right["always Yes"]
+    some = lambda *kinds: [i for i, r in enumerate(rows) if r["kind"] in kinds]
+    odds, real = lambda i: np.mean([given["B"][j]["chance"] for j in i]), lambda i: 100 * np.mean([rows[j]["overall"] in LEVELS[2:] for j in i])
+    cars, grass = some("Junk vehicle or police request"), some("Tall grass on private property", "Litter on private property")
     for sentence in (
+        "less than the 0.05 asked, and both 95 % intervals of the difference include zero",
+        "**Neither version is clearly better than chance, and the simple list is far ahead.**",
+        'Both versions are below "Yes" every time.',
+        "All ran on {} {} {}.{}.".format(*run["model"].title().split("-")),
+        f"({len(cars)} residents), the average odds of B were {odds(cars):.1f} %, and {real(cars):.0f} % were unhappy",
+        f"({len(grass)} residents), the average odds were {odds(grass):.0f} %, and {real(grass):.0f} % were unhappy",
         f"B is {gap['value']:.3f} ahead of A (AUC {n['B']:.3f} against {n['A']:.3f})",
         f"{span(gap['range over residents'])} over the residents, {span(gap['range over types'])} over the {s['types']} types",
         f"B {span(s['auc']['B']['range'])}, A {span(s['auc']['A']['range'])}. The simple list: {n['simple list']:.3f} ({span(s['auc']['simple list']['range'])}). {s['unhappy']} of the 480 residents are unhappy",
         f"A {right['A']}, B {right['B']}, the most common past answer of the type {right['most common past answer']}, \"Yes\" every time {right['always Yes']}. B minus A: 95 % interval {low:.1f} to {high:.1f} points",
+    ):
+        assert sentence in protocol, sentence
+    assert "compared playing the resident with giving the odds: no clear difference, and both scored below the simple list" in (ROOT / "README.md").read_text()
+
+
+def test_the_figures_added_after_the_review_follow_from_the_saved_answers():
+    rows, given, protocol = read("odds-score.json")["people"], read("odds-answers.json"), (ROOT / "PROTOCOL.md").read_text()
+    cards = json.loads((ROOT / "page/residents.json").read_text())["cards"]
+    yes = lambda n: [{"overall": "Satisfied", "fixed": "Yes", "chance": 0}] * n
+    blind = score([c | {"past fixed": 1, "past unhappy": 0} for c in cards], {"A": [c["blind"] for c in cards], "B": yes(240)})["auc"]["A"]
+    a, b = (score(rows, {"A": yes(480), "B": [r | {"chance": 0} for r in given[v]]})["resolved"]["B minus A, range in points"] for v in "AB")
+    rest = lambda r: r[:120] + r[180:]
+    s = score(rest(rows), {v: rest(r) for v, r in given.items()})
+    gap = s["B minus A"]
+    assert blind["range"][0] < .5 and a[1] < 0 and b[0] < 0 < b[1] and s["winner"] == "no clear difference" and s["auc"]["B"]["range"][0] > .5
+    for sentence in (
+        f"Its AUC is {blind['value']:.3f} ({span(blind['range'])}), also not clearly better than chance. The first AI test, with more facts, was {.671 - blind['value']:.2f} ahead of it",
+        f"A is clearly worse: {a[0]:.1f} to {a[1]:.1f} points. B is lower too, but not clearly: {b[0]:.1f} to {b[1]:.1f} points",
+        f"Without sheet 3, B is {gap['value']:.3f} ahead ({span(gap['range over residents'])} over the residents, {span(gap['range over types'])} over the types): still no clear difference",
+        f"just above chance: {s['auc']['B']['value']:.3f} ({span(s['auc']['B']['range'])})",
     ):
         assert sentence in protocol, sentence

@@ -89,6 +89,20 @@ def test_both_versions_get_the_same_facts_and_no_answer(city, monkeypatch):
         assert [out[f"{version}-{k}/sheet.txt"].count("\n") for k in range(1, 9)] == [60] * 8
 
 
+def test_the_saved_real_answers_and_the_simple_list_of_the_fair_test(city, monkeypatch):
+    """Everybody said yes before, everybody says no in the tested months: the file holds the real "No", next to a list that only knows the past."""
+    rows = range(1, 481)
+    Path("residents/odds-answers.json").write_text(json.dumps({"A": [{"id": i, "fixed": "No", "overall": "Unsatisfied"} for i in rows], "B": [{"id": i, "chance": 50, "fixed": "No"} for i in rows]}))
+    monkeypatch.setattr(sys, "argv", ["odds.py", "score"])
+    with np.errstate(invalid="ignore"):  # no pair to compare: nobody is happy
+        runpy.run_path(str(SRC / "odds.py"), run_name="__main__")
+    people = json.loads(Path("residents/odds-score.json").read_text())["people"]
+    assert len(people) == 480
+    for r in people:
+        assert list(r) == ["line", "kind", "fixed", "overall", "past fixed", "past unhappy"]
+        assert (r["fixed"], r["overall"], r["past fixed"]) == ("No", "Very Unsatisfied", 1) and r["past unhappy"] < .001
+
+
 def test_the_simple_rule_does_not_know_the_real_answers(city, monkeypatch):
     """Everybody said yes before, and everybody says no in the tested months: a rule that only knows the past is always wrong."""
     Path("residents/answers.json").write_text(json.dumps({"blind": [{"id": i, "fixed": "No", "overall": "Unsatisfied"} for i in range(1, 241)]}))

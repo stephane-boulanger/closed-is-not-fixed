@@ -43,7 +43,7 @@ def score(rng, skill, alike, shared, noise, cuts):
     return np.digitize(s, np.quantile(s, cuts))
 
 
-for case, (skill, alike, gain) in enumerate([(.4, 1, 0), (.4, .94, 0), (.4, .82, 0), (.7, .94, 0), (.7, .82, 0), (.4, .94, .3), (.4, .94, .5)]):
+for case, (skill, alike, gain) in enumerate([(.4, 1, 0), (.4, .94, 0), (.4, .82, 0), (.7, .94, 0), (.7, .82, 0), (.4, .94, .3), (.4, .94, .5), (.4, .82, .5)]):
     rng, won, lead = np.random.default_rng(case), np.zeros(4), 0
     for _ in range(RUNS):
         y, shared, noise = rng.random(N) < unhappy, rng.normal(size=len(names)), rng.normal(size=N)

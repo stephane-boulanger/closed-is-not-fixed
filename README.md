@@ -65,7 +65,7 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
-- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat.
+- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat. A third test, on 480 other requests, compared playing the resident with giving the odds: no clear difference, and both scored below the simple list (`PROMPT-ODDS.md` and the `odds-*.json` files in `residents/`).
 
 ## Background
 
