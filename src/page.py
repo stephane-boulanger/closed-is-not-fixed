@@ -117,6 +117,7 @@ if __name__ == "__main__":
         json.loads(Path(f).read_text())
         for f in ("page/residents.json", "page/exam.json", "page/after.json", "residents/odds-curve.json")
     )
+    ranges = exam["forecasts"]["types"]
     kinds = [line(NAMES[k], k, g) for k, g in d.groupby("sr_type_desc") if len(g) >= MIN_ANSWERS]
     data = {
         "all": line("All requests", "", d),
@@ -133,7 +134,7 @@ if __name__ == "__main__":
         "cards": [{k: v for k, v in c.items() if k not in ("briefed", "past")} for c in survey["cards"]],
         "exam": exam,
         "held": {k: exam["forecasts"][k] for k in ("ranges that held", "scored")}
-        | {"others": learn["people"]},
+        | {"others": learn["people"], "side": whole(sum(t["high"] - t["low"] for t in ranges) / 2 / len(ranges))},
         "after": after,
         "learn": learn,
     }

@@ -47,7 +47,7 @@ def test_the_page_is_built_from_the_saved_files():
     assert [data["people"], data["scores"], data["held"]] == [
         survey["people"],
         {name: who["fixed"]["right"] for name, who in survey["who"].items()},
-        {k: exam["forecasts"][k] for k in ("ranges that held", "scored")} | {"others": learn["people"]},
+        {k: exam["forecasts"][k] for k in ("ranges that held", "scored")} | {"others": learn["people"], "side": whole(np.mean([(t["high"] - t["low"]) / 2 for t in forecast]))},
     ]
 
 
@@ -266,9 +266,12 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
         assert sentence in second, sentence
     for sentence in (  # the short page: the AI does worse than a simple rule, with or without past answers
         "of the ${many(D.all.n)} requests with an answer were closed on time",
-        "One by one, it is wrong for ${C.wrong} of ${N}. With past answers to read, the AI still did not beat the simple rule.",
+        "But they are too mild: ${C.very}% are “very” satisfied or “very” unsatisfied",
+        "Another AI, which also read past answers, did not beat the simple rule either.",
         '[D.scores.always, "by saying “fixed” every time"]',
-        'it held for ${D.held["ranges that held"]} of ${D.held.scored} types of request.',
+        '${D.held["ranges that held"]} of ${D.held.scored} types fell in their range. Machine learning beat a simple list, but not every year.',
+        # the visitor's file stays on the first page: the second one opens beside it
+        'href="how.html" target="_blank"',
     ):
         assert sentence in first, sentence
     right = data["scores"]

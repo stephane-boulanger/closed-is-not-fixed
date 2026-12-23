@@ -279,4 +279,6 @@ A trial of this range on three fictional sets of types was seen before this rule
 ### One page becomes two, 2026-12-23 (no new result; no figure above changes)
 - **The first page is shorter.** It keeps three steps (guess, see the gap, meet the AI residents), then the call list from a visitor's own file. It gives four scores in fewer words: 154, 174 and 193 as large numbers, and the AI with past answers as a sentence, "still did not beat the simple rule". Its score, 177, is on the second page.
 - **The tests move to a second page, "How we tested"** (`page/how.html`): the forecast and the sealed year, the city's calls, the AI residents with the 24 of 68, the learning curve with the rule that did not hold, bulky item pickup over the years, the table of every type, and all the limits.
+- **Also on the second page only:** the 33 points between "on time" and "fixed" inside one type, and the finding that requests closed on time are not called fixed more often than late ones of the same type.
+- **Still on the first page:** the AI is too mild (45 % "very" satisfied or "very" unsatisfied, against 75 % of the real residents), next to the figures where it looks right. The last card gives the result of each test, good or bad.
 - **Off both pages.** The button that showed the AI with past answers, person by person. Its 240 answers stay in `residents/answers.json`.
