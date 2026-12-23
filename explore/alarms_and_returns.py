@@ -1,6 +1,6 @@
 """Two ideas tried after the exam, on answers from before September 2021. Both missed the marks written before the run.
 
-1. An alarm for a type of request: each month, its last 30 answers against all the earlier ones.
+1. An alarm for a type of request: each month, its last 30 answers against all the earlier ones, for worse or for better.
 2. [N] The problem comes back: another request of the same type, in the same neighborhood, within 60 days of the closing.
 """
 import sys
