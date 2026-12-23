@@ -1,0 +1,2 @@
+# The built pages hold their data: GitHub should show the language of the program, Python.
+page/*.html linguist-detectable=false
