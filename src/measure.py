@@ -1,4 +1,5 @@
 """How many unhappy people each contestant finds, for the same number of calls each month."""
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -7,7 +8,9 @@ from sklearn.metrics import roc_auc_score
 def called(score, month, budget=0.10, draw=311):
     """Top share of each month, rounded up. Equal scores are ordered by a fixed draw, not by file order."""
     tie = np.random.default_rng(draw).random(len(score))
-    order = pd.DataFrame({"s": -np.asarray(score, float), "t": tie, "m": np.asarray(month)}).sort_values(["m", "s", "t"])
+    order = pd.DataFrame({"s": -np.asarray(score, float), "t": tie, "m": np.asarray(month)}).sort_values(
+        ["m", "s", "t"]
+    )
     size = order.groupby("m").m.transform("size")
     picked = np.zeros(len(score), bool)
     picked[order.index[order.groupby("m").cumcount() < np.ceil(budget * size - 1e-9)]] = True
@@ -26,8 +29,11 @@ def auc_inside(score, y, group):
 
 def report(score, y, month, kind):
     row = {f"found at {b:.0%}": int(y[called(score, month, b)].sum()) for b in (0.05, 0.10, 0.20)}
-    return row | {"calls at 10%": int(called(score, month).sum()), "AUC": round(roc_auc_score(y, score), 3),
-                  "AUC, same type": round(auc_inside(score, y, kind), 3)}
+    return row | {
+        "calls at 10%": int(called(score, month).sum()),
+        "AUC": round(roc_auc_score(y, score), 3),
+        "AUC, same type": round(auc_inside(score, y, kind), 3),
+    }
 
 
 def interval(a, b, y, month, draws=2000):

@@ -1,4 +1,5 @@
 """The saved results agree with each other, with the page and with the README. No data needed."""
+
 import hashlib
 import json
 import re
@@ -15,7 +16,12 @@ from residents import days
 text = lambda name: (ROOT / name).read_text()
 read = lambda name: json.loads(text(name))
 sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
-exam, forecast, survey, given = read("page/exam.json"), read("page/forecast.json"), read("page/residents.json"), read("residents/answers.json")
+exam, forecast, survey, given = (
+    read("page/exam.json"),
+    read("page/forecast.json"),
+    read("page/residents.json"),
+    read("residents/answers.json"),
+)
 
 
 def shown():
@@ -23,12 +29,18 @@ def shown():
     page = text("page/index.html")
     before, after = text("page/template.html").replace("/*OWN*/", text("page/own.js")).split("/*DATA*/null")
     assert page.startswith(before) and page.endswith(after), "run src/page.py"
-    return json.loads(page[len(before):-len(after)])
+    return json.loads(page[len(before) : -len(after)])
 
 
 def test_the_page_is_built_from_the_saved_files():
     data = shown()
-    assert [data["exam"], data["survey"], data["after"], data["calls"], data["learn"]] == [exam, survey, read("page/after.json"), read("page/calls.json"), read("residents/odds-curve.json")]
+    assert [data["exam"], data["survey"], data["after"], data["calls"], data["learn"]] == [
+        exam,
+        survey,
+        read("page/after.json"),
+        read("page/calls.json"),
+        read("residents/odds-curve.json"),
+    ]
 
 
 def test_every_type_on_the_page_matches_its_forecast_and_its_100_squares():
@@ -36,8 +48,12 @@ def test_every_type_on_the_page_matches_its_forecast_and_its_100_squares():
     assert sorted(k["name"] for k in data["kinds"]) == sorted(frozen)
     for k in [data["all"], *data["kinds"]]:
         t, not_fixed = k["tickets"], 100 - k["fixed"]
-        assert abs(frozen.get(k["name"], not_fixed) - not_fixed) < .06, k["name"]
-        assert sum(t.values()) == 100 and abs(t["11"] + t["10"] - k["onTime"]) < .51 and abs(t["10"] + t["00"] - not_fixed) < .51, k["name"]
+        assert abs(frozen.get(k["name"], not_fixed) - not_fixed) < 0.06, k["name"]
+        assert (
+            sum(t.values()) == 100
+            and abs(t["11"] + t["10"] - k["onTime"]) < 0.51
+            and abs(t["10"] + t["00"] - not_fixed) < 0.51
+        ), k["name"]
 
 
 def test_the_exam_used_the_saved_forecasts_and_the_marks_written_before():
@@ -46,10 +62,17 @@ def test_the_exam_used_the_saved_forecasts_and_the_marks_written_before():
     s = [t for t in f["types"] if t["got"] >= 30]
     held = sum(t["low"] <= t["real"] <= t["high"] for t in s)
     ours, city = (np.mean([abs(t["real"] - t[k]) for t in s]) for k in ("forecast", "average"))
-    assert (len(s), held, round(ours, 1), round(city, 1)) == (f["scored"], f["ranges that held"], f["mean error"], f["mean error, city average"])
-    assert f["forecast passes"] == (ours <= city / 2 and held >= .8 * len(s))
+    assert (len(s), held, round(ours, 1), round(city, 1)) == (
+        f["scored"],
+        f["ranges that held"],
+        f["mean error"],
+        f["mean error, city average"],
+    )
+    assert f["forecast passes"] == (ours <= city / 2 and held >= 0.8 * len(s))
     more = who["found"]["trees"]["10%"] / who["found"]["rule"]["10%"] - 1
-    assert abs(more - who["trees find more by"]) < 1e-4 and who["model earns its place"] == (more >= .10 and who["range"][0] > 0)
+    assert abs(more - who["trees find more by"]) < 1e-4 and who["model earns its place"] == (
+        more >= 0.10 and who["range"][0] > 0
+    )
 
 
 def test_every_card_shows_the_answer_the_ai_gave():
@@ -61,7 +84,9 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
     run = read("residents/run.json")
     agents, model = run["agents"], "{} {} {}.{}".format(*run["model"].title().split("-"))
     assert sha(text("residents/PROMPT.md")) == run["prompt sha256"]
-    assert f"{model} answered the survey" in text("README.md") and f"Each AI agent ({model}) answered for" in text("page/index.html")
+    assert f"{model} answered the survey" in text(
+        "README.md"
+    ) and f"Each AI agent ({model}) answered for" in text("page/index.html")
     assert [a["agent"] for a in agents] == [f"{name}-{k}" for name in given for k in (1, 2, 3, 4)]
     for a in agents:
         name, k = a["agent"].split("-")
@@ -75,32 +100,54 @@ def test_each_agent_read_only_the_facts_shown_on_the_page():
 
 
 def test_the_readme_gives_the_saved_figures():
-    data, readme, f, who, sealed = shown(), text("README.md"), exam["forecasts"], exam["who to call"], exam["closed is not fixed"]
+    data, readme, f, who, sealed = (
+        shown(),
+        text("README.md"),
+        exam["forecasts"],
+        exam["who to call"],
+        exam["closed is not fixed"],
+    )
     on_time, open_ = whole(data["all"]["onTime"]), whole(100 - data["all"]["fixed"])
-    (litter, litter_fixed), (sign, sign_fixed) = ((whole(k["onTime"]), whole(k["fixed"])) for name in ("Litter on private property", "Missing street sign") for k in data["kinds"] if k["name"] == name)
+    (litter, litter_fixed), (sign, sign_fixed) = (
+        (whole(k["onTime"]), whole(k["fixed"]))
+        for name in ("Litter on private property", "Missing street sign")
+        for k in data["kinds"]
+        if k["name"] == name
+    )
     points, types = np.mean([abs(k["onTime"] - k["fixed"]) for k in data["kinds"]]), len(data["kinds"])
     n, right = survey["people"], {k: v["fixed"]["right"] for k, v in survey["who"].items()}
-    in_range, more = f"inside the forecast range for {f['ranges that held']} of {f['scored']} types of request", f"{100 * who['trees find more by']:.1f}%"
+    in_range, more = (
+        f"inside the forecast range for {f['ranges that held']} of {f['scored']} types of request",
+        f"{100 * who['trees find more by']:.1f}%",
+    )
     side = whole(np.mean([(t["high"] - t["low"]) / 2 for t in forecast]))
     trees, simple_list = (whole(who["found"][k]["10%"]) for k in ("trees", "rule"))
     past_years = [v for year, v in data["after"]["gain %"].items() if year.isdigit()]
-    summer, rest, top = data["after"]["extra, June to September"], data["after"]["extra, other months"], data["calls"]["top40"]
+    summer, rest, top = (
+        data["after"]["extra, June to September"],
+        data["after"]["extra, other months"],
+        data["calls"]["top40"],
+    )
     again = re.search(r"found the same figures: gain ([\d.]+) %", text("PROTOCOL.md"))[1]
     # what the words rest on: both met, just met, not met, safer choice, almost all, below the simple list
-    assert f["forecast passes"] and who["model earns its place"] and survey["who"]["briefed"]["minus simple"][0] <= 0
+    assert (
+        f["forecast passes"]
+        and who["model earns its place"]
+        and survey["who"]["briefed"]["minus simple"][0] <= 0
+    )
     assert min(past_years) < 0 and summer > 8 * rest and top["AI residents"] < top["rule, type"]
     for sentence in (
-        f"In {data['all']['n']:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests, the resident said \"not fixed\".",
+        f'In {data["all"]["n"]:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests, the resident said "not fixed".',
         "**The simple rule is hard to beat.**",
         # the text of the demo image, then its caption
         f"litter on private property, {litter} were closed on time. A visitor guesses that 60 were fixed. The residents say {litter_fixed}, so {60 - litter_fixed} squares flip. For missing street signs, {sign} were closed on time and {sign_fixed} were fixed. Then {n} AI residents",
-        f"next to the real answers: {right['blind']} are right, against {right['always']} for saying \"fixed\" every time",
+        f'next to the real answers: {right["blind"]} are right, against {right["always"]} for saying "fixed" every time',
         f"land {in_range}. Last, a fictional file gives two call lists",
         f"They are {whole(points)} points apart on average, over {types} types of request",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
         f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
         f"With {data['learn']['ahead from']} answers, its lead comes from one type of request, bulky item pickup",
-        f"in place of {n} real people. Knowing only the request, it was right {right['blind']} times; saying \"fixed\" every time is right {right['always']} times",
+        f'in place of {n} real people. Knowing only the request, it was right {right["blind"]} times; saying "fixed" every time is right {right["always"]} times',
         f"fell {in_range}. The ranges are wide: about {side} points on each side",
         f"Forecast off by **{f['mean error']} points** on average. One average for the whole city: {f['mean error, city average']} | At most half of {f['mean error, city average']}, and 80% of the ranges right: **both met**",
         f"Which {who['calls']} of {who['requests']:,} residents",
@@ -121,15 +168,38 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     called = [c for c in cards if c["blind"]["fixed"] == "No"]
     k, size, share = len(called), len(cards), np.mean([c["fixed"] == "No" for c in cards])
     luck = 1.96 * np.sqrt(k * share * (1 - share) * (size - k) / (size - 1))
-    very = [100 * (o["Very Satisfied"] + o["Very Unsatisfied"]) for o in (survey["who"]["blind"]["saysOverall"], survey["real"]["overall"])]
+    very = [
+        100 * (o["Very Satisfied"] + o["Very Unsatisfied"])
+        for o in (survey["who"]["blind"]["saysOverall"], survey["real"]["overall"])
+    ]
     gaps = [(k["n"], abs(k["onTime"] - k["fixed"])) for k in data["kinds"]]
     wrong = survey["who"]["blind"]["wrong"]
-    assert wrong["said fixed"] + wrong["said not fixed"] == size - survey["who"]["blind"]["fixed"]["right"] == 86 and abs(86 / size - 1 / 3) < .03  # "one person in three"
+    assert (
+        wrong["said fixed"] + wrong["said not fixed"] == size - survey["who"]["blind"]["fixed"]["right"] == 86
+        and abs(86 / size - 1 / 3) < 0.03
+    )  # "one person in three"
     # what the page shows: the template prints these figures and computes none of them
-    (fixed, mild), (really, strong) = ((whole(100 * np.mean([a["fixed"] == "Yes" for a in who])), whole(100 * np.mean(["Very" in a["overall"] for a in who]))) for who in ([c["blind"] for c in cards], cards))
+    (fixed, mild), (really, strong) = (
+        (
+            whole(100 * np.mean([a["fixed"] == "Yes" for a in who])),
+            whole(100 * np.mean(["Very" in a["overall"] for a in who])),
+        )
+        for who in ([c["blind"] for c in cards], cards)
+    )
     assert data["points"] == whole(np.mean([g for _, g in gaps]))
-    assert data["crowd"] == {"fixed": fixed, "very": mild, "really fixed": really, "really very": strong, "wrong": 86, "one way": wrong["said fixed"], "the other": wrong["said not fixed"],
-                             "called": k, "rightly": sum(c["fixed"] == "No" for c in called), "luck": round(k * share), "give or take": round(luck)}
+    assert data["crowd"] == {
+        "fixed": fixed,
+        "very": mild,
+        "really fixed": really,
+        "really very": strong,
+        "wrong": 86,
+        "one way": wrong["said fixed"],
+        "the other": wrong["said not fixed"],
+        "called": k,
+        "rightly": sum(c["fixed"] == "No" for c in called),
+        "luck": round(k * share),
+        "give or take": round(luck),
+    }
     assert "wrong for one person in three</h3>" in text("page/template.html")
     for sentence in (
         f"The average distance is {np.mean([g for _, g in gaps]):.1f} points",
