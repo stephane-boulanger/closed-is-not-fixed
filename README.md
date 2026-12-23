@@ -8,14 +8,14 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 I worked on customer surveys at AXA Banque and SNCF Connect. This is a personal project about one question behind such surveys: the case is closed, but is the problem fixed?
 
-![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. A fictional file gives one more guess: of 100 requests, 32 were closed on time and are not fixed. Then its call list opens](docs/demo.gif)
+![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. With a fictional file, one more guess ends on 100 squares: 32 were closed on time and are not fixed. Then its call list opens. Last, 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time](docs/demo.gif)
 
 *First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then a fictional file: one more guess, then its call list. Last, the AI residents.*
 
 ## What it shows
 
 - **"On time" and "fixed" are two different things.** Inside one type of request, they are 33 points apart on average, over 29 types. Either one can be higher. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
-- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many you can call. You get your own lines back in order: the customers who said "not fixed" first, then those with no clear answer, worst types first. When an answer is unclear, such as "Mostly", the page asks what it means. The file stays in the browser.
+- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many you can call. You get your own lines back in order: the customers who said "not fixed" first, then those with no clear answer, worst types first. If the types do not clearly differ, you get only the first group. When an answer is unclear, such as "Mostly", the page asks what it means. The file stays in the browser.
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. Four agents did this, for 60 people each. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 

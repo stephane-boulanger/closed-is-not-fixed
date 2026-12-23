@@ -1,7 +1,5 @@
 # Before the first run, in the settings of the repository: Pages, source "GitHub Actions".
 # For links to the repository: set docs/share.png (the top of the page, 1280 x 640) as its social preview.
-# For links to the page: add og:title, og:description and og:image to page/template.html. The image needs a full
-# address, known only once the repository is public. Then run src/page.py.
 name: Put the page online
 
 on:
