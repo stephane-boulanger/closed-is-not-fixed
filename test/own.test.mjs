@@ -58,14 +58,16 @@ test("an NPS title gives the NPS groups, and only on whole scores from 0 to 10",
   for (const head of ["NPS score", "nps_2", "Net Promoter", "Would you recommend us?", "Recommanderiez-vous ce service ?"]) assert.equal(groups(head), "9, 10 = fixed; 7, 8 = no clear answer; 0 to 6 = not fixed", head)
   assert.equal(groups("score"), "6 to 10 = fixed; 5 = no clear answer; 0 to 4 = not fixed"); assert.equal(groups("NPS", ["1", "2", "3", "4", "5"]), "4, 5 = fixed; 3 = no clear answer; 1, 2 = not fixed")
   assert.deepEqual(guessYes(all, "NPS"), ["9", "10"]); for (const code of ["99", "11.5", "-1", "10 - Yes"]) assert.deepEqual(guessYes([...all, code], "NPS"), [], code); assert.deepEqual(guessYes([...all, "6.5"], "NPS"), ["6", "7", "8", "9", "10", "6.5"])
-  assert.equal(groups("NPS", ["0", "6", "7", "10", "Not rated"]), "10 = fixed; 7, Not rated = no clear answer; 0, 6 = not fixed"); assert.equal(groups("NPS (1 = best)"), "") // the visitor chooses
+  assert.equal(groups("NPS", ["0", "6", "7", "10", "Not rated"]), "10 = fixed; 7, “Not rated” = no clear answer; 0, 6 = not fixed"); assert.equal(groups("NPS (1 = best)"), "") // the visitor chooses
   const { file, list } = opened("type,NPS score\n" + ["a,6", "a,0", "a,3", "a,8", "a,10"].join("\n")); assert.deepEqual(list.filter(l => !l.silent).map(l => file.rows[l.line][1]), ["0", "3", "6"]) // nobody gave a 9
+  assert.match(readFileSync(new URL("../PROTOCOL.md", import.meta.url), "utf8"), /9 and 10 count as "fixed", 7 and 8 as no clear answer, 0 to 6 as "not fixed"/)
 })
 test("says how the answers are read, unless they are a plain yes or no", () => {
   const read = (yes, none, ...values) => readGroups(values, { fixedYes: new Set(yes), fixedNone: new Set(none) })
   for (const plain of [["Yes", "No"], ["oui", "non", "Oui"], ["Fixed", "Not fixed"]]) assert.equal(read([plain[0], plain[2]], [], ...plain), "")
-  assert.equal(read(["No"], [], "Yes", "No"), "No = fixed; Yes = not fixed"); assert.equal(read(["1"], [], "0", "1"), "1 = fixed; 0 = not fixed"); assert.equal(read([], [], "1", "2"), "") // nothing chosen yet
-  assert.equal(read(["Satisfied"], ["Neutral"], "Dissatisfied", "Neutral", "Satisfied", "Very dissatisfied"), "Satisfied = fixed; Neutral = no clear answer; Very dissatisfied, Dissatisfied = not fixed")
+  assert.equal(read(["No"], [], "Yes", "No"), "“No” = fixed; “Yes” = not fixed"); assert.equal(read(["1"], [], "0", "1"), "1 = fixed; 0 = not fixed"); assert.equal(read([], [], "1", "2"), "") // nothing chosen yet
+  assert.equal(read(["Satisfied"], ["Neutral"], "Dissatisfied", "Neutral", "Satisfied", "Very dissatisfied"), "“Satisfied” = fixed; “Neutral” = no clear answer; “Very dissatisfied”, “Dissatisfied” = not fixed")
+  assert.equal(read(["Yes"], [], "Yes", "No, not yet", "Partly"), "“Yes” = fixed; “No, not yet”, “Partly” = not fixed") // an answer may hold a comma
   assert.equal(read(["4"], [], "1", "2", "3", "4", "5", "6"), "4 = fixed; 1, 2, 3, 5, 6 = not fixed") // no range over a hole
 })
 test("a score keeps its scale when nobody gave the lowest marks", () => { assert.deepEqual(guessYes(["3", "4", "5"]), ["4", "5"]) })
@@ -111,7 +113,7 @@ test("one damaged character does not break the accents of the whole file", () =>
 })
 test("an empty answer is never counted as a no: it goes to the list of requests with no clear answer", () => {
   const { found, said, quiet } = opened("type,on time,fixed\na,yes,yes\na,yes,no\na,yes,N/A\na,yes,Don't know\na,no,-")
-  assert.equal(found.all.notFixed, 50); assert.deepEqual([said, quiet], [[1], [2, 3, 4]])
+  assert.deepEqual([found.all.n, found.all.open], [2, 1]); assert.deepEqual([said, quiet], [[1], [2, 3, 4]])
 })
 test("reads the first line that Excel adds", () => { assert.deepEqual(readCsv("sep=;\r\na;b\r\n1;2").head, ["a", "b"]) })
 test("counts by type, leaves out empty cells, and ranks rare types carefully", () => {
@@ -154,7 +156,17 @@ test("the worst words come first, and \"not completely\" or \"not very\" is a mi
   order("Satisfied", "Very dissatisfied", "Dissatisfied", "Somewhat dissatisfied"); order("Yes", "Not at all", "No", "Partly"); order("Fixed", "Not fixed", "Not completely fixed")
   order("Satisfied", "Extremely dissatisfied", "Not satisfied", "Not very satisfied"); order("Satisfied", "Not satisfied at all", "No", "Slightly dissatisfied"); order("Yes", "Not fixed, very bad", "No", "It isn’t fully fixed")
   order("Oui", "Pas du tout", "Non", "Pas complètement"); order("Oui", "Très insatisfait", "Insatisfait", "Plutôt insatisfait"); order("Oui", "Non", "Partiellement")
+  order("Satisfied", "Strongly dissatisfied", "Dissatisfied", "Mostly dissatisfied"); order("Fixed", "Not fixed", "Not entirely fixed"); order("Fixed", "Not fixed", "Almost fixed"); order("Yes, completely", "No", "Partly")
   assert.deepEqual(guessYes(["Extremely satisfied", "Satisfied", "Not very satisfied"]), ["Extremely satisfied", "Satisfied"]) // or the happiest customers would be called first
+})
+test("a happy answer that is not one of the usual words is never read as \"not fixed\" without asking, and it is called last", () => {
+  for (const asked of [["Extremely satisfied", "Somewhat satisfied", "Neither satisfied nor dissatisfied", "Somewhat dissatisfied", "Extremely dissatisfied"], ["Satisfied", "Extremely satisfied with everything", "Dissatisfied"], ["Satisfied", "Very satisfied!", "Dissatisfied"],
+    ["Very satisfied", "Fairly satisfied", "Not very satisfied", "Not at all satisfied"], ["Yes", "Yes, partly", "No"]]) assert.deepEqual(guessYes(asked), [], asked.join())
+  for (const [fixed, ...rest] of [["Yes, completely", "No", "Partly"], ["Oui, tout à fait", "Non"], ["Satisfied", "Dissatisfied", "Not satisfied", "Isn’t satisfied", "No longer satisfied", "Pas satisfait", "Neither satisfied nor dissatisfied"]]) assert.deepEqual(guessYes([fixed, ...rest]), [fixed])
+  const order = (fixed, ...worstFirst) => { // after the visitor's choice
+    const rows = [...Array(5).fill(worstFirst).flat(), fixed].map(v => ["a", v]), pick = { type: 0, time: -1, fixed: 1, fixedYes: new Set([fixed]), fixedNone: new Set() }; assert.deepEqual(callList(rows, pick, countFile(rows, pick)).map(l => rows[l.line][1]), worstFirst.flatMap(v => Array(5).fill(v))) }
+  order("Very satisfied", "Not at all satisfied", "Not very satisfied", "Fairly satisfied"); order("Very satisfied", "Very dissatisfied", "Fairly dissatisfied", "Fairly satisfied"); order("Très satisfait", "Pas du tout satisfait", "Peu satisfait", "Assez satisfait")
+  order("Extremely satisfied", "Extremely dissatisfied", "Moderately dissatisfied", "Slightly dissatisfied", "Slightly satisfied", "Moderately satisfied"); order("Yes", "No", "Partly", "Yes, partly", "Yes, it is", "Yes, completely!")
 })
 test("a longer list starts with the same lines, and equal lines do not keep the order of the file", () => {
   const { file, pick, found, list } = opened(sampleCsv()), again = callList(file.rows, pick, found), text = n => callFile(file, list.slice(0, n))
@@ -276,14 +288,19 @@ test("the test of the order and the bold line are there only when a call goes to
   for (const n of [100, 478]) { type(n); assert.deepEqual([read("ownWhy"), bold()], ["", ""]) }
   type(479); assert.match(read("ownWhy"), proof); assert.equal(bold(), "It is “Damaged item”.")
   await drop("type,fixed\n" + answered(["a", 0, 40], ["b", 0, 40]).join("\n")); assert.match(read("ownWhy"), /nobody to call back/); assert.equal(bold(), "")
+  await drop("type,fixed\n" + answered(["a", 14, 0], ["b", 0, 15]).join("\n")); assert.match(read("ownWhy"), /^With 29 answers, the types cannot be compared yet\./); await drop("type,fixed\n" + answered(["a", 8, 8], ["b", 7, 7]).join("\n")); assert.match(read("ownWhy"), /^With 30 answers, chance alone could explain/)
 })
 test("the page draws the visitor's answers as 100 squares, with the number to remember", async () => {
   const { $, read, squares, drop } = visitor(), few = n => "type,on time,fixed\n" + Array.from({ length: n }, (_, i) => `a,${i % 2 ? "yes" : "no"},${i % 3 ? "yes" : "no"}`).join("\n"); $("sample").onclick()
-  assert.deepEqual([read("ownBig"), read("ownBoth"), squares()], [32, "of 100 requests with an answer were closed on time and are still not fixed for the customer", [46, 14, 32, 8]])
+  assert.deepEqual([read("ownBig"), read("ownBoth"), squares()], [32, "of 100 requests with a clear answer were closed on time and are still not fixed for the customer", [46, 14, 32, 8]])
   assert.equal($("ownWall")["aria-label"], "100 requests: 40 not fixed, 32 of them closed on time")
+  const file = name => readFileSync(new URL(name, import.meta.url), "utf8"); assert.ok(file("../README.md").includes(`100 squares: ${read("ownBig")} were closed on time and are not fixed`))
+  assert.ok(file("../page/template.html").includes('<i class="key ok"></i>Fixed</span><span><i class="key open"></i>Not fixed</span><span id="ownCorner"><i class="corner"></i>Closed on time</span>')); assert.match(file("../page/template.html"), /@media \(max-width:860px\).*#ownWall, #ownWall \+ \.legend \{ display:none; \}/)
+  const says = (value, text) => { const s = $("choices").kids[2].kids.find(l => l.textContent === `“${value}”`).kids[0]; s.selectedIndex = s.kids.findIndex(o => o.textContent === text); s.onchange(); return read("ownBig") } // the values of the "on time" column
+  assert.deepEqual([says("yes", "Late"), says("no", "On time")], [40, 8]) // no value means "on time": the share not fixed. Then the two are swapped
   await drop(few(29)); assert.deepEqual([$("own100").hidden, $("ownCalls").hidden], [true, false]); await drop(few(30)); assert.deepEqual([$("own100").hidden, read("ownBig")], [false, 17])
-  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), squares(), $("ownCorner").hidden], [50, "of 100 requests with an answer are counted as not fixed", [0, 50, 0, 50], true])
-  await drop(few(80).replaceAll("a,no", "a,")); assert.match(read("ownBoth"), /^of 100 requests with an answer \(40 with an “on time” value\) were closed/); await drop("nothing"); assert.equal($("ownCalls").hidden, true)
+  await drop("type,csat score\n" + Array.from({ length: 100 }, (_, i) => `a,${1 + i % 5}`).join("\n")); assert.deepEqual([read("ownBig"), read("ownBoth"), squares(), $("ownCorner").hidden], [50, "of 100 requests with a clear answer are counted as not fixed", [0, 50, 0, 50], true])
+  await drop(few(80).replaceAll("a,no", "a,")); assert.match(read("ownBoth"), /^of 100 requests with a clear answer \(40 with an “on time” value\) were closed/); await drop("nothing"); assert.equal($("ownCalls").hidden, true)
 })
 test("the page says how it reads a score, and what the calls shown answered", async () => {
   const { $, type, drop, calls, save } = visitor(), bad = [["Battery", 5], ["Screen", 1]].flatMap(([kind, n]) => Array.from({ length: 200 }, (_, i) => `${kind},${i % 8 < n ? 1 + i % 2 : 4 + i % 2}`)); await drop("type,csat score\n" + bad.join("\n") + "\nBattery,".repeat(300))
