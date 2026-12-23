@@ -175,9 +175,8 @@ def test_the_readme_gives_the_saved_figures():
         f'In {data["all"]["n"]:,} real survey answers from Cincinnati, {on_time}% of the requests were closed on time. But for {open_}% of all the requests, the resident said "not fixed".',
         "**The simple rule is hard to beat.**",
         # the text of the demo image, then its caption
-        f"litter on private property, {litter} were closed on time. A visitor guesses that 60 were fixed. The residents say {litter_fixed}, so {60 - litter_fixed} squares flip. For missing street signs, {sign} were closed on time and {sign_fixed} were fixed. Then {n} AI residents",
-        f'next to the real answers: {right["blind"]} are right, against {right["always"]} for saying "fixed" every time',
-        f"land {in_range}. Last, a fictional file gives one call list",
+        f"a visitor guesses that 60 of 100 requests were fixed, the residents say {litter_fixed}, and {60 - litter_fixed} squares flip. {n} AI residents",
+        f'answer the survey: {right["blind"]} are right, against {right["always"]} for saying "fixed" every time',
         f"Inside one type of request, they are {whole(points)} points apart on average, over {types} types. Either one can be higher",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
         f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
