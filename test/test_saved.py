@@ -239,13 +239,15 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
     for sentence in (  # what a visitor needs to read these figures
         "how often is the unhappy one ranked first? The AI played each resident, or gave the odds.",
-        "answers only just pass our stricter test, added later; ${many(next)} pass it clearly",
-        f"Exact mood right, on four levels, out of {size}: AI",
-        "In the chart, a tie counts as half. Each AI score: give or take 5 points. With 10 answers, the list can be worse than chance.",
-        'Our first rule said ${D.learn["ahead from"]} answers, but there the whole lead comes from bulky items. A stricter test was added after a review.',
+        # the bad results, in view: how often "not fixed" was right, and the first rule that did not hold
+        "When it said “not fixed”, it was right for ${C.rightly} of ${C.called} (chance: ${C.luck}, give or take ${C[\"give or take\"]}).",
+        'Our first rule, ${C["ahead from"]} answers, did not hold: that lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly.',
+        "Each AI score: give or take 5 points.",
         "of the ${many(D.all.n)} requests with an answer were closed on time",
     ):
         assert sentence in text("page/template.html"), sentence
+    ai_part = text("page/template.html").split('<section id="ai-residents">')[1].split("</section>")[0]
+    assert "<details" not in ai_part and "Exact mood" not in text("page/template.html")
     fixed_more = sum(k["fixed"] > k["onTime"] for k in data["kinds"])
     drawn = sum(k["n"] for k in data["kinds"])
     for sentence in (

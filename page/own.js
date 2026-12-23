@@ -51,7 +51,12 @@ function readCsv(text) {
 const spaced = title => title.replace(/_/g, " ").replace(/([a-z])(?=[A-Z])/g, "$1 ") // "notFixed", "is_late"
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
-// The middle of a score: at least three numbers, and no "5 - Very satisfied". An NPS, 0 to 10: 7 and 8.
+// "5 - Very satisfied": its number, then its words
+const worded = v => v.match(/^(\d+)\s*[-–—:=.)(]?\s*(\p{L}.*?)\)?$/u), grade = v => worded(v)?.[1] ?? v
+// Numbers of days or hours: 3, or "24 h" and "48 h". Not "1.0" and "0.0", nor "On time" and "2 days late"
+const isAmount = values => values.some(v => v > 1) || values.every(v => isNumber(grade(v))) && values.some(v => grade(v) > 1)
+
+// The middle of a score: at least three numbers. An NPS, 0 to 10: 7 and 8.
 // No score below 0, or after a gap in the upper half: 99 after 5 may mean "no answer". One missing mark below the highest is no gap
 const isNumber = isFinite
 function middle(values, head) {
@@ -63,9 +68,12 @@ function middle(values, head) {
 
 // What each value means. None: no clear answer. Ask: the visitor chooses. All of them, if the title says the opposite or the scores cannot be read
 function meanings(values, head = "", score = true) {
-  const mid = score && middle(values, head), read = { Yes: new Set(), No: new Set(), None: new Set(), Ask: new Set() }
-  const unread = AGAINST.test(spaced(head).replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, "")) || !mid && values.some(isCode)
-  for (const v of values) read[unread ? "Ask" : mid && isNumber(v) ? mid.includes(+v) ? "None" : +v > mid.at(-1) ? "Yes" : "No" : YES.test(v) ? "Yes" : isBad(v) ? "No" : NEITHER.test(v) ? "None" : "Ask"].add(v)
+  const mid = score && middle([...new Set(values.map(grade))], head), read = { Yes: new Set(), No: new Set(), None: new Set(), Ask: new Set() }
+  const byWord = v => YES.test(v) ? "Yes" : isBad(v) ? "No" : NEITHER.test(v) ? "None" : "Ask", byMark = v => mid.includes(+v) ? "None" : +v > mid.at(-1) ? "Yes" : "No"
+  // A score with words is read only if the words that the page knows, a good one and a bad one at least, say the same as the numbers
+  const told = values.filter(worded).map(v => [byWord(worded(v)[2]), v]), agree = () => !told.length || ["Yes", "No"].every(g => told.some(([word]) => word === g)) && told.every(([word, v]) => word === "Ask" || word === byMark(grade(v)))
+  const unread = AGAINST.test(spaced(head).replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, "")) || (mid ? !agree() : score ? values.some(isCode) : isAmount(values))
+  for (const v of values) read[unread ? "Ask" : mid && isNumber(grade(v)) ? byMark(grade(v)) : byWord(v)].add(v)
   return read
 }
 
@@ -74,15 +82,15 @@ function level(text, turned) {
   const very = +/\b(very|extr|compl[eè]t|total|full|tr[eè]s|at all|du tout|tout à fait)/i.test(text)
   return turned ? YES.test(text) ? very : -1 : isBad(text) ? very : HAPPY.test(text) ? -3 - very : very - 2
 }
-const inOrder = (a, b) => isNumber(b) - isNumber(a) || a - b || level(b) - level(a)
+const inOrder = (a, b) => isNumber(grade(b)) - isNumber(grade(a)) || grade(a) - grade(b) || level(b) - level(a)
 
 // "9, 10 = fixed; 7, 8 = no clear answer; 0 to 6 = not fixed". Nothing for a plain yes or no
 function readGroups(values, pick) {
   const all = [...values].sort(inOrder), group = v => pick.fixedNone.has(v) ? 1 : pick.fixedYes.has(v) ? 0 : 2
   if (!pick.fixedYes.size || all.every(v => !isNumber(v) && [YES, /^$/, NO][group(v)].test(v))) return ""
   return ["fixed", "no clear answer", "not fixed"].flatMap((name, g) => {
-    const mine = all.filter(v => group(v) === g), low = mine[0], high = mine.at(-1), run = mine.length > 2 && isNumber(high) && all.indexOf(high) - all.indexOf(low) < mine.length
-    return low ? `${run ? low + " to " + high : mine.map(v => isNumber(v) ? v : `“${v}”`).join(", ")} = ${name}` : []
+    const mine = all.filter(v => group(v) === g), low = mine[0], high = mine.at(-1), run = mine.length > 2 && isNumber(grade(high)) && all.indexOf(high) - all.indexOf(low) < mine.length
+    return low ? `${run ? grade(low) + " to " + grade(high) : mine.map(v => isNumber(v) ? v : `“${v}”`).join(", ")} = ${name}` : []
   }).join("; ")
 }
 
@@ -99,7 +107,7 @@ function guessColumns({ head, rows }) {
   const values = head.map((_, i) => valuesOf(rows, i)), size = i => values[i].length, few = i => size(i) > 0 && size(i) <= 12, used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(spaced(h)) && fits(i)); if (i >= 0) used.add(i); return i }
   // Never a number of days. A title with "target" needs a plain yes or no
-  const isTime = i => few(i) && !values[i].some(isCode) && (!/deadline|target|délai|temps/i.test(head[i]) || values[i].some(v => YES.test(v) || NO.test(v)))
+  const isTime = i => few(i) && !isAmount(values[i]) && (!/deadline|target|délai|temps/i.test(head[i]) || values[i].some(v => YES.test(v) || NO.test(v)))
   const limit = /\b([oi]n.?time|sla|late\b|temps)|breach|overdue|deadline|target|délai/i, time = take(limit, isTime), fixed = guessAnswer(head, i => few(i) && !used.has(i), (h, i) => NPS.test(h) && middle(values[i], h)?.length > 1)
   used.add(fixed); while (take(limit, size) >= 0); // "SLA (hours)" is not a type
   const named = take(/type|cat[eé]g|reason|motif|subject|sujet|topic|service|produ[ci]t/i, size)
@@ -137,9 +145,9 @@ const pulled = (open, n, mean) => (open + PULL * mean) / (n + PULL)
 
 // The lines to call: "not fixed", worst answer then worst type first. Then, if the types differ, no clear answer, worst type first. Equal lines: always the same random order
 function callList(rows, pick, { all, kinds, differ }) {
-  const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values, pick.head) ?? middle(values.filter(v => clear(v, pick.fixedNone)))
+  const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), marks = list => [...new Set(list.map(grade))], scale = middle(marks(values), pick.head) ?? middle(marks(values.filter(v => clear(v, pick.fixedNone))))
   const fixed = [...pick.fixedYes], turned = fixed.some(v => /^(no|pas )/i.test(v)) && !values.some(v => isBad(v) && !pick.fixedYes.has(v))
-  const far = f => !isNumber(f) ? level(f, turned) : scale ? Math.min(...fixed.filter(isNumber).map(v => Math.abs(v - f))) : 0 // far from the "fixed" scores, or strong words
+  const far = f => scale && isNumber(grade(f)) ? Math.min(...marks(fixed).filter(isNumber).map(v => Math.abs(v - grade(f)))) : isNumber(f) ? 0 : level(f, turned) // far from the "fixed" scores, or strong words
   const lines = shuffle(rows.flatMap((r, line) => {
     const name = r[pick.type] ?? "", f = r[pick.fixed], silent = !clear(f, pick.fixedNone); if (silent ? !name : pick.fixedYes.has(f)) return []
     if (!known.has(same(name))) known.set(same(name), { name, score: name ? all.open / all.n : -1 }) // no answer yet about this type: the average. No type: last
@@ -184,11 +192,12 @@ function timesRandom(kinds, share) {
   return found / rounds / calls / (sum(kinds, "open") / n)
 }
 
-// That test in words. PROTOCOL.md explains the 1,000
-function testedOn(kinds) {
+// That test in words, for the customers with no clear answer only. PROTOCOL.md explains the 1,000
+function testedOn(kinds, silent) {
   const n = sum(kinds, "n"); if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
   const times = timesRandom(kinds, .1), found = times < 1.05 ? "did no better than" : n < 1000 ? "found more “not fixed” than" : `found about ${times.toFixed(1)} times as many “not fixed” as`
-  return `We tested this order on half of your answers. Calling one in ten, it ${found} random calls.`
+  const calls = Math.round(silent / 10)
+  return `Only for customers with no clear answer: we tested this order on half of your answers. Calling one in ten, it ${found} random calls.` + (calls > 1 ? ` For you, one in ten of them is ${many(calls)} calls.` : "")
 }
 
 const named = list => `“${list[0].name}”` + (list.length > 2 ? ` and ${list.length - 1} others` : list.length === 2 ? ` and “${list[1].name}”` : "")
