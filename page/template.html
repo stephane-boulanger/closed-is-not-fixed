@@ -74,8 +74,9 @@ details { margin-top:30px; } summary { cursor:pointer; font-weight:650; min-heig
 .top { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:48px; align-items:center; } .top p { margin-top:14px; } .top .three { margin:0; gap:22px; font-size:15px; line-height:1.4; } .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:20px; } .sub { margin-top:44px; font-size:clamp(23px,2.6vw,30px); line-height:1.15; letter-spacing:-.015em; } .three b { display:block; font-size:clamp(40px,5vw,60px); line-height:1.05; letter-spacing:-.04em; font-weight:800; }
 .own { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:48px; margin-top:28px; align-items:start; } .drop { display:grid; place-content:center; gap:4px; margin:0; min-height:150px; padding:20px; border:2px dashed #9aa5aa; border-radius:14px; text-align:center; cursor:pointer; } .drop:hover, .drop.over { background:#e4e8e8; border-color:var(--ink); } .drop:has(:focus-visible) { outline:3px solid var(--clock); outline-offset:3px; } .drop input { position:absolute; opacity:0; width:1px; height:1px; } .drop small { font-weight:500; color:var(--soft); font-size:15px; }
 .own .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:14px; } .own .bar .main { margin:0; } #pick label { margin-top:20px; } #pick select { display:block; max-width:none; } .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; font-size:15px; } .chips label { margin:0 !important; font-weight:500; display:flex; gap:7px; align-items:center; min-height:44px; padding:0 12px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); cursor:pointer; } .chips input { width:18px; height:18px; accent-color:var(--ink); } #ownNote { margin-top:16px; } #ownList button { font:inherit; font-weight:600; min-height:44px; border:0; background:none; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:0; } #ownList .on { background:#e4e8e8; }
+#ownCalls { display:grid; gap:14px; scroll-margin-top:12px; } #ownCalls .seat { min-height:0; } #ownCalls h4 { font-size:18px; line-height:1.3; } .tell { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-top:10px; line-height:1.4; } .tell b { font-size:48px; line-height:1.05; font-weight:800; letter-spacing:-.03em; } #ownCalls strong { margin-top:14px; line-height:1.35; } #ownCalls small { margin-top:6px; } .ask { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px; } .ask label, .ask .main { margin:0; } #callsN { font:inherit; font-weight:650; color:inherit; width:96px; min-height:48px; margin-left:8px; padding:0 10px; border:1px solid #9aa5aa; border-radius:8px; background:var(--card); } #pick, #ownNote, #ownCalls, #ownVerdict, #ownList td:first-child { overflow-wrap:anywhere; } #ownTypes { margin-top:44px; } #ownTypes table { min-width:0; margin-top:12px; }
 ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; max-width:74ch; }
-@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
+@media (max-width:860px) { main { padding:24px 18px 60px; } .hero,.pair,.pair.flip { grid-template-columns:minmax(0,1fr); gap:30px; } section { margin-top:60px; } .board { padding:16px; } .wall { gap:4px; } .t i { font-size:12px; } .t .was { border-width:4px; } #map,#years,#learn { max-width:480px; } .know { justify-content:flex-start; } .know legend { flex-basis:100%; margin:0; } .row { grid-template-columns:1fr 60px; gap:10px 14px; } .row .forty { grid-column:1/-1; grid-row:2; } .two,.sum,.env,.own,.top { grid-template-columns:minmax(0,1fr); } .top { gap:18px; } .own { gap:26px; } .env { gap:26px; } .env .left { position:static; } .held { min-height:150px; align-content:start; } .fc,.axis { grid-template-columns:128px 1fr; gap:10px; font-size:13px; } .fc { height:32px; } .fc > span { white-space:normal; line-height:1.15; } .three { gap:14px; font-size:14px; line-height:1.35; } .sum { gap:36px; } .seat { min-height:0; padding:16px 18px; } .ask .main { flex:1 1 100%; } #ownTypes { margin-top:34px; } #ownTypes th, #ownTypes td { padding:8px 6px; } #room { display:flex; flex-direction:column; } #room .two { display:contents; } #room .facts { margin-bottom:10px; min-height:104px; align-content:start; } #room .ai { order:1; min-height:238px; } #room .real { order:2; min-height:196px; margin-top:12px; } #room .bar { order:3; margin:14px 0; } #room .strip { order:4; } #room .legend { order:5; } #room .bar .main { margin:0; flex:1; min-width:154px; } .strip { grid-template-columns:repeat(40,1fr); gap:2px; } .bar .main { flex:1 1 100%; } }
 @media (max-width:860px) { main { padding-top:14px; } .hero { gap:10px; } .hero > div:first-child { display:contents; } .hero h1 { font-size:min(9.6vw,64px); white-space:nowrap; } .hero #lead { margin-top:0; font-size:15.5px; line-height:1.4; } .hero .board { order:1; } .hero label[for=kind] { order:2; margin-top:12px; } .hero #kind { order:3; margin-top:-6px; } .hero .links { order:4; margin-top:4px; }
   #board { --row:clamp(18px,calc((100svh - 376px)/10),30px); padding:10px 14px 12px; } #board h3 { font-size:17px; margin-bottom:4px; } #board .scores { margin-bottom:8px; gap:8px; } #board .scores b { font-size:32px; } #board .scores span { font-size:13px; gap:6px; white-space:nowrap; } .wall { gap:3px; } .under { min-height:68px; margin-top:6px; } .under label { font-size:15.5px; } #guess { height:40px; } #verdict strong { font-size:15.5px; } #verdict small { font-size:14px; margin-top:2px; } #ask { margin-top:4px; } }
 @media (max-width:350px) { #board { --row:17px; } #board .scores { gap:4px; } #board .scores span { font-size:12px; gap:4px; } }
@@ -90,7 +91,7 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
       <p id="lead"></p>
       <label for="kind">Or see any type of request</label>
       <select id="kind" autocomplete="off"><option value="">Two types to guess first</option></select>
-      <p class="links" style="font-size:16px"><a href="#ai-residents">Watch 240 AI residents take the survey</a>, or <a href="#your-file">try your own file</a></p>
+      <p class="links" style="font-size:16px"><a href="#ai-residents">Watch 240 AI residents take the survey</a>, or <a href="#your-file">get a call list from your own file</a></p>
     </div>
     <div class="board" id="board">
       <h3 id="title"></h3>
@@ -166,8 +167,8 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
   </section>
 
   <section id="your-file">
-    <h2>Now try your own file</h2>
-    <p>Bring a CSV with one line per answered request. You need three columns: the type of request, closed on time or not, fixed or not.</p>
+    <h2>Get a call list from your own file</h2>
+    <p>Bring a CSV with one line per closed request, answered or not. It needs two columns: the type of request, and the customer’s answer. A “closed on time” column helps, but you can do without it.</p>
     <div class="own">
       <div>
         <label class="drop" id="drop"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><span>Choose a CSV file, or drop it here</span><small>It stays in this browser. Nothing is sent.</small></label>
@@ -175,21 +176,29 @@ ul.plain { padding-left:20px; margin-top:16px; } ul.plain li { margin-top:9px; m
         <p id="ownNote" aria-live="polite"></p>
         <div id="pick" hidden></div>
       </div>
-      <div class="board asked" id="ownBoard" hidden>
-        <div class="scores"><div><span><i class="key"></i>Closed on time</span><b id="ownTime"></b></div><div><span><i class="key open"></i>Not fixed, customers say</span><b id="ownOpen"></b></div></div>
+      <div id="ownCalls" hidden><h3>Who to call back first</h3>
+        <div class="seat real"><h4>1. They said “not fixed”</h4><p class="tell"><b id="saidN"></b><span id="saidText"></span></p><div class="ask" id="saidAsk"><button class="main" id="saidFile" type="button"></button></div></div>
+        <div class="seat ai" aria-live="polite"><h4 id="quietTitle"></h4><p class="tell" id="quiet"><b id="quietN"></b><span>closed requests. The answer is empty, or says something like “n/a” or “don’t know”.</span></p><p id="quietText" style="margin-top:10px"></p>
+          <div class="ask" id="quietAsk"><label>Calls you can make <input id="callsN" type="number" min="1" inputmode="numeric" autocomplete="off"></label><button class="main" id="quietFile" type="button"></button></div>
+          <strong id="madeOf"></strong><small id="testedOn"></small></div>
+      </div>
+    </div>
+    <div class="own" id="ownTypes" hidden>
+      <div><h3>What the answers say, type by type</h3><p class="soft" id="ownOrder" style="font-size:15px;margin-top:6px"></p>
+        <table><thead><tr><th>Type of request</th><th>Not fixed</th><th>Likely between</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table><p class="soft" id="ownRest" style="font-size:15px;margin-top:10px"></p></div>
+      <div class="board asked" id="ownBoard">
+        <div class="scores"><div data-timed><span><i class="key"></i>Closed on time</span><b id="ownTime"></b></div><div><span><i class="key open"></i>Not fixed, customers say</span><b id="ownOpen"></b></div></div>
         <div class="wall" id="ownWall" role="img"></div>
-        <div class="legend"><span><i class="key open"></i>Not fixed</span><span><i class="key ok"></i>Fixed</span><span><i class="corner"></i>Was closed on time</span></div>
+        <div class="legend"><span><i class="key open"></i>Not fixed</span><span><i class="key ok"></i>Fixed</span><span data-timed><i class="corner"></i>Was closed on time</span></div>
         <p class="verdict" id="ownVerdict" aria-live="polite"></p>
       </div>
     </div>
-    <div id="ownTable" hidden><h3 style="margin-top:44px">Who to call back first</h3><p class="soft" style="font-size:15px">Same method as the simple list above, but ranked on “not fixed”. Types with few answers are pulled towards the average, so the order can differ from the percentages.</p>
-      <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Type of request</th><th>Not fixed</th><th>On time, not fixed</th><th>Closed on time</th><th>Answers</th></tr></thead><tbody id="ownList"></tbody></table></div><p class="soft" id="ownMore" style="font-size:15px;margin-top:10px"></p></div>
   </section>
 
   <section>
     <h2>What this does not say</h2>
     <ul class="plain">
-      <li>People who did not answer the survey are not counted, and nothing here speaks for them. Almost all answers come from people who used the website or the app.</li>
+      <li>People who did not answer the city’s survey are not counted, and its results do not speak for them. Almost all answers come from people who used the website or the app.</li>
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
       <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once (100 in the earlier test). The survey questions are in our own words.</li>
       <li>When it played a resident, the AI was told to answer as one person, not to give the most common answer. That makes a simple rule harder to beat. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
@@ -375,47 +384,85 @@ learn()
 
 // The visitor's own file
 /*OWN*/
-{ let file, pick
+{ let file, pick, found, lists
   const names = [["type", "Type of request"], ["time", "Closed on time?"], ["fixed", "Fixed, says the customer?"]], note = t => { $("ownNote").textContent = t }
-  const off = t => { note(t); $("ownBoard").hidden = $("ownTable").hidden = true }
+  const look = (id, block) => $(id).scrollIntoView({ block, behavior: calm.matches ? "auto" : "smooth" })
+  const off = t => { note(t); $("ownCalls").hidden = $("ownTypes").hidden = true }
+  function save(name, lines) {
+    const a = el("a"); a.download = name; a.href = URL.createObjectURL(new Blob([callFile(file, lines)], { type: "text/csv" }))
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+  }
   function result(k) {
-    $("ownTime").textContent = k.tickets["11"] + k.tickets["10"] + "%"; $("ownOpen").textContent = k.tickets["10"] + k.tickets["00"] + "%"; wall($("ownWall"), tickets(k))
-    $("ownWall").setAttribute("aria-label", `100 tickets: ${k.tickets["10"] + k.tickets["00"]} not fixed, ${k.tickets["10"]} of them closed on time`)
-    $("ownVerdict").replaceChildren(el("b", k.tickets["10"]), el("strong", "of 100 were closed on time, and are still not fixed for the customer"), el("small", `${k.name}: ${many(k.n)} ${k.n === 1 ? "answer" : "answers"}.${k.few ? " That is too few to conclude." : ""}`))
-    document.querySelectorAll("#ownList tr").forEach(r => r.classList.toggle("on", r.dataset.type === k.name)) }
+    const t = k.tickets, open = t["10"] + t["00"]
+    $("ownTime").textContent = t["11"] + t["10"] + "%"; $("ownOpen").textContent = open + "%"; wall($("ownWall"), tickets(k))
+    document.querySelectorAll("[data-timed]").forEach(e => { e.hidden = !found.timed })
+    $("ownWall").setAttribute("aria-label", `100 requests: ${open} not fixed` + (found.timed ? `, ${t["10"]} of them closed on time` : ""))
+    $("ownVerdict").replaceChildren(...found.timed ? [el("b", t["10"]), el("strong", "of 100 were closed on time, and are still not fixed for the customer")] : [], el("small", `${k.name}: ${many(k.n)} ${k.n === 1 ? "answer" : "answers"}.${k.few ? " That is too few to conclude." : ""}`))
+    document.querySelectorAll("#ownList tr").forEach(r => r.classList.toggle("on", r.dataset.type === k.name))
+  }
   function count() {
-    if (names.some(([key]) => pick[key] < 0)) return off("Choose the three columns below.")
-    if (new Set(names.map(([key]) => pick[key])).size < 3) return off("Choose three different columns.")
-    if (!pick.timeYes.size || !pick.fixedYes.size) return off("Tick the values that mean “on time” and “fixed” below.")
-    const r = countFile(file.rows, pick)
-    if (!r.all) return off("No line has all three values.")
-    if (r.kinds.length > 60 && r.kinds.length > r.all.n / 5) return off(`“${file.head[pick.type]}” has ${many(r.kinds.length)} different values. Choose a column with fewer types.`)
-    note(file.from + `${many(r.all.n)} answers read.` + (r.skipped ? ` ${many(r.skipped)} lines left out: a value is missing.` : "")); $("ownBoard").hidden = $("ownTable").hidden = false
-    $("ownMore").textContent = r.kinds.length > 40 ? `The first 40 of ${r.kinds.length} types.` : ""
-    $("ownList").replaceChildren(...[r.all, ...r.kinds.slice(0, 40)].map(k => { const row = el("tr"), c = el("td"), b = el("button", k.name); row.dataset.type = k.name; b.type = "button"; b.onclick = () => { result(k); if (slim.matches) $("ownBoard").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }; c.append(b); if (k.few) c.append(el("small", "Too few answers to conclude"))
-      row.append(c, ...[pct(k.notFixed), k.tickets["10"] + "%", pct(k.onTime), many(k.n)].map(v => el("td", v))); return row }))
-    result(r.all) }
+    const used = names.map(([key]) => pick[key]).filter(i => i >= 0)
+    if (pick.type < 0 || pick.fixed < 0) return off("Choose the type of request and the customer’s answer below.")
+    if (new Set(used).size < used.length) return off("Choose different columns.")
+    if (!pick.fixedYes.size) return off("Tick the values that mean “fixed” below.")
+    found = countFile(file.rows, pick)
+    if (!found.all) return off("No line has both a type and an answer.")
+    if (found.kinds.length > 60 && found.kinds.length > found.all.n / 5) return off(`“${file.head[pick.type]}” has ${many(found.kinds.length)} different values. Choose a column with fewer types.`)
+    lists = callLists(file.rows, pick, found)
+    const left = file.rows.length - found.all.n - lists.quiet.length
+    note(`${file.from}${many(file.rows.length)} lines, ${many(found.all.n)} with a clear answer.` + (left ? ` ${many(left)} left out of the table: a value is missing.` : "")
+      + (found.timed ? "" : pick.time < 0 ? " No “on time” column found: choose it below if your file has one." : ` To add “on time”, tick the right values of “${file.head[pick.time]}” below.`))
+    $("ownCalls").hidden = $("ownTypes").hidden = false
+    const differ = typesDiffer(found.kinds); calls(differ); table(differ); result(found.all)
+  }
+  // Two lists to call: the customers who said "not fixed", then those with no clear answer, worst types first
+  function calls(differ) {
+    const { said, quiet } = lists, words = [...new Set(said.map(line => file.rows[line][pick.fixed]))].map(v => `“${v}”`), some = differ && quiet.length > 0, one = found.kinds.length === 1
+    $("saidN").textContent = many(said.length); $("saidText").textContent = !said.length ? "closed requests got a bad answer." : `closed requests got the answer ${words.length > 4 ? `${words.slice(0, 3).join(", ")} or ${words.length - 3} others` : words.join(", ").replace(/, (“[^“]*)$/, " or $1")}. Call these first.`
+    $("saidAsk").hidden = !said.length; $("saidFile").textContent = said.length === 1 ? "Download this one" : `Download these ${many(said.length)}`; $("saidFile").onclick = () => save("said-not-fixed.csv", said)
+    $("quietTitle").textContent = differ ? "2. No clear answer: worst types first" : one ? "No second list: there is only one type" : "No second list: the types do not clearly differ"
+    for (const id of ["quiet", "quietAsk", "madeOf", "testedOn"]) $(id).hidden = !some
+    $("quietText").hidden = some; $("quietText").textContent = differ ? "Every request with a type has a clear answer. Add your closed requests without one, and this page will say which to call first."
+      : one ? "Choose another column for the type." : `With ${many(found.all.n)} answers, chance alone could explain any gap between the types, so this page does not rank them. Collect more answers, or choose another column for the type.`
+    if (!some) return
+    const n = $("callsN"); let calls; $("quietN").textContent = many(quiet.length); n.max = quiet.length; n.value = Math.min(+n.value || 100, quiet.length)
+    n.oninput = () => {
+      calls = quiet.slice(0, Math.max(1, Math.round(+n.value))); $("quietFile").textContent = calls.length === 1 ? "Download the first one" : `Download the first ${many(calls.length)}`
+      $("madeOf").textContent = madeOf(calls); $("testedOn").textContent = `${testedOn(found.kinds, calls.length / quiet.length)} Customers who did not answer may differ from those who did. Inside a type, the list keeps the order of your file.`
+    }
+    n.onchange = () => { n.value = calls.length }; $("quietFile").onclick = () => save(`call-list-${calls.length}.csv`, calls.map(q => q.line)); n.oninput()
+  }
+  function table(differ) {
+    const { all, kinds } = found, list = differ ? kinds : [...kinds].sort((a, b) => a.name.localeCompare(b.name))
+    $("ownOrder").textContent = (differ ? "In the order of the calls. Types with few answers are pulled towards the average, so the order can differ from the percentages." : "In alphabetical order, because the types do not clearly differ.") + " “Likely between” should hold the real share 9 times in 10."
+    $("ownRest").textContent = list.length > 40 ? `The first 40 of ${list.length} types.` : ""
+    $("ownList").replaceChildren(...[all, ...list.slice(0, 40)].map(k => {
+      const row = el("tr"), c = el("td"), b = el("button", k.name), [low, high] = likely(k.open, k.n).map(Math.round)
+      row.dataset.type = k.name; b.type = "button"; b.onclick = () => { result(k); if (slim.matches) look("ownBoard", "center") }
+      c.append(b); if (k.few) c.append(el("small", "Few answers: wide range"))
+      row.append(c, ...[pct(k.notFixed), `${low} to ${high}%`, many(k.n)].map(v => el("td", v))); return row }))
+  }
   function chips(key) {
     const box = el("div", null, "chips"), col = pick[key], yes = pick[key + "Yes"], v = col < 0 ? [] : valuesOf(file.rows, col); if (!v.length) return box
     if (v.length > 12) { box.append(el("span", `${many(v.length)} different values: choose a column with 12 or fewer.`)); return box }
-    box.append(el("span", key === "time" ? "Means “on time”:" : "Means “fixed”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l })); return box }
+    box.append(el("span", key === "time" ? "Means “on time”:" : "Means “fixed”:"), ...v.map(x => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = yes.has(x); i.onchange = () => { i.checked ? yes.add(x) : yes.delete(x); count() }; l.append(i, x); return l })); if (key === "fixed") box.append(el("span", "Every other answer counts as “not fixed”.")); return box }
   const reset = key => { const v = pick[key] < 0 ? [] : valuesOf(file.rows, pick[key]); pick[key + "Yes"] = new Set(v.length > 12 ? [] : guessYes(v, file.head[pick[key]], key === "fixed")) }
   function form() {
     $("pick").hidden = false; $("pick").replaceChildren(...names.map(([key, text]) => {
-      const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", "Choose a column"], ...file.head.map((h, i) => [i, h || "Column " + (i + 1)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
+      const l = el("label", text), s = el("select"), wrap = el("div"); s.append(...[["-1", key === "time" ? "My file does not say" : "Choose a column"], ...file.head.map((h, i) => [i, h || "Column " + (i + 1)])].map(([v, t]) => { const o = el("option", t); o.value = v; return o })); s.value = pick[key]
       let set = key === "type" ? el("span") : chips(key); s.onchange = () => { pick[key] = +s.value; if (key !== "type") { reset(key); const fresh = chips(key); set.replaceWith(fresh); set = fresh } count() }
       l.append(s); wrap.append(l, set); return wrap })) }
   function read(text, from) {
-    file = { ...readCsv(text), from }; if (file.head.length < 3 || !file.rows.length) { $("pick").hidden = true; return off("This file does not look like a CSV with at least three columns.") }
-    pick = guessColumns(file); reset("time"); reset("fixed"); form(); count() }
-  const show = () => { if (slim.matches && !$("ownBoard").hidden) $("ownBoard").scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }) }
+    file = { ...readCsv(text), from }; if (file.head.length < 2 || !file.rows.length) { $("pick").hidden = true; return off("This file does not look like a CSV with at least two columns.") }
+    pick = guessColumns(file); reset("time"); reset("fixed"); $("callsN").value = 100; form(); count() }
+  const show = () => { if (slim.matches && !$("ownCalls").hidden) look("ownCalls", "start") }
   async function open(f) {
     if (!f) return; if (f.size > 5e7) { $("pick").hidden = true; return off("This file is larger than 50 MB. Try a shorter one.") }
     const bytes = await f.arrayBuffer(), [a, b] = new Uint8Array(bytes), wide = a === 255 && b === 254, utf = new TextDecoder(wide ? "utf-16le" : "utf-8").decode(bytes)
     read(!wide && utf.includes("\uFFFD") ? new TextDecoder("windows-1252").decode(bytes) : utf, f.name + ": "); show() }
   $("file").onchange = e => { open(e.target.files[0]); e.target.value = "" }
   const drop = $("drop"); for (const [name, on] of [["dragover", true], ["dragleave", false], ["drop", false]]) drop.addEventListener(name, e => { e.preventDefault(); drop.classList.toggle("over", on); if (name === "drop") open(e.dataTransfer.files[0]) })
-  $("sample").onclick = () => { read(sampleCsv(), "Fictional answers from a fictional parcel company. "); show() }
+  $("sample").onclick = () => { read(sampleCsv(), "Fictional parcel company: "); show() }
   $("sampleFile").href = URL.createObjectURL(new Blob([sampleCsv()], { type: "text/csv" })) }
 
 // The survey room: 240 AI residents, in the order they were drawn
