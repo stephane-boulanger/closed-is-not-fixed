@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs"
 
 const F = new Function(readFileSync("page/own.js", "utf8") + "; return { readCsv, countFile, callLists, typesDiffer, timesRandom, likely, random, shuffle }")()
-const DRAWS = 100, dice = F.random(+process.argv[2] || 311), pick = { type: 0, time: -1, timeYes: new Set(), fixed: 1, fixedYes: new Set(["yes"]) }
+const DRAWS = 100, dice = F.random(+process.argv[2] || 311), pick = { type: 0, time: -1, timeYes: new Set(), fixed: 1, fixedYes: new Set(["yes"]), fixedNone: new Set() }
 const percent = (n, of) => (100 * n / of).toFixed(1) + "%", mean = list => list.reduce((a, b) => a + b, 0) / list.length
 
 // One line per answered request, by year ending in August; a request with two different answers is left out, as in src/gap.py
@@ -24,7 +24,9 @@ const unhappy = lines => lines.filter(r => r[1] === "no").length / lines.length
 function draw(year, n, weight = 1) {
   const order = F.shuffle([...year], dice).map(r => [dice() ** (1 / (r[1] === "no" ? weight : 1)), r]).sort((a, b) => b[0] - a[0]).map(([, r]) => r)
   const shown = order.slice(0, n), hidden = order.slice(n), found = F.countFile(shown, pick), lists = F.callLists(hidden.map(r => [r[0], ""]), pick, found), calls = lists.quiet.slice(0, Math.round(hidden.length / 10)).map(q => hidden[q.line])
-  return { shown, hidden, found, offered: F.typesDiffer(found.kinds), figure: F.timesRandom(found.kinds, .1), real: unhappy(calls) / unhappy(hidden) }
+  // the same for the page's own default, 100 calls: a smaller share than the one in ten of the rule
+  const hundred = n < 1000 ? null : F.timesRandom(found.kinds, 100 / hidden.length) - unhappy(lists.quiet.slice(0, 100).map(q => hidden[q.line])) / unhappy(hidden)
+  return { shown, hidden, found, offered: F.typesDiffer(found.kinds), figure: F.timesRandom(found.kinds, .1), real: unhappy(calls) / unhappy(hidden), hundred }
 }
 
 for (const n of [200, 500, 1000]) {
@@ -34,6 +36,7 @@ for (const n of [200, 500, 1000]) {
   console.log(`\n${n} answers, ${all.length} draws`)
   console.log(`  "the types differ": ${percent(offered.length, all.length)} of the real files, ${percent(shuffled.length, all.length)} once the answers are shuffled`)
   console.log(`  figure shown: ${mean(offered.map(d => d.figure)).toFixed(2)} times on average, real ${mean(offered.map(d => d.real)).toFixed(2)}; within 0.3 of its real figure in ${percent(offered.filter(d => Math.abs(d.figure - d.real) <= .3).length, offered.length)} of the draws; by year, shown and real: ${years.map((_, y) => { const mine = all.slice(y * DRAWS, y * DRAWS + DRAWS).filter(d => d.offered); return mean(mine.map(d => d.figure)).toFixed(2) + "/" + mean(mine.map(d => d.real)).toFixed(2) }).join(", ")}`)
+  if (n === 1000) console.log(`  for 100 calls and not one in ten: within 0.3 in ${percent(offered.filter(d => Math.abs(d.hundred) <= .3).length, offered.length)} of the draws`)
   console.log(`  the list beats calling at random in ${percent(offered.filter(d => d.real > 1).length, offered.length)}`)
   console.log(`  "likely between" holds the hidden share in ${percent(ranges.filter(Boolean).length, ranges.length)} of ${ranges.length} cases`)
   for (const [name, weight] of [["twice", 2], ["half", .5]]) { const biased = years.flatMap(year => Array.from({ length: DRAWS }, () => draw(year, n, weight))).filter(d => d.offered); console.log(`  unhappy residents answer ${name} as often: shown ${mean(biased.map(d => d.figure)).toFixed(2)}, real ${mean(biased.map(d => d.real)).toFixed(2)}`) }

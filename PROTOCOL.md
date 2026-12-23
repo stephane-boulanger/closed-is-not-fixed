@@ -184,3 +184,18 @@ Done after the exam, decides nothing about it. The page now takes every closed r
 - **"Likely between", checked against a known share.** We drew the answers again, with replacement, from each whole year: the real share of each type is then known. The range holds it in 90.5 %, 89.8 % and 90.4 % of the cases. So the page says "9 times in 10".
 - **Another seed** (7, not 311) gives the same passes and failures. There, the list beat calling at random in 99.6 % of the draws with 200 answers, and in all of them with more.
 - **Evidence.** `node explore/own_file.mjs` runs the check with the stricter warning, in about 45 seconds. The first version of the warning, and the checks on the fictional files with rare types and on the known share, are not in this repository. The tests do not check the figures of this section.
+
+### Corrected after a review of this check, 2026-12-23 (the rule and every figure above stay as they are)
+- **The figure knew a little too much.** Types with the same score were called in the order of the page, and that order comes from all the answers, the hidden half included. With many rare types, this pushed the figure up. They are now called in a random order. When the answers are shuffled, the figure should be 1.00: it was 1.01 to 1.04, and it is now 0.99 to 1.01. The check above, run again (in brackets, seed 7):
+
+| Answers shown | Figure shown, average | Real, average | Within 0.3 of its real figure |
+|---|---|---|---|
+| 200 | 1.87 (1.86) | 2.01 (1.99) | 51.6 % (52.5 %) |
+| 500 | 2.03 (2.04) | 2.14 (2.14) | 75.2 % (75.2 %) |
+| 1,000 | 2.13 (2.14) | 2.18 (2.18) | 88.2 % (90.0 %) |
+
+- **So the mark on the average is missed with 200 and with 500 answers.** "The average is within 0.1 at each size", above, was true only because of this error. With 1,000 answers, both marks are still met. The decision does not change: the page gives the figure from 1,000 answers.
+- **The check covers a list of one request in ten, and nothing else.** The page opened on 100 calls, which is 2 to 4 % of the hidden residents here. For 100 calls, with 1,000 answers, the figure is within 0.3 in only 74.0 % of the draws (73.5 % with seed 7): below the mark of 8 in 10. So the page now always gives the figure for one request in ten, and says so, whatever the number of calls.
+- **"Likely between" holds less often for the first type of the list:** in 85 to 89 % of the draws, against 90 to 91 % over all the types with at least 10 answers. This type is first partly by luck.
+- **"Look at the process, not only at the calls" needed its own test.** The first version said it as soon as all the calls were of one type. On fictional files with six equal types (40 % not fixed), one good type (5 %) and 1,200 answers, that was 995 draws in 1,000, and the type was named by luck. Now every other type with at least 30 answers must differ from the first one, with the same test at 1 %. Otherwise the page names the types that may be as bad. On the same files: never in 1,000 draws. With one type at 60 % and six at 30 %: 993 draws in 1,000.
+- **Evidence.** `node explore/own_file.mjs` runs the check with these corrections, in about a minute. The figures on shuffled answers, on the first type of the list and on the fictional files come from scripts that are not in this repository.

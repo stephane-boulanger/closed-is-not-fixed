@@ -64,7 +64,7 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 
 - The city sends the survey only to people who left an e-mail address, and it only speaks for those who answered. Almost all of them used the website or the app.
 - The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.
-- The second list from your own file learns from the customers who answered. The others may be different. On Cincinnati's answers from before September 2021, this list beat calling at random in more than 99% of the draws. How many times better? That figure was steady only with 1,000 answers, so the page hides it below.
+- The second list from your own file learns from the customers who answered. The others may be different. On Cincinnati's answers from before September 2021, when the page offered this list, calling the first tenth of it beat calling at random in more than 99% of the draws. How many times better? For that first tenth, the figure was steady only with 1,000 answers, so the page hides it below. For 100 calls, a smaller share, it was not steady, so the page always speaks of one request in ten.
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
