@@ -38,7 +38,7 @@
     <div class="top"><div><h2 tabindex="-1">“On time” does not tell you if it was fixed</h2><p id="wholeText"></p></div><div class="three" id="whole" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
     <div class="pair">
       <svg id="map" role="img" aria-label="29 types of request: share closed on time, across, against share fixed, up. The same figures are in a table on the page How we tested."></svg>
-      <div><h3>Closed on time, mostly not fixed</h3><p class="soft" style="font-size:15px">Share closed on time, then share fixed</p><ol class="seven" id="seven"></ol><p id="picked" aria-live="polite"></p><p style="font-size:15px;margin-top:10px"><a href="how.html#table" target="_blank">See all 29 types in a table</a></p></div>
+      <div><h3>Closed on time, mostly not fixed</h3><p class="soft" style="font-size:15px">Share closed on time, then share fixed</p><ol class="seven" id="seven"></ol><p id="picked" aria-live="polite"></p><p style="font-size:15px;margin-top:10px"><a href="how.html#table" target="_blank" rel="opener">See all 29 types in a table</a></p></div>
     </div>
   </section>
 
@@ -91,7 +91,7 @@
       <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”.</li>
       <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once.</li>
     </ul>
-    <div class="board next"><div><h3>How we tested</h3><p id="howText"></p></div><a class="main" href="how.html" target="_blank">See the tests and their limits</a></div>
+    <div class="board next"><div><h3>How we tested</h3><p id="howText"></p></div><a class="main" href="how.html" target="_blank" rel="opener">See the tests and their limits</a></div>
     <p class="soft" style="font-size:15px;margin-top:22px">Source: City of Cincinnati, Customer Service Requests survey, October 2015 to August 2021, public domain. No address or name is used. This is an independent project: the City took no part in it.</p>
   </section>
 </main>
@@ -342,9 +342,9 @@ pick(guided[0])
     run = setInterval(() => { if (at === S.length - 1) { stop(); return seat() } at++; seat(at - 1) }, 38); seat(); look("strip") }
   const C = D.crowd, N = S.length
   numbers("right", [[D.scores.blind, `right answers out of ${N}, from the AI`], [D.scores.always, "by saying “fixed” every time"], [D.scores.simple, "by a simple rule: the most common past answer for that kind of request"]])
-  $("groupText").textContent = `As a group, the AI residents look right: ${C.fixed}% say “fixed”, against ${C["really fixed"]}% of the real ones. But they are too mild: ${C.very}% are “very” satisfied or “very” unsatisfied, against ${C["really very"]}% of the real ones. Another AI, which also read past answers, did not beat the simple rule either.`
+  $("groupText").textContent = `As a group, the AI residents look right: ${C.fixed}% say “fixed”, against ${C["really fixed"]}% of the real ones. But they are too mild: ${C.very}% are “very” satisfied or “very” unsatisfied, against ${C["really very"]}% of the real ones. The same AI, given past answers, did not beat the simple rule either.`
   seat() }
-$("howText").textContent = `We saved a forecast for each type, as a range of about ${D.held.side} points on each side. Then we opened later answers, from October 2021 to September 2022: ${D.held["ranges that held"]} of ${D.held.scored} types fell in their range. Machine learning beat a simple list, but not every year. A second AI test, on ${D.held.others} other people, lost to a simple list too.`
+$("howText").textContent = `We saved a forecast for each type, as a range of about ${D.held.side} points on each side. Then we opened later answers, from October 2021 to September 2022: ${D.held["ranges that held"]} of ${D.held.scored} types fell in their range. Machine learning beat a simple list, but not every year. Another AI test, on ${D.held.others} other people, lost to a simple list too.`
 </script>
 </body>
 </html>

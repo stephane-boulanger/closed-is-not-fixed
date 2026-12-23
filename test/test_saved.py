@@ -267,11 +267,11 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
     for sentence in (  # the short page: the AI does worse than a simple rule, with or without past answers
         "of the ${many(D.all.n)} requests with an answer were closed on time",
         "But they are too mild: ${C.very}% are “very” satisfied or “very” unsatisfied",
-        "Another AI, which also read past answers, did not beat the simple rule either.",
+        "The same AI, given past answers, did not beat the simple rule either.",
         '[D.scores.always, "by saying “fixed” every time"]',
         '${D.held["ranges that held"]} of ${D.held.scored} types fell in their range. Machine learning beat a simple list, but not every year.',
         # the visitor's file stays on the first page: the second one opens beside it
-        'href="how.html" target="_blank"',
+        'href="how.html" target="_blank" rel="opener"',
     ):
         assert sentence in first, sentence
     right = data["scores"]
