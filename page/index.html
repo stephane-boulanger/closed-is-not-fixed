@@ -386,16 +386,16 @@ learn()
 const flipOrder = (guess, real) => Array.from({ length: Math.abs(guess - real) }, (_, k) => guess > real ? guess - 1 - k : guess + k)
 
 // The visitor's own file
-const YES = /^((yes|oui)\W+)?(yes|y|true|1|oui|o|vrai|ok|[oi]n.?time|((very|extremely|completely|fully|totally) )?(fixed|resolved|solved|satisfied)|completely|tout à fait|à temps|dans les délais|réglé|résolu)$/i
+const YES = /^((yes|oui)\W+)?(yes|y|true|1|oui|o|vrai|ok|[oi]n.?time|((very|extremely|completely|fully|totally) )?(fixed|(re)?solved|satisfied)|completely|tout à fait|à temps|dans les délais|réglé|résolu)$/i
 // A plain no. Any other answer, such as 2 out of 5, only counts as "not fixed"
-const NO = /^(no|n|false|0|non|faux|(not |un|non |pas )(fixed|resolved|solved|réglé|résolu))$/i
+const NO = /^(no|n|false|0|non|faux|(not |un|non |pas )(fixed|(re)?solved|réglé|résolu))$/i
 // The opposite ("SLA breached"), or a score where low may be good ("effort", "1 = best"): the visitor chooses
-const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass|effort|difficul|\b1\W*(is )?(the )?best/i
+const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|(un|dis|in)satisf|retard|dépass|effort|difficul|\b1\W*(is )?(the )?best/i
 const BLANK = /^[#([<]*(n\.?\/?a\.?|nan|null|none|blank|unknown|(i )?don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?+|-+)[\])>!]*$/i
 // Neither yes nor no. The visitor can change it
 const NEITHER = /^(no (response|reply|opinion|comment|rating)|(not |un)(answered|rated)|not sure|prefer not to (say|answer)|skipped|pending|(un)?offered|neutr(al|e)|neither .*|pas de réponse|sans (avis|opinion)|je ne sais pas|nsp|ni .* ni .*)$/i
-// Sounds happy: "Yes, partly", "Somewhat satisfied"
-const HAPPY = /^(yes|oui)\b|^((?!\b(not?|neither|pas|non|ni)\b|n['’]t).)*\bsatisf/i
+// Sounds happy, or not bad: "Yes, partly", "Very good", "OK"
+const HAPPY = /^(yes|oui)\b|^((?!\b(not?|neither|pas|non|ni)\b|n['’]t).)*\b(satisf|happy|good|great|excel|ok)/i
 // Another title that may hold the customer's answer. "Client" alone, or "customer segment", only says who the customer is
 const MAYBE = /(customer|client)(?!.*(type|segment|name)).|survey|enquête|answer|response|réponse|rating|feedback|review|avis|\bnote\b|nps/i
 const ASKED = /your?\b|votre|vous/i, WHEN = /day|hour|time|date|code|jour|heure/i // a question to the customer; a date, a number of days or a code
@@ -430,10 +430,10 @@ function readCsv(text) {
 
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
-// The middle of a score: at least three numbers, from 1 or below, and no other value with a digit in it, such as "5 - Very satisfied".
-// A number below 0, or a gap in the upper half (99 after 5), may be a code for "no answer", so no score. One missing mark below the highest is no gap.
+// The middle of a score: at least three numbers, from 1 or below, and no other value with a digit, such as "5 - Very satisfied".
+// A number below 0, or a gap in the upper half (99 after 5), may mean "no answer": no score. One missing mark below the highest is no gap.
 // "Would you recommend us?", 0 to 10, has its own middle: 7 and 8
-const isNumber = v => isFinite(v)
+const isNumber = isFinite
 function middle(values, head) {
   const n = values.filter(isNumber).map(Number).sort((a, b) => a - b), top = n.at(-1), mid = (Math.min(1, n[0]) + top) / 2, code = n[0] < 0 || n.some((v, i) => v > mid && v - n[i - 1] > (v === top ? 1 : 2))
   if (values.some(v => !isNumber(v) && /\d/.test(v))) return null
@@ -452,12 +452,12 @@ function guessYes(values, head = "", score = true) {
 // Neither: the usual words, the middle of a score, and the words in a column of scores
 function guessNeither(values, head) { const mid = middle(values, head); return values.filter(v => NEITHER.test(v) || mid && (mid.includes(+v) || !isNumber(v))) }
 
-// How bad an answer in words is: 1 very, 0 most, -1 partly or "not very", then the happy ones, -4 "very satisfied"
-function level(text) {
+// How bad an answer in words is: 1 very, 0 most, -1 partly or "not very", then the happy ones, -4 "very satisfied". turned: "Yes" is bad, as in "Still not fixed?"
+function level(text, turned) {
   const very = text.search(/\b(very|extr|compl[eè]t|total|full|enti[rè]|strong|tr[eè]s|tout à fait)/i)
   if (/\b(at all|du tout)\b/i.test(text)) return 1
   const bad = /\b(part(ly|i[ae])|somewhat|slight|mostly|almost|plut[oô]t|peu)/i.test(text) || very > 0 && /(\bnot|n['’]t|\bpas|\bnon)\b[^,.;]*$/i.test(text.slice(0, very)) ? -1 : +(very >= 0)
-  return HAPPY.test(text) ? -3 - bad : bad
+  return !turned && HAPPY.test(text) ? -3 - bad : bad
 }
 const inOrder = (a, b) => isNumber(b) - isNumber(a) || a - b || level(b) - level(a)
 
@@ -481,12 +481,12 @@ function guessAnswer(head, fits) {
 }
 
 function guessColumns({ head, rows }) {
-  const few = head.map((_, i) => { const v = valuesOf(rows, i).length; return v >= 1 && v <= 12 }), used = new Set()
+  const size = head.map((_, i) => valuesOf(rows, i).length), few = i => size[i] > 0 && size[i] <= 12, used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(h) && fits(i)); if (i >= 0) used.add(i); return i }
-  const time = take(/on.?time|in.?time|sla|deadline|target|breach|overdue|(^|[^a-z])late(?![a-z])|délai|temps/i, i => few[i]), fixed = guessAnswer(head, i => few[i] && !used.has(i))
+  const time = take(/on.?time|in.?time|sla|deadline|target|breach|overdue|(^|[^a-z])late(?![a-z])|délai|temps/i, few), fixed = guessAnswer(head, i => few(i) && !used.has(i))
   used.add(fixed)
-  const named = take(/type|categ|catég|reason|motif|subject|sujet|topic|service|product|produit/i, i => valuesOf(rows, i).length > 0)
-  return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && valuesOf(rows, i).length > 1 && valuesOf(rows, i).length <= 60) }
+  const named = take(/type|cat[eé]g|reason|motif|subject|sujet|topic|service|produ[ci]t/i, i => size[i] > 0)
+  return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && size[i] > 1 && size[i] <= 60) }
 }
 
 const same = name => name.toLowerCase().replace(/\s+/g, " "), sum = (list, key) => list.reduce((t, x) => t + x[key], 0)
@@ -522,7 +522,8 @@ const pulled = (open, n, mean) => (open + PULL * mean) / (n + PULL)
 // Equal lines: a random order, always the same
 function callList(rows, pick, { all, kinds, differ }) {
   const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values, pick.head) ?? middle(values.filter(v => clear(v, pick)))
-  const fixed = [...pick.fixedYes].filter(isNumber), far = f => !isNumber(f) ? level(f) : scale ? Math.min(...fixed.map(v => Math.abs(v - f))) : 0 // far from the "fixed" scores, or strong words
+  const fixed = [...pick.fixedYes], turned = fixed.some(v => /^(no|pas )/i.test(v))
+  const far = f => !isNumber(f) ? level(f, turned) : scale ? Math.min(...fixed.filter(isNumber).map(v => Math.abs(v - f))) : 0 // far from the "fixed" scores, or strong words
   const lines = shuffle(rows.flatMap((r, line) => {
     const name = r[pick.type] ?? "", f = r[pick.fixed], silent = !clear(f, pick); if (silent ? !name : pick.fixedYes.has(f)) return []
     if (!known.has(same(name))) known.set(same(name), { name, score: name ? all.open / all.n : -1 }) // no answer yet about this type: the average. No type: last
@@ -553,7 +554,7 @@ function typesDiffer(kinds) {
   return (Math.cbrt(chi / free) - 1 + v) / Math.sqrt(v) > 2.326
 }
 
-// Would this order have worked? Learn it on a random half of the answers, call the same share of the other half, compare with random calls, 100 times (fewer for a large file). Equal scores in a random order: kinds is sorted with the hidden half too
+// Would this order have worked? Learn it on a random half of the answers, call the same share of the other half, compare with random calls, 100 times (fewer for a large file). Ties are shuffled, as kinds knows the hidden half
 function timesRandom(kinds, share) {
   const n = sum(kinds, "n"), half = n >> 1, calls = Math.max(1, Math.round(share * (n - half))), rounds = Math.ceil(Math.min(100, 5e6 / n)), dice = random(311)
   const answers = kinds.flatMap((k, i) => Array.from({ length: k.n }, (_, j) => [i, j < k.open])); let found = 0
@@ -595,7 +596,6 @@ function likely(open, n) {
 // The range of a type with few answers reaches the share of the worst type
 const asBad = (k, worst) => k.few && !worst.few && likely(k.open, k.n)[1] >= 100 * worst.open / worst.n
 
-// Always the same luck for the same seed
 const random = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647
 function shuffle(list, dice) { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [list[i], list[j]] = [list[j], list[i]] } return list }
 

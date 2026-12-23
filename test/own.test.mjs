@@ -161,12 +161,22 @@ test("the worst words come first, and \"not completely\" or \"not very\" is a mi
 })
 test("a happy answer that is not one of the usual words is never read as \"not fixed\" without asking, and it is called last", () => {
   for (const asked of [["Extremely satisfied", "Somewhat satisfied", "Neither satisfied nor dissatisfied", "Somewhat dissatisfied", "Extremely dissatisfied"], ["Satisfied", "Extremely satisfied with everything", "Dissatisfied"], ["Satisfied", "Very satisfied!", "Dissatisfied"],
-    ["Very satisfied", "Fairly satisfied", "Not very satisfied", "Not at all satisfied"], ["Yes", "Yes, partly", "No"]]) assert.deepEqual(guessYes(asked), [], asked.join())
-  for (const [fixed, ...rest] of [["Yes, completely", "No", "Partly"], ["Oui, tout à fait", "Non"], ["Satisfied", "Dissatisfied", "Not satisfied", "Isn’t satisfied", "No longer satisfied", "Pas satisfait", "Neither satisfied nor dissatisfied"]]) assert.deepEqual(guessYes([fixed, ...rest]), [fixed])
+    ["Very satisfied", "Fairly satisfied", "Not very satisfied", "Not at all satisfied"], ["Yes", "Yes, partly", "No"],
+    ["Very happy", "Happy", "OK", "Unhappy", "Very unhappy"], ["Excellent", "OK", "Poor"], ["Very good", "Good", "OK", "Poor", "Very poor"], ["Great", "OK", "Bad"]]) assert.deepEqual(guessYes(asked), [], asked.join())
+  for (const [fixed, ...rest] of [["Yes, completely", "No", "Partly"], ["Oui, tout à fait", "Non"], ["OK", "Not OK", "Not good", "Unhappy"], ["Satisfied", "Dissatisfied", "Not satisfied", "Isn’t satisfied", "No longer satisfied", "Pas satisfait", "Neither satisfied nor dissatisfied"]]) assert.deepEqual(guessYes([fixed, ...rest]), [fixed])
   const order = (fixed, ...worstFirst) => { // after the visitor's choice
     const rows = [...Array(5).fill(worstFirst).flat(), fixed].map(v => ["a", v]), pick = { type: 0, time: -1, fixed: 1, fixedYes: new Set([fixed]), fixedNone: new Set() }; assert.deepEqual(callList(rows, pick, countFile(rows, pick)).map(l => rows[l.line][1]), worstFirst.flatMap(v => Array(5).fill(v))) }
   order("Very satisfied", "Not at all satisfied", "Not very satisfied", "Fairly satisfied"); order("Very satisfied", "Very dissatisfied", "Fairly dissatisfied", "Fairly satisfied"); order("Très satisfait", "Pas du tout satisfait", "Peu satisfait", "Assez satisfait")
   order("Extremely satisfied", "Extremely dissatisfied", "Moderately dissatisfied", "Slightly dissatisfied", "Slightly satisfied", "Moderately satisfied"); order("Yes", "No", "Partly", "Yes, partly", "Yes, it is", "Yes, completely!")
+  order("Very happy", "Very unhappy", "Unhappy", "OK"); order("Very good", "Very poor", "Poor", "Good")
+})
+test("when \"no\" is the good answer, as in \"Still not fixed?\", a plain yes is called before a partly", () => {
+  const order = (title, good, ...worstFirst) => {
+    const file = readCsv(`type,${title}\n` + [...Array(5).fill([...worstFirst].reverse()).flat(), good].map(v => `a,"${v}"`).join("\n")), pick = { ...guessColumns(file), fixedYes: new Set([good]), fixedNone: new Set() }
+    assert.deepEqual(guessYes([good, ...worstFirst], title), []) // the page asks, the visitor chose
+    assert.deepEqual(callList(file.rows, pick, countFile(file.rows, pick)).map(l => file.rows[l.line][1]), worstFirst.flatMap(v => Array(5).fill(v))) }
+  order("Still not fixed?", "No", "Yes", "Partly"); order("Problem not solved?", "No, it is solved", "Yes, completely", "Yes", "Yes, partly"); order("Still unresolved?", "Not at all", "Yes", "Partly")
+  order("Problème non résolu ?", "Non", "Oui", "En partie"); order("Problème non réglé ?", "Pas du tout", "Oui", "En partie")
 })
 test("a longer list starts with the same lines, and equal lines do not keep the order of the file", () => {
   const { file, pick, found, list } = opened(sampleCsv()), again = callList(file.rows, pick, found), text = n => callFile(file, list.slice(0, n))
