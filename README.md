@@ -4,7 +4,7 @@
 
 The requests are about litter, potholes, missed trash and more, from October 2015 to August 2021. This project shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents. **The simple rule is hard to beat.**
 
-![Of 100 requests about litter on private property, 94 were closed on time. A visitor guesses that 60 were fixed. The residents say 29, so 31 squares flip. For missing street signs, 29 were closed on time and 84 were fixed. Then 240 AI residents answer the survey next to the real answers: 154 are right, against 174 for saying "fixed" every time. Then the real answers land inside the forecast range for 25 of 27 types of request. Last, a fictional file gives one call list. Its first 600 calls are the 478 customers who said "not fixed", then 122 of the 3,800 with no clear answer](docs/demo.gif)
+![Of 100 requests about litter on private property, 94 were closed on time. A visitor guesses that 60 were fixed. The residents say 29, so 31 squares flip. For missing street signs, 29 were closed on time and 84 were fixed. Then 240 AI residents answer the survey next to the real answers: 154 are right, against 174 for saying "fixed" every time. Then the real answers land inside the forecast range for 25 of 27 types of request. Last, a fictional file gives one call list. Its first 600 calls are the 478 customers who said "not fixed", then 122 of the 3,800 with no clear answer. Below, 100 squares: 32 were closed on time and are not fixed](docs/demo.gif)
 
 *First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, the forecast, and a call list from a fictional file.*
 
@@ -16,7 +16,7 @@ The requests are about litter, potholes, missed trash and more, from October 201
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
 - **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. The rule we wrote first said 50 answers, but there the lead comes from one type of request, bulky item pickup. After a review, we asked for a stricter test: 1,000 answers only just pass it, and 2,000 pass it clearly. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
-- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many calls you can make. You get one list made of your own lines: the customers who said "not fixed" first, then those with no clear answer, worst types first. A type with few answers is pulled towards the average. If the types do not clearly differ, the page says so and lists only the customers who said "not fixed". The file stays in the browser.
+- **A call list from your own file.** Drop a CSV of closed requests, answered or not, and say how many calls you can make. You get your answers as 100 squares, and one list made of your own lines: the customers who said "not fixed" first, then those with no clear answer, worst types first. A type with few answers is pulled towards the average. If the types do not clearly differ, the page says so and lists only the customers who said "not fixed". The file stays in the browser.
 
 ## Results
 
@@ -93,7 +93,7 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 
 - The city sends the survey only to people who left an e-mail address, and it only speaks for those who answered. Almost all of them used the website or the app.
 - The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.
-- The call list from your own file learns from the customers who answered, and the others may be different. We tried to forecast how many of them would say "not fixed", so that the calls could show a difference: the forecast failed its check, and the page does not give it ([`PROTOCOL.md`](PROTOCOL.md)).
+- The call list from your own file learns from the customers who answered; the others may be different, and a forecast of their answers failed its check ([`PROTOCOL.md`](PROTOCOL.md)).
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
