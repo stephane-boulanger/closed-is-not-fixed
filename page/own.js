@@ -4,18 +4,20 @@
 const flipOrder = (guess, real) => Array.from({ length: Math.abs(guess - real) }, (_, k) => guess > real ? guess - 1 - k : guess + k)
 
 // The visitor's own file
-const YES = /^((yes|oui)\W+)?(yes|y|true|1|oui|o|vrai|ok|[oi]n.?time|((very|extremely|completely|fully|totally) )?(fixed|(re)?solved|satisfied)|completely|tout à fait|à temps|dans les délais|réglé|résolu)$/i
-// A plain no. Any other answer, such as 2 out of 5, only counts as "not fixed"
-const NO = /^(no|n|false|0|non|faux|(not |un|non |pas )(fixed|(re)?solved|réglé|résolu))$/i
-// The opposite ("SLA breached"), or a score where low may be good ("effort", "1 = best"): the visitor chooses
+// Known answers. "Dissatisfied" is one, but the customer did not say "not fixed". Any other answer: the page asks
+const YES = /^((yes|oui)\W+)?(yes|y|true|1|oui|o|vrai|[oi]n.?time|((very|extremely|completely|fully|totally) )?(fixed|(re)?solved|satisfied)|(très |tout à fait )?satisfaite?s?|completely|tout à fait|à temps|dans les délais|réglé|résolu)$/i
+const NO = /^(no|n|false|0|non|faux|late|en retard|not at all|pas du tout|(not |un|non |pas )(fixed|(re)?solved|on.?time|réglé|résolu|à temps))$/i
+const UNHAPPY = /^((very |extremely |completely |totally )?(dis|un)satisfied|not (at all )?satisfied|(très |tout à fait )?(in|non |pas (du tout )?)satisfaite?s?)$/i
+// The opposite ("SLA breached"), or a score where low may be good ("effort", "1 = best"): the page asks
 const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|(un|dis|in)satisf|retard|dépass|effort|difficul|\b1\W*(is )?(the )?best/i
 const BLANK = /^[#([<]*(n\.?\/?a\.?|nan|null|none|blank|unknown|(i )?don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?+|-+)[\])>!]*$/i
-// Neither yes nor no. The visitor can change it
+// Neither yes nor no
 const NEITHER = /^(no (response|reply|opinion|comment|rating)|(not |un)(answered|rated)|not sure|prefer not to (say|answer)|skipped|pending|(un)?offered|neutr(al|e)|neither .*|pas de réponse|sans (avis|opinion)|je ne sais pas|nsp|ni .* ni .*)$/i
-// Sounds happy, or not bad: "Yes, partly", "Very good", "OK"
-const HAPPY = /^(yes|oui)\b|^((?!\b(not?|neither|pas|non|ni)\b|n['’]t).)*\b(satisf|happy|good|great|excel|ok)/i
+// Sounds happy, or not bad: "Yes, partly", "Very good", "OK". Called last
+const HAPPY = /^(yes|oui)\b|^((?!\b(not?|neither|pas|non|ni|peu)\b|n['’]t).)*\b(satisf|happy|good|great|excel|ok)/i
 // Another title that may hold the customer's answer. "Client" alone, or "customer segment", only says who the customer is
 const MAYBE = /(customer|client)(?!.*(type|segment|name)).|survey|enquête|answer|response|réponse|rating|feedback|review|avis|\bnote\b|nps/i
+const NPS = /nps|net.?promoter|recomm[ae]nd/i
 const ASKED = /your?\b|votre|vous/i, WHEN = /day|hour|time|date|code|jour|heure/i // a question to the customer; a date, a number of days or a code
 const FEW = 30, PULL = 20
 
@@ -55,27 +57,23 @@ const isNumber = isFinite
 function middle(values, head) {
   const n = values.filter(isNumber).map(Number).sort((a, b) => a - b), top = n.at(-1), mid = (Math.min(1, n[0]) + top) / 2, code = n[0] < 0 || n.some((v, i) => v > mid && v - n[i - 1] > (v === top ? 1 : 2))
   if (values.some(v => !isNumber(v) && /\d/.test(v))) return null
-  if (/nps|net.?promoter|recomm[ae]nd/i.test(head) && n[0] >= 0 && top > 5 && top <= 10 && n.every(v => v % 1 === 0)) return [7, 8]
+  if (NPS.test(head) && n[0] >= 0 && top > 5 && top <= 10 && n.every(v => v % 1 === 0)) return [7, 8]
   return n.length > 2 && !code ? [mid] : null
 }
 
-// The values that mean "yes": above the middle of a score, or the usual words. Next to another number, or another happy answer, the visitor is asked
-function guessYes(values, head = "", score = true) {
-  if (AGAINST.test(head.replace(/_/g, " ").replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, ""))) return []
-  const mid = score && middle(values, head)
-  if (mid) return values.filter(v => +v > mid.at(-1))
-  return values.some(v => !YES.test(v) && (+v || HAPPY.test(v))) ? [] : values.filter(v => YES.test(v))
+// What each value means: Yes, No, or None for no clear answer. Ask: the visitor chooses. That is any unusual answer, and all of them
+// under a title that says the opposite, or when the numbers cannot be read as a score
+function meanings(values, head = "", score = true) {
+  const mid = score && middle(values, head), read = { Yes: new Set(), No: new Set(), None: new Set(), Ask: new Set() }
+  const unread = AGAINST.test(head.replace(/_/g, " ").replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, "")) || !mid && values.some(v => /\d/.test(v) && !/^[01]$/.test(v))
+  for (const v of values) read[unread ? "Ask" : mid && isNumber(v) ? mid.includes(+v) ? "None" : +v > mid.at(-1) ? "Yes" : "No" : YES.test(v) ? "Yes" : NO.test(v) || UNHAPPY.test(v) ? "No" : NEITHER.test(v) ? "None" : "Ask"].add(v)
+  return read
 }
 
-// Neither: the usual words, the middle of a score, and the words in a column of scores
-function guessNeither(values, head) { const mid = middle(values, head); return values.filter(v => NEITHER.test(v) || mid && (mid.includes(+v) || !isNumber(v))) }
-
-// How bad an answer in words is: 1 very, 0 most, -1 partly or "not very", then the happy ones, -4 "very satisfied". turned: "Yes" is bad, as in "Still not fixed?"
+// How bad an answer in words is: the known ones first, 1 very bad, 0 bad. Then those the visitor chose, the happy ones last. turned: "Yes" is bad, as in "Still not fixed?"
 function level(text, turned) {
-  const very = text.search(/\b(very|extr|compl[eè]t|total|full|enti[rè]|strong|tr[eè]s|tout à fait)/i)
-  if (/\b(at all|du tout)\b/i.test(text)) return 1
-  const bad = /\b(part(ly|i[ae])|somewhat|slight|mostly|almost|plut[oô]t|peu)/i.test(text) || very > 0 && /(\bnot|n['’]t|\bpas|\bnon)\b[^,.;]*$/i.test(text.slice(0, very)) ? -1 : +(very >= 0)
-  return !turned && HAPPY.test(text) ? -3 - bad : bad
+  const very = +/\b(very|extr|compl[eè]t|total|full|tr[eè]s|at all|du tout|tout à fait)/i.test(text)
+  return turned ? YES.test(text) ? very : -1 : NO.test(text) || UNHAPPY.test(text) ? very : HAPPY.test(text) ? -3 - very : very - 2
 }
 const inOrder = (a, b) => isNumber(b) - isNumber(a) || a - b || level(b) - level(a)
 
@@ -89,11 +87,11 @@ function readGroups(values, pick) {
   }).join("; ")
 }
 
-// The customer's answer: a question to the customer that says "fixed", or the only title that fits. If two fit, the visitor chooses. "Resolution" is the company's own column
-function guessAnswer(head, fits) {
-  const all = head.flatMap((h, i) => fits(i) && /fix|solv|solu(?!ti)|régl|satisf|csat|score|happy/i.test(h) && !WHEN.test(h) ? [i] : [])
+// The customer's answer: a question to the customer that says "fixed", or the only title that fits, or else an NPS. If two fit, the visitor chooses. "Resolution" is the company's own column
+function guessAnswer(head, fits, isNps) {
+  const usual = head.flatMap((h, i) => fits(i) && /fix|solv|solu(?!ti)|régl|satisf|csat|score|happy/i.test(h) && !WHEN.test(h) ? [i] : []), all = usual.length ? usual : head.flatMap((_, i) => fits(i) && isNps(i) ? [i] : [])
   const own = all.filter(i => /fix|solv|solu|régl/i.test(head[i]) && ASKED.test(head[i])), [found = -1, two] = own.length ? own : all
-  const sure = own.length > 0 || /satisf|csat|happy/i.test(head[found]) // only the customer can say it
+  const sure = own.length > 0 || !usual.length || /satisf|csat|happy/i.test(head[found]) // only the customer can say it
   const doubt = !sure && head.some((h, i) => i !== found && fits(i) && (ASKED.test(h) || MAYBE.test(h) && !WHEN.test(h)))
   return two === undefined && !doubt ? found : -1
 }
@@ -101,7 +99,7 @@ function guessAnswer(head, fits) {
 function guessColumns({ head, rows }) {
   const size = head.map((_, i) => valuesOf(rows, i).length), few = i => size[i] > 0 && size[i] <= 12, used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(h) && fits(i)); if (i >= 0) used.add(i); return i }
-  const time = take(/on.?time|in.?time|sla|deadline|target|breach|overdue|(^|[^a-z])late(?![a-z])|délai|temps/i, few), fixed = guessAnswer(head, i => few(i) && !used.has(i))
+  const time = take(/on.?time|in.?time|sla|deadline|target|breach|overdue|(^|[^a-z])late(?![a-z])|délai|temps/i, few), fixed = guessAnswer(head, i => few(i) && !used.has(i), i => NPS.test(head[i]) && middle(valuesOf(rows, i), head[i])?.length > 1)
   used.add(fixed)
   const named = take(/type|cat[eé]g|reason|motif|subject|sujet|topic|service|produ[ci]t/i, i => size[i] > 0)
   return { time, fixed, type: named >= 0 ? named : head.findIndex((_, i) => !used.has(i) && size[i] > 1 && size[i] <= 60) }
@@ -109,21 +107,21 @@ function guessColumns({ head, rows }) {
 
 const same = name => name.toLowerCase().replace(/\s+/g, " "), sum = (list, key) => list.reduce((t, x) => t + x[key], 0)
 
-const clear = (answer, pick) => answer && !pick.fixedNone.has(answer)
+const clear = (answer, none) => answer && !none.has(answer)
 
 // The clear answers, by type ("Wi-Fi" is "WI-FI"). said: every "not fixed" is a plain no. seen: the lines for the squares, 1 for "on time" then 1 for "fixed"
 function countFile(rows, pick) {
   const all = { name: "All types", n: 0, open: 0 }, groups = new Map(), seen = [], timed = pick.time >= 0 && pick.timeYes.size > 0
   for (const r of rows) {
     const name = r[pick.type], f = r[pick.fixed], open = !pick.fixedYes.has(f)
-    if (!name || !clear(f, pick)) continue
+    if (!name || !clear(f, pick.fixedNone)) continue
     if (!groups.has(same(name))) groups.set(same(name), { name, n: 0, open: 0 })
     const mine = groups.get(same(name)); if (mine.name === mine.name.toUpperCase()) mine.name = name
     for (const g of [mine, all]) { g.n++; g.open += open }
-    if (!timed || r[pick.time]) seen.push(+(timed && pick.timeYes.has(r[pick.time])) + (open ? "0" : "1"))
+    if (!timed || clear(r[pick.time], pick.timeNone)) seen.push(+(timed && pick.timeYes.has(r[pick.time])) + (open ? "0" : "1"))
   }
   const finish = g => ({ ...g, few: g.n < FEW, score: pulled(g.open, g.n, all.open / all.n) }), kinds = [...groups.values()].map(finish).sort((a, b) => b.score - a.score)
-  const said = valuesOf(rows, pick.fixed).every(v => !clear(v, pick) || pick.fixedYes.has(v) || NO.test(v))
+  const said = valuesOf(rows, pick.fixed).every(v => !clear(v, pick.fixedNone) || pick.fixedYes.has(v) || NO.test(v))
   return { timed, said, seen, all: all.n ? finish(all) : null, kinds, differ: typesDiffer(kinds) }
 }
 
@@ -139,11 +137,11 @@ const pulled = (open, n, mean) => (open + PULL * mean) / (n + PULL)
 // The lines to call: those "not fixed", worst answer then worst type first. Then, if the types differ, those with a type and no clear answer, worst type first.
 // Equal lines: a random order, always the same
 function callList(rows, pick, { all, kinds, differ }) {
-  const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values, pick.head) ?? middle(values.filter(v => clear(v, pick)))
+  const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values, pick.head) ?? middle(values.filter(v => clear(v, pick.fixedNone)))
   const fixed = [...pick.fixedYes], turned = fixed.some(v => /^(no|pas )/i.test(v))
   const far = f => !isNumber(f) ? level(f, turned) : scale ? Math.min(...fixed.filter(isNumber).map(v => Math.abs(v - f))) : 0 // far from the "fixed" scores, or strong words
   const lines = shuffle(rows.flatMap((r, line) => {
-    const name = r[pick.type] ?? "", f = r[pick.fixed], silent = !clear(f, pick); if (silent ? !name : pick.fixedYes.has(f)) return []
+    const name = r[pick.type] ?? "", f = r[pick.fixed], silent = !clear(f, pick.fixedNone); if (silent ? !name : pick.fixedYes.has(f)) return []
     if (!known.has(same(name))) known.set(same(name), { name, score: name ? all.open / all.n : -1 }) // no answer yet about this type: the average. No type: last
     const { name: type, score } = known.get(same(name)); return [{ line, silent, type, far: silent ? 0 : far(f), score: differ ? score : 0 }]
   }), random(311)).sort((a, b) => a.silent - b.silent || b.far - a.far || b.score - a.score)
