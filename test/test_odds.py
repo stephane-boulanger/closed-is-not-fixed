@@ -154,7 +154,7 @@ def test_the_saved_result_follows_from_the_answers_and_is_the_one_in_the_protoco
     ):
         assert sentence in protocol, sentence
     assert (
-        "compared playing the resident with giving the odds: no clear difference, and both scored below the simple list"
+        "Between playing the resident and giving the odds, we found no clear difference, and both scored below the simple list."
         in (ROOT / "README.md").read_text()
     )
 

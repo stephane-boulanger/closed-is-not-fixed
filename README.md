@@ -12,9 +12,9 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 ## What it shows
 
-- **"On time" and "fixed" are two different things.** They are 33 points apart on average, over 29 types of request. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
+- **"On time" and "fixed" are two different things.** Inside one type of request, they are 33 points apart on average, over 29 types. Either one can be higher. The page starts with two types chosen for contrast. Litter on private property: 94% on time, 29% fixed. Missing street signs: 29% on time, 84% fixed.
 - **AI residents sound right, and are often wrong.** Claude Sonnet 5.6 answered the survey in place of 240 real people. Knowing only the request, it was right 154 times; saying "fixed" every time is right 174 times. One AI wrote: "They closed it in three days, but I still see litter there." The real resident said it was fixed.
-- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. With 50 answers, its lead comes from one type of request, bulky item pickup. An AI with the same answers was not tested. This is one city and one model, tested once, after the exam.
+- **With 1,000 real answers, a simple list beats an AI that saw none.** In a new test with 480 other people, the list ranked the unhappy residents better, whether the AI played the resident or gave the odds. 1,000 answers only just pass our test, and 2,000 pass it clearly. With 50 answers, its lead comes from one type of request, bulky item pickup. An AI with the same answers was not tested. One city, one model, one test, done after the exam.
 - **A forecast saved before the answers were opened.** The answers from October 2021 to September 2022 were kept aside: this is the sealed year. The real share of "not fixed" fell inside the forecast range for 25 of 27 types of request. The ranges are wide: about 14 points on each side.
 - **A call list from your own file.** Drop a CSV of closed requests, answered or not. You get two lists made of your own lines: the customers who said "not fixed", then those with no clear answer, worst types first. If the types do not clearly differ, the page says so and gives no second list. The file stays in the browser.
 
@@ -31,12 +31,20 @@ The requests are about litter, potholes, missed trash and more, from October 201
 ## How the test works
 
 1. **Learn** from requests closed between October 2015 and August 2021.
-2. **Save** the forecasts and the targets in git.
-3. **Open** the sealed year once, and report every result.
+2. **Save** the forecasts, the targets and the exam script in git: commit [`f7dc414`](../../commit/f7dc414).
+3. **Open** the sealed year once, and report every result: commit [`9c6ed5c`](../../commit/9c6ed5c).
 
-The AI residents had a separate test, on 240 requests closed from March to August 2021.
+Only 64 seconds separate these two commits: the script was ready, so opening the year took one command. The times come from my computer. They show the order, but nobody else can confirm them.
 
-[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year. For the 240 AI residents, [`residents/`](residents) holds the instructions, the 8 sheets the agents read, every answer, and a short record of each agent's run.
+[`PROTOCOL.md`](PROTOCOL.md) holds the rules, every change and every result, good or bad. [`explore/TRIED.md`](explore/TRIED.md) lists the ideas that did not help. In these two files, "rule 2" is the simple list, "the trees" are the machine learning model, and "the exam" is the sealed year.
+
+## How the AI agents were run
+
+- **240 people, 8 agents.** Each agent read one sheet of 60 residents and answered for them one by one. Four agents saw the requests only. The other four saw the same requests with past answers.
+- **480 other people, 16 agents.** Eight agents played the residents, as above. The other eight read the same sheets and gave the odds that each resident is unhappy.
+- **What an agent received.** Its instructions and its sheet: type of request, month, app or website, days to close, days allowed. Never the real answer, a request number or an address. Each session also loaded general text, such as my working instructions, an index of my private notes and lists of tools. A search found no survey result in it.
+- **The rules came first.** The rule and the instructions were saved before any answer: [`1456b8d`](../../commit/1456b8d) for the 240 people, [`8616edc`](../../commit/8616edc) and [`64a0442`](../../commit/64a0442) for the 480.
+- **What you can check.** [`residents/`](residents) holds the instructions, the sheets of the 240 people, every answer, and one short record per agent. The full logs are private, so what each agent opened is my word only.
 
 **Stack:** Python, pandas, scikit-learn, and one HTML page with no library.
 
@@ -51,7 +59,7 @@ python -m pytest -q test
 node --test test/own.test.mjs
 ```
 
-To rebuild the results shown on the page, and the page itself, from the city's file (11.6 MB), and compare them with the saved ones:
+To rebuild the results and the page from the city's file (11.6 MB), and compare them with the saved ones:
 
 ```sh
 sh src/download.sh
@@ -60,15 +68,37 @@ sh src/check.sh   # a few minutes, ends with "all identical"
 
 The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py`.
 
+<details><summary>What each script in <code>src/</code> does</summary>
+
+| Script | What it does |
+|---|---|
+| `download.sh` | Gets the city's file and checks it |
+| `prepare.py` | Cleans it, and puts the sealed year in its own file |
+| `gap.py` | Compares "closed on time" with "fixed", type by type |
+| `score.py` | Holds the methods to compare: simple rules and machine learning |
+| `measure.py` | Counts the unhappy residents found by a call list |
+| `rehearse.py` | Compares the methods on four practice periods |
+| `forecast.py` | Forecasts the share of "not fixed" for each type, with a range |
+| `exam.py` | Opens the sealed year once, or computes the result again |
+| `after.py` | Looks at earlier years, to see if the gain of machine learning is steady |
+| `personas.py` | Scores the first AI test, on 400 requests |
+| `residents.py` | Writes the sheets of the 240 people and scores the AI answers |
+| `odds.py` | Does the same for the 480 people, and computes the learning curve |
+| `page.py` | Builds `page/index.html` |
+| `check.sh` | Rebuilds the saved results and the page, and compares them |
+
+</details>
+
 ## Limits
 
 - The city sends the survey only to people who left an e-mail address, and it only speaks for those who answered. Almost all of them used the website or the app.
 - The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.
-- The second list from your own file learns from the customers who answered. The others may be different. On Cincinnati's answers from before September 2021, when the page offered this list, calling the first tenth of it beat calling at random in more than 99% of the draws. How many times better? For that first tenth, the figure was steady only with 1,000 answers, so the page hides it below. For 100 calls, a smaller share, it was not steady, so the page always speaks of one request in ten.
+- The second list from your own file learns from the customers who answered. The others may be different. The page says how much better it is than calling at random only from 1,000 answers: in our check on Cincinnati's answers, the figure was not steady with fewer.
 - "Not fixed" is the resident's view. On private property, for example, someone else may have to act.
 - The 76% and the 31% stop in August 2021. In the sealed year, 62% of the requests were closed on time, and 32% were not fixed.
 - The sealed year was only a separate file: nothing blocked access to it. No rule, model or forecast used it before the forecasts were saved, but its share of unhappy answers had been seen, quarter by quarter.
-- The 240 AI residents ran once, with one model. An [earlier test](residents/FIRST-TEST.md), on 400 other requests, also scored below the simple list. The AI was told to answer as one person, which makes a simple rule harder to beat. A third test, on 480 other requests, compared playing the resident with giving the odds: no clear difference, and both scored below the simple list (`PROMPT-ODDS.md` and the `odds-*.json` files in `residents/`). With only 10 answers to learn from, the simple list can be worse than chance.
+- Each AI test ran once, with one model. The first one, [4 agents on 400 other requests](residents/FIRST-TEST.md), also scored below the simple list. An AI resident was told to answer as one person, which makes a simple rule harder to beat.
+- Between playing the resident and giving the odds, we found no clear difference, and both scored below the simple list. With only 10 answers to learn from, the simple list can be worse than chance.
 
 ## Background
 

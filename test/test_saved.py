@@ -3,13 +3,17 @@
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from gap import MIN_ANSWERS
 from page import whole
 from residents import days
 
@@ -128,6 +132,10 @@ def test_the_readme_gives_the_saved_figures():
         data["after"]["extra, other months"],
         data["calls"]["top40"],
     )
+    enough = data["learn"]["ahead from, types drawn again too"]
+    low = {r["answers"]: r["lead, range over types"][0] for r in data["learn"]["curve"]}
+    clear = min(n for n in low if n > enough)
+    assert 0 < low[enough] < 0.005 and low[clear] > 0.015  # "only just", then "clearly"
     again = re.search(r"found the same figures: gain ([\d.]+) %", text("PROTOCOL.md"))[1]
     # what the words rest on: both met, just met, not met, safer choice, almost all, below the simple list
     assert (
@@ -143,9 +151,10 @@ def test_the_readme_gives_the_saved_figures():
         f"litter on private property, {litter} were closed on time. A visitor guesses that 60 were fixed. The residents say {litter_fixed}, so {60 - litter_fixed} squares flip. For missing street signs, {sign} were closed on time and {sign_fixed} were fixed. Then {n} AI residents",
         f'next to the real answers: {right["blind"]} are right, against {right["always"]} for saying "fixed" every time',
         f"land {in_range}. Last, a fictional file gives two call lists",
-        f"They are {whole(points)} points apart on average, over {types} types of request",
+        f"Inside one type of request, they are {whole(points)} points apart on average, over {types} types. Either one can be higher",
         f"Litter on private property: {litter}% on time, {litter_fixed}% fixed. Missing street signs: {sign}% on time, {sign_fixed}% fixed",
         f"**With {data['learn']['ahead from, types drawn again too']:,} real answers, a simple list beats an AI that saw none.** In a new test with {data['learn']['people']} other people",
+        f"{enough:,} answers only just pass our test, and {clear:,} pass it clearly",
         f"With {data['learn']['ahead from']} answers, its lead comes from one type of request, bulky item pickup",
         f'in place of {n} real people. Knowing only the request, it was right {right["blind"]} times; saying "fixed" every time is right {right["always"]} times',
         f"fell {in_range}. The ranges are wide: about {side} points on each side",
@@ -157,7 +166,7 @@ def test_the_readme_gives_the_saved_figures():
         f"**The simple list is still the safer choice.** Machine learning found {more} more unhappy residents, but almost all of that gain came from June to September",
         f"from {-min(past_years)}% fewer to {max(past_years)}% more",
         f"The {on_time}% and the {open_}% stop in August 2021. In the sealed year, {whole(sealed['on time'])}% of the requests were closed on time, and {whole(sealed['not fixed'])}% were not fixed",
-        "on 400 other requests, also scored below the simple list",
+        "on 400 other requests](residents/FIRST-TEST.md), also scored below the simple list",
         f"machine learning found {again}% more unhappy residents, against {more} here",
     ):
         assert sentence in readme, sentence
@@ -201,12 +210,17 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
         "give or take": round(luck),
     }
     assert "wrong for one person in three</h3>" in text("page/template.html")
+    assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
+    fixed_more = sum(k["fixed"] > k["onTime"] for k in data["kinds"])
+    drawn = sum(k["n"] for k in data["kinds"])
     for sentence in (
         f"The average distance is {np.mean([g for _, g in gaps]):.1f} points",
         f"If each answer counted the same, it would be {np.average([g for _, g in gaps], weights=[n for n, _ in gaps]):.1f}",
         f'said "not fixed" for {k}, and {sum(c["fixed"] == "No" for c in called)} of them really said so. {share * size:.0f} of the {size} did, so {k} people drawn at random hold {k * share:.0f} on average, give or take {luck:.0f} (95 %)',
         f"**{very[0]:.0f} % against {very[1]:.0f} %.**",
         f"{very[1] - very[0]:.0f} points too low",
+        f"In {fixed_more} of the {len(gaps)} types, the share fixed is higher than the share closed on time",
+        f"hold {drawn:,} of the {data['all']['n']:,} answers; the others have fewer than {MIN_ANSWERS} answers each",
     ):
         assert sentence in protocol, sentence
 
@@ -214,3 +228,39 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
 def test_the_ai_quote_in_the_readme_is_real():
     quote = re.search(r'One AI wrote: "(.+?)" The real resident said it was fixed\.', text("README.md"))[1]
     assert [c["fixed"] for c in survey["cards"] if c["blind"]["why"] == quote] == ["Yes"]
+
+
+def test_the_description_of_the_page_gives_the_saved_figures():
+    whole_city = shown()["all"]
+    assert (
+        f'<meta name="description" content="{whole_city["n"]:,} real survey answers from Cincinnati. '
+        f"{whole(whole_city['onTime'])}% of the requests were closed on time, "
+        f"but residents say {whole(100 - whole_city['fixed'])}% were not fixed."
+    ) in text("page/index.html")
+
+
+def test_the_readme_says_what_each_script_does():
+    scripts = {f.name for f in (ROOT / "src").iterdir() if f.suffix in (".py", ".sh")}
+    assert set(re.findall(r"^\| `(\S+)` \| \S", text("README.md"), re.M)) == scripts
+
+
+def test_the_history_shows_the_forecast_before_the_exam_and_the_rules_before_the_answers():
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    holds = lambda commit, name: git("cat-file", "-e", f"{commit}:{name}").returncode == 0
+    same = lambda commit, name: git("show", f"{commit}:{name}").stdout == text(name)
+    saved, opened, play, odds, last_rule = commits = re.findall(
+        r"\]\(\.\./\.\./commit/(\w+)\)", text("README.md")
+    )
+    if not shutil.which("git") or not all(holds(c, "PROTOCOL.md") for c in commits):
+        pytest.skip("no git history here, as in a ZIP")
+    assert (
+        same(saved, "page/forecast.json")
+        and holds(saved, "src/exam.py")
+        and not holds(saved, "page/exam.json")
+    )
+    assert same(opened, "page/exam.json") and git("rev-parse", f"{opened}~1").stdout.startswith(saved)
+    first, second = (int(git("show", "-s", "--format=%ct", c).stdout) for c in (saved, opened))
+    assert f"Only {second - first} seconds separate these two commits" in text("README.md")
+    assert same(play, "residents/PROMPT.md") and not holds(play, "page/residents.json")
+    for c in (odds, last_rule):
+        assert same(c, "residents/PROMPT-ODDS.md") and not holds(c, "residents/odds-answers.json")
