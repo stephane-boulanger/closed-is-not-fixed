@@ -16,7 +16,7 @@ from pandas import read_csv
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from gap import MIN_ANSWERS
-from page import whole
+from page import PAGES, parts, whole
 from residents import days
 
 text = lambda name: (ROOT / name).read_text()
@@ -31,21 +31,35 @@ exam, forecast, survey, given = (
 
 
 def shown():
-    """The figures inside the built page. Fails if the template or own.js changed and the page was not built again."""
-    page = text("page/index.html")
-    before, after = text("page/template.html").replace("/*OWN*/", text("page/own.js")).split("/*DATA*/null")
-    assert page.startswith(before) and page.endswith(after), "run src/page.py"
-    return json.loads(page[len(before) : -len(after)])
+    """The figures inside the two built pages. Fails if a source of a page changed and it was not built again."""
+    data = {}
+    for name in PAGES:
+        page, (before, after) = text(f"page/{name}"), parts(name).split("/*DATA*/null")
+        assert page.startswith(before) and page.endswith(after), "run src/page.py"
+        data |= json.loads(page[len(before) : -len(after)])
+    return data
 
 
 def test_the_page_is_built_from_the_saved_files():
     data = shown()
-    assert [data["exam"], data["survey"], data["after"], data["learn"]] == [
-        exam,
-        survey,
-        read("page/after.json"),
-        read("residents/odds-curve.json"),
+    learn = read("residents/odds-curve.json")
+    assert [data["exam"], data["after"], data["learn"]] == [exam, read("page/after.json"), learn]
+    assert [data["people"], data["scores"], data["held"]] == [
+        survey["people"],
+        {name: who["fixed"]["right"] for name, who in survey["who"].items()},
+        {k: exam["forecasts"][k] for k in ("ranges that held", "scored")} | {"others": learn["people"]},
     ]
+
+
+def test_every_link_between_the_two_pages_leads_somewhere():
+    pages = {name: text(f"page/{name}") for name in PAGES}
+    links = {
+        (name, *to) for name, page in pages.items() for to in re.findall(r'href="([\w.]*)(?:#([\w-]+))?"', page)
+    }
+    links |= {("how.html", "", to) for to in re.findall(r'\["#([\w-]+)", ', pages["how.html"])}
+    assert {("index.html", "how.html", ""), ("how.html", "index.html", ""), ("how.html", "", "limits")} <= links
+    for name, to, part in links:
+        assert not part or f'id="{part}"' in pages[to or name], (name, to, part)
 
 
 def test_every_type_on_the_page_matches_its_forecast_and_its_100_squares():
@@ -83,6 +97,10 @@ def test_the_exam_used_the_saved_forecasts_and_the_marks_written_before():
 def test_every_card_shows_the_answer_the_ai_gave():
     for name, rows in given.items():
         assert [r["id"] for r in rows] == list(range(1, 241)) and [c[name] for c in survey["cards"]] == rows
+    # the first page shows the AI that saw only the request
+    assert shown()["cards"] == [
+        {k: v for k, v in c.items() if k not in ("briefed", "past")} for c in survey["cards"]
+    ]
 
 
 def test_each_agent_read_only_the_facts_shown_on_the_page():
@@ -235,19 +253,28 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
         "luck": round(k * share),
         "give or take": round(luck),
     }
-    assert "wrong for one person in three</h3>" in text("page/template.html")
-    assert f"types with at least {MIN_ANSWERS} answers" in text("page/template.html")
+    first, second = text("page/template.html"), text("page/how-template.html")
+    assert "wrong for one person in three</h2>" in second and f"types with at least {MIN_ANSWERS} answers" in first
     for sentence in (  # what a visitor needs to read these figures
         "how often is the unhappy one ranked first? The AI played each resident, or gave the odds.",
         # the bad results, in view: how often "not fixed" was right, and the first rule that did not hold
         "When it said “not fixed”, it was right for ${C.rightly} of ${C.called} (chance: ${C.luck}, give or take ${C[\"give or take\"]}).",
         'We first said ${C["ahead from"]} answers were enough. That was wrong: the lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly.',
         "Each AI score: give or take 5 points.",
-        "of the ${many(D.all.n)} requests with an answer were closed on time",
+        "Good and bad results are both shown.",
     ):
-        assert sentence in text("page/template.html"), sentence
-    ai_part = text("page/template.html").split('<section id="ai-residents">')[1].split("</section>")[0]
-    assert "<details" not in ai_part and "Exact mood" not in text("page/template.html")
+        assert sentence in second, sentence
+    for sentence in (  # the short page: the AI does worse than a simple rule, with or without past answers
+        "of the ${many(D.all.n)} requests with an answer were closed on time",
+        "One by one, it is wrong for ${C.wrong} of ${N}. With past answers to read, the AI still did not beat the simple rule.",
+        '[D.scores.always, "by saying “fixed” every time"]',
+        'it held for ${D.held["ranges that held"]} of ${D.held.scored} types of request.',
+    ):
+        assert sentence in first, sentence
+    right = data["scores"]
+    assert right["blind"] < right["always"] < right["briefed"] < right["simple"]
+    ai_part = second.split('<section id="ai">')[1].split("</section>")[0]
+    assert "<details" not in ai_part and "Exact mood" not in first + second
     fixed_more = sum(k["fixed"] > k["onTime"] for k in data["kinds"])
     drawn = sum(k["n"] for k in data["kinds"])
     for sentence in (
@@ -313,8 +340,8 @@ def test_the_history_shows_the_forecast_before_the_exam_and_the_rules_before_the
         assert same(c, "residents/PROMPT-ODDS.md") and not holds(c, "residents/odds-answers.json")
 
 
-def test_the_site_is_one_file_put_online_by_hand():
+def test_the_site_is_the_two_pages_put_online_by_hand():
     flow = text(".github/workflows/pages.yml")
     assert re.search(r"^on:\n  workflow_dispatch:.*\n\n", flow, re.M)  # no other start
-    assert re.findall(r"^ +- run: (.*)", flow, re.M) == ["mkdir site && cp page/index.html site/"]
+    assert re.findall(r"^ +- run: (.*)", flow, re.M) == ["mkdir site && cp page/index.html page/how.html site/"]
     assert re.findall(r"^ +path: (.*)", flow, re.M) == ["site"]

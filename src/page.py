@@ -1,4 +1,4 @@
-"""Build the page.
+"""Build the two pages: index.html, the story and the tool, and how.html, the tests.
 
 What leaves the data folder: totals per type and per year, and 240 single requests,
 shown without request number, district, address or exact date.
@@ -40,6 +40,23 @@ NAMES = {
     "SIGN, DOWN/MISSING": "Missing street sign",
     "DEFAULT, POLICE (AND JUNK VEH)": "Junk vehicle or police request",
 }
+
+# Each page: its template, and the figures it needs
+PAGES = {
+    "index.html": ("template.html", ["all", "kinds", "crowd", "scores", "cards", "held"]),
+    "how.html": (
+        "how-template.html",
+        ["all", "kinds", "years", "crowd", "scores", "people", "points", "exam", "after", "learn"],
+    ),
+}
+
+
+def parts(name):
+    """A page, with everything but its figures."""
+    page = Path("page", PAGES[name][0]).read_text()
+    for mark, file in (("/*STYLE*/", "style.css"), ("/*SHARED*/", "shared.js"), ("/*OWN*/", "own.js")):
+        page = page.replace(mark, Path("page", file).read_text())
+    return page
 
 
 def whole(v):
@@ -95,7 +112,11 @@ def crowd(survey):
 
 
 if __name__ == "__main__":
-    d, survey = load(), json.loads(Path("page/residents.json").read_text())
+    d = load()
+    survey, exam, after, learn = (
+        json.loads(Path(f).read_text())
+        for f in ("page/residents.json", "page/exam.json", "page/after.json", "residents/odds-curve.json")
+    )
     kinds = [line(NAMES[k], k, g) for k, g in d.groupby("sr_type_desc") if len(g) >= MIN_ANSWERS]
     data = {
         "all": line("All requests", "", d),
@@ -107,16 +128,16 @@ if __name__ == "__main__":
         ],
         "points": whole(sum(abs(k["onTime"] - k["fixed"]) for k in kinds) / len(kinds)),
         "crowd": crowd(survey),
-        "survey": survey,
-        "exam": json.loads(Path("page/exam.json").read_text()),
-        "after": json.loads(Path("page/after.json").read_text()),
-        "learn": json.loads(Path("residents/odds-curve.json").read_text()),
+        "people": survey["people"],
+        "scores": {name: who["fixed"]["right"] for name, who in survey["who"].items()},
+        "cards": [{k: v for k, v in c.items() if k not in ("briefed", "past")} for c in survey["cards"]],
+        "exam": exam,
+        "held": {k: exam["forecasts"][k] for k in ("ranges that held", "scored")}
+        | {"others": learn["people"]},
+        "after": after,
+        "learn": learn,
     }
-    page = (
-        Path("page/template.html")
-        .read_text()
-        .replace("/*DATA*/null", json.dumps(data))
-        .replace("/*OWN*/", Path("page/own.js").read_text())
-    )
-    Path("page/index.html").write_text(page)
-    print(len(kinds), "types,", len(page) // 1000, "KB")
+    for name, (_, keys) in PAGES.items():
+        page = parts(name).replace("/*DATA*/null", json.dumps({k: data[k] for k in keys}))
+        Path("page", name).write_text(page)
+        print(name, len(page) // 1000, "KB")

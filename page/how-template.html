@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>How we tested: Closed is not fixed</title>
+<meta name="description" content="How we tested who can tell which city requests are not fixed: a forecast saved first, a simple list, machine learning and AI residents.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23cf4a0a'/><path d='M0 17V7a7 7 0 0 1 7-7h10z' fill='%231d5fc4'/><path d='M12 13l11 11M23 13L12 24' stroke='%23fff' stroke-width='4' stroke-linecap='round'/></svg>">
+<style>
+/*STYLE*/</style>
+</head>
+<body>
+<main class="how">
+  <a class="back" href="index.html">← Closed is not fixed</a>
+  <h1>How we tested</h1>
+  <p class="lead">Can anyone tell in advance which residents will say “not fixed”? We saved the main rules and the pass marks before we opened the answers. Good and bad results are both shown.</p>
+  <ol class="short" id="short"></ol>
+
+  <section id="sealed">
+    <h2>We wrote the forecast first. Then we opened the year.</h2>
+    <div class="env" id="env">
+      <div class="left"><p>What share of requests will residents call “not fixed”? From answers up to August 2021, we forecast each type for October 2021 to September 2022. Forecasts and pass marks were saved before we opened that year. We had only seen its share of unhappy answers, quarter by quarter.</p>
+        <button class="main" id="openYear" type="button">Open the sealed year</button>
+        <p class="held" id="held" aria-live="polite"></p></div>
+      <div><div class="legend" style="margin:0 0 14px"><span><i class="tk"></i>Forecast, not fixed</span><span><i class="rk"></i>Range (should hold 9 times in 10)</span><span><i class="dk"></i>Real answer, in the range</span><span><i class="dk miss"></i>Outside</span></div>
+        <div class="axis"><span></span><div><span style="left:0">0%</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%">100%</span></div></div><div id="fcs" role="img"></div></div>
+    </div>
+    <details><summary>See the forecasts in a table</summary><div class="scroll"><table><thead><tr><th>Type of request</th><th>Forecast</th><th>Range</th><th>Real answers: not fixed</th><th>Answers</th></tr></thead><tbody id="fcRows"></tbody></table></div></details>
+  </section>
+
+  <section id="calls">
+    <h2>Who should the city call back first?</h2>
+    <p id="callText"></p>
+    <div class="three" id="three"></div>
+    <p class="soft" id="callNote" style="margin-top:18px"></p>
+  </section>
+
+  <section id="ai">
+    <h2>AI residents: right on average, wrong for one person in three</h2>
+    <p>240 AI residents each took the place of a real person who did answer. They saw the request only: its type, its month, how it was sent and the days to close it.</p>
+    <div class="three" id="crowd"></div>
+    <p id="ruleText" style="margin-top:22px"></p>
+    <div class="pair flip">
+      <div><h3 class="sub" style="margin-top:0" id="learnTitle"></h3><p id="learnText" style="margin-top:12px"></p><p class="soft" id="learnNote" style="margin-top:12px;font-size:15px"></p></div>
+      <svg id="learn" role="img"></svg>
+    </div>
+  </section>
+
+  <section id="types">
+    <h2>“On time” and “fixed”, by type</h2>
+    <p id="pointsText"></p>
+    <div class="pair flip">
+      <div><h3 id="yearsTitle"></h3><p class="soft" id="yearsText" style="margin-top:10px"></p></div>
+      <svg id="years" role="img"></svg>
+    </div>
+    <details><summary>See every type in a table</summary><div class="scroll"><table><thead><tr><th>Type of request</th><th>Answers</th><th>Closed on time</th><th>Fixed, residents say</th><th>Typical days to close</th><th>Days allowed</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+  </section>
+
+  <section id="limits">
+    <h2>What this does not say</h2>
+    <ul class="plain">
+      <li>The city’s results do not speak for the people who did not answer. Almost all answers come from people who used the website or the app.</li>
+      <li>“Not fixed” is what the resident says. The city may have done its part and still get a “no”: on private property, for example, someone else may have to act.</li>
+      <li>The AI wrote the reasons in quotes, not the residents. Each AI agent (Claude Sonnet 5.6) answered for 60 people in a row, once. The survey questions are in our own words.</li>
+      <li>When it played a resident, the AI was told to answer as one person, not to give the most common answer. That makes a simple rule harder to beat. As a crowd, the simple rule is further from the real picture than the AI with past answers.</li>
+      <li>The call list was tested on people who answered the survey. On the closing day, the city cannot know who will answer.</li>
+      <li>The city may have closed some requests again after the survey. The file keeps one closing date only.</li>
+      <li>The first page, and the types on this one, use requests closed from October 2015 to August 2021. The sealed year is October 2021 to September 2022. It was opened once.</li>
+    </ul>
+    <p style="margin-top:22px">The full protocol, every change and every answer are in the repository, in PROTOCOL.md and in the folder residents.</p>
+    <p class="soft" style="font-size:15px;margin-top:22px">Source: City of Cincinnati, Customer Service Requests survey, public domain. No address or name is used. This is an independent project: the City took no part in it.</p>
+  </section>
+</main>
+<script>
+/*SHARED*/function many(n) { return n.toLocaleString("en-US") }
+
+// The sealed year: ranges first, real answers on demand
+{ const X = D.exam, F = X.forecasts, T = F.types.filter(t => t.scored).sort((a, b) => b.forecast - a.forecast), good = t => t.real >= t.low && t.real <= t.high, C = X["who to call"]
+  $("fcs").append(...T.map((t, i) => { const r = el("div", null, "fc"), rail = el("div", null, "rail"), g = el("i", null, "rng"), k = el("i", null, "tick"), d = el("i", null, "dot" + (good(t) ? "" : " miss"))
+    g.style.left = t.low + "%"; g.style.width = t.high - t.low + "%"; k.style.left = t.forecast + "%"; d.style.left = t.real + "%"; d.style.setProperty("--i", i); rail.append(g, k, d); r.append(el("span", t.name), rail); return r }))
+  const say = "Forecast and range of “not fixed” for " + T.length + " types of request. "; $("fcs").setAttribute("aria-label", say + "The real answers are still closed.")
+  $("fcRows").append(...F.types.map(t => { const r = el("tr"); r.append(...[t.name, pct(t.forecast), `${Math.round(t.low)} to ${pct(t.high)}`, t.scored ? pct(t.real) : "too few answers", t.got].map(v => el("td", v))); return r }))
+  $("held").append(el("small", "The real answers are hidden.", "soft"))
+  let opened = false, wait
+  $("openYear").onclick = () => {
+    opened = !opened; clearTimeout(wait); $("env").classList.toggle("opened", opened); $("openYear").textContent = opened ? "Close it again" : "Open the sealed year"
+    const end = () => $("held").replaceChildren(...opened ? [el("b", F["ranges that held"]), el("strong", `of ${T.length} types landed inside their range`), el("small", `${F["forecast passes"] ? "Both pass marks were met" : "The pass marks were not both met"}: at least 80% of the ranges hold, and at most half the error of the city average (${Math.round(F["mean error"])} points against ${Math.round(F["mean error, city average"])}).`, "soft")] : [el("small", "The real answers are hidden again.", "soft")])
+    $("held").replaceChildren(); $("fcs").setAttribute("aria-label", say + (opened ? `${F["ranges that held"]} real answers fell inside their range.` : "The real answers are closed."))
+    if (opened && !calm.matches) wait = setTimeout(end, T.length * 52 + 380); else end()
+    if (slim.matches && opened) glide($("openYear")) }
+  const past = Object.entries(D.after["gain %"]).filter(([k]) => /^\d/.test(k)).map(([, v]) => v), f = C.found, best = Math.round(f.trees["10%"]), list = Math.round(f.rule["10%"])
+  $("callText").textContent = `In the sealed year, ${many(C.unhappy)} of ${many(C.requests)} answers were unhappy. Say the city can call one in ten: ${C.calls} calls. How many reach an unhappy resident?`
+  numbers("three", [[Math.round(C.chance), "Calls at random"], [list, "A simple list: worst request types first"], [best, "Machine learning, 12 facts per request"]])
+  $("callNote").textContent = `The simple list does most of the work. Machine learning found ${pct(100 * C["trees find more by"])} more (likely range: ${Math.round(100 * C.range[0])} to ${pct(100 * C.range[1])}), just above the 10% bar set in advance. But ${Math.round(D.after["extra, June to September"])} of the ${best - list} extra people came from June to September, and the gain in earlier years ran from ${-Math.min(...past)}% fewer to ${Math.max(...past)}% more. That is not steady enough to rely on.` }
+
+{ const F = D.exam.forecasts, C = D.crowd, R = D.scores
+  $("short").append(...[["#sealed", `The forecast held for ${F["ranges that held"]} of ${F.scored} types of request.`], ["#calls", "Machine learning beat a simple list, but not every year."], ["#ai", "The AI residents lost to a simple rule."], ["#limits", "What this does not say."]].map(([to, text]) => { const l = el("li"), a = el("a", text); a.href = to; l.append(a); return l }))
+  const N = D.people
+  numbers("crowd", [[C.fixed + "%", `of the AI residents say “fixed”. Real residents: ${C["really fixed"]}%.`], [C.wrong, `of ${N} are wrong about their person: ${C["one way"]} one way, ${C["the other"]} the other. The mistakes cancel out.`], [C.very + "%", `are “very” satisfied or “very” unsatisfied. Real residents: ${C["really very"]}%. The AI is too mild.`]])
+  $("ruleText").replaceChildren(`This AI was right for ${R.blind} of ${N} people. When it said “not fixed”, it was right for ${C.rightly} of ${C.called} (chance: ${C.luck}, give or take ${C["give or take"]}). Saying “fixed” every time: ${R.always}. AI with past answers: ${R.briefed}. `, el("b", `A simple rule, the most common past answer for that kind of request: ${R.simple}.`))
+  $("pointsText").textContent = `Inside one type, “on time” and “fixed” are ${D.points} points apart on average, up or down. On average too, requests closed on time are not called fixed more often than late ones of the same type.` }
+
+// One service over the years
+function years() {
+  const m = $("years"), s = slim.matches, Y = v => 226 - v * 2.1, X = i => 44 + i * (s ? 50 : 82), L = D.years, last = L.length - 1, a = L[0], b = L[last]
+  m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${s ? 354 : 520} 262`)
+  for (const v of [0, 50, 100]) m.append(svg("line", { x1: 44, x2: X(last), y1: Y(v), y2: Y(v), stroke: "#d3d8d8" }), svg("text", { x: 36, y: Y(v) + 5, "text-anchor": "end" }, v + "%"))
+  for (const [key, colour, name] of [["onTime", "#1d5fc4", "on time"], ["fixed", "#17202b", "fixed"]]) {
+    m.append(svg("polyline", { points: L.map((y, i) => `${X(i)},${Y(y[key])}`).join(" "), fill: "none", stroke: colour, "stroke-width": 3 }), svg("circle", { cx: X(last), cy: Y(b[key]), r: 5.5, fill: colour }))
+    m.append(svg("text", { x: X(last) + 13, y: Y(b[key]) + 1, class: "name" }, pct(b[key])), svg("text", { x: X(last) + 13, y: Y(b[key]) + 18 }, name)) }
+  L.forEach((y, i) => m.append(svg("text", { x: X(i), y: Y(0) + 24, "text-anchor": "middle" }, y.year)))
+  $("yearsTitle").textContent = `Bulky item pickup: from ${pct(a.onTime)} on time to ${pct(b.onTime)}`
+  $("yearsText").textContent = `The city started to miss its own dates. The answers did not move: ${pct(a.fixed)} of residents said “fixed” in ${a.year}, and ${pct(b.fixed)} in ${b.year} (January to August).`
+  m.setAttribute("aria-label", `Bulky item pickup. Closed on time: ${L.map(y => `${y.year} ${pct(y.onTime)}`).join(", ")}. Fixed: ${L.map(y => `${y.year} ${pct(y.fixed)}`).join(", ")}.`)
+}
+years()
+
+$("rows").append(...D.kinds.map(k => { const r = el("tr"), c = el("td", k.name); c.append(el("small", k.city)); r.append(c, ...[many(k.n), pct(k.onTime), pct(k.fixed), k.days, k.plan].map(v => el("td", v))); return r }))
+
+// How many real answers does the simple list need to pass the AI? Its average, with the middle 8 starts out of 10
+function learn() {
+  const m = $("learn"), s = slim.matches, C = D.learn, W = s ? 300 : 500, X = n => 40 + Math.log10(n / 10) / Math.log10(300) * W, Y = v => 292 - (100 * v - 38) * 6.2, end = X(3000), played = C["AI plays the resident"], odds = C["AI gives the odds"], from = C["ahead from, types drawn again too"], at = C.curve.find(r => r.answers === from)
+  m.replaceChildren(); m.setAttribute("viewBox", `0 0 ${W + 52} 344`)
+  for (const v of [40, 50, 60, 70, 80]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v / 100), y2: Y(v / 100), stroke: "#d3d8d8" }), svg("text", { x: 32, y: Y(v / 100) + 5, "text-anchor": "end" }, v))
+  for (const n of [10, 50, 200, 1000, 3000]) m.append(svg("text", { x: X(n), y: 312, "text-anchor": "middle" }, many(n)))
+  m.append(svg("text", { x: 0, y: 12, class: "name" }, "↑ Unhappy resident ranked first, out of 100 pairs"), svg("text", { x: end, y: 338, "text-anchor": "end", class: "name" }, "Real answers collected →"))
+  m.append(svg("path", { d: "M" + [...C.curve.map(r => [r.answers, r.band[1]]), ...C.curve.map(r => [r.answers, r.band[0]]).reverse()].map(([n, v]) => `${X(n)} ${Y(v)}`).join("L") + "Z", fill: "#17202b", opacity: .12 }))
+  for (const [v, name] of [[odds, "AI gives the odds"], [played, "AI plays the resident"]]) m.append(svg("line", { x1: 40, x2: end, y1: Y(v), y2: Y(v), stroke: "#6d7a86", "stroke-width": 2.5 }), svg("text", { x: end, y: Y(v) - 7, "text-anchor": "end", class: "name" }, `${name}: ${Math.round(100 * v)}`))
+  m.append(svg("text", { x: end, y: Y(.5) + 18, "text-anchor": "end" }, "Chance: 50"), svg("polyline", { points: C.curve.map(r => `${X(r.answers)},${Y(r.auc)}`).join(" "), fill: "none", stroke: "#17202b", "stroke-width": 3 }))
+  m.append(svg("text", { x: end, y: Y(C.curve.at(-1).band[1]) - 9, "text-anchor": "end", class: "name" }, `Simple list: ${Math.round(100 * C.curve.at(-1).auc)}`), svg("circle", { cx: X(from), cy: Y(at.auc), r: 6, fill: "#17202b" }), svg("text", { x: X(from), y: Y(at.auc) + 40, "text-anchor": "middle", class: "name" }, `${many(from)} answers: ${Math.round(100 * at.auc)}`))
+  m.setAttribute("aria-label", `Unhappy resident ranked first, out of 100 pairs, a tie counts as half. AI plays the resident: ${Math.round(100 * played)}. AI gives the odds: ${Math.round(100 * odds)}. Simple list: ${C.curve.map(r => `${Math.round(100 * r.auc)} with ${many(r.answers)} real answers`).join(", ")}.`)
+  $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
+  $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
+  const next = C.curve.find(r => r.answers > from).answers
+  $("learnNote").textContent = `We first said ${C["ahead from"]} answers were enough. That was wrong: the lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly. The band holds 8 starting dates out of 10. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
+}
+learn()
+
+slim.addEventListener("change", () => { years(); learn() })
+</script>
+</body>
+</html>
