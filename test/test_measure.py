@@ -68,13 +68,13 @@ def test_the_wall_always_has_100_tickets_that_match_its_scores():
         assert t["11"] + t["10"] == whole(100 * d.on_time.mean()) and t["10"] + t["00"] == whole(100 * (1 - d.fixed.mean()))
 
 
-def test_page_carries_no_request_number_district_or_date():
+def test_page_and_evidence_carry_no_request_number_district_date_or_private_path():
     import re
     from pathlib import Path
-    page = Path("page/index.html").read_text()
-    assert not re.search(r"SR\d{6,}", page) and not re.search(r"20\d\d-\d\d-\d\d", page)
-    places = {"WESTWOOD", "PRICE HILL", "HYDE PARK", "NORTHSIDE", "COLLEGE HILL"}
-    assert not [p for p in places if p in page.upper()]
+    private = re.compile(r"SR\d{6}|20\d\d-\d\d-\d\d|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d|/(Users|home|private)/|"
+                         "WESTWOOD|PRICE HILL|HYDE PARK|NORTHSIDE|COLLEGE HILL", re.I)
+    files = [f for folder in ("page", "residents") for f in Path(folder).rglob("*") if f.suffix in {".html", ".js", ".json", ".md", ".txt", ".csv"}]
+    assert len(files) > 15 and not [(str(f), m[0]) for f in files if (m := private.search(f.read_text()))]
 
 
 def test_survey_figures_match_the_cards():
