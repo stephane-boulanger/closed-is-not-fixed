@@ -28,11 +28,15 @@ def answers():
                     sent=np.where(d.user_id == "MOBILE", "city app", "city website")).dropna(subset=["kind"])
 
 
+def draw_people(d, used, size, seed):
+    """Requests closed from March to August 2021, none of them used before."""
+    pool = d[(d.date_closed >= WINDOW[0]) & (d.date_closed < WINDOW[1]) & ~d.sr_number.isin(used)].sort_values("sr_number")
+    return pool.sample(size, random_state=seed).reset_index(drop=True).assign(id=range(1, size + 1))
+
+
 def people(d):
-    """240 requests closed from March to August 2021, none of them used in the first AI test."""
-    seen = first_ai_test(pd.read_csv("data/work/learn.csv", dtype=str)).sr_number
-    pool = d[(d.date_closed >= WINDOW[0]) & (d.date_closed < WINDOW[1]) & ~d.sr_number.isin(seen)].sort_values("sr_number")
-    return pool.sample(PEOPLE, random_state=SEED).reset_index(drop=True).assign(id=range(1, PEOPLE + 1))
+    """240 requests, none of them used in the first AI test."""
+    return draw_people(d, first_ai_test(pd.read_csv("data/work/learn.csv", dtype=str)).sr_number, PEOPLE, SEED)
 
 
 def past(d):
@@ -45,6 +49,11 @@ def days(n):
     return "the same day" if n <= 0 else "after 1 day" if n == 1 else f"after {n} days"
 
 
+def line(r):
+    """All that an AI resident knows about one request."""
+    return f"{r.id}. {r.kind}. Sent in {r.month} from the {r.sent}. Closed {days(r.days)}; the city allowed {r.plan}."
+
+
 if __name__ == "__main__":
     d = answers()
     who, (yes, mood) = people(d), past(d)
@@ -53,7 +62,7 @@ if __name__ == "__main__":
             for k in range(4):
                 lines = []
                 for r in who.iloc[k * 60:k * 60 + 60].itertuples():
-                    s = f"{r.id}. {r.kind}. Sent in {r.month} from the {r.sent}. Closed {days(r.days)}; the city allowed {r.plan}."
+                    s = line(r)
                     if name == "briefed":
                         s += f" Past answers, same kind: {100 * yes.yes[r.kind]:.0f}% said resolved; " + ", ".join(f"{100 * mood.loc[r.kind, v]:.0f}% {v.lower()}" for v in LEVELS) + "."
                     lines.append(s)

@@ -1,6 +1,8 @@
 """A small fictional survey with a trap: every answer changes on the day the past must stop."""
 import json
+import re
 import runpy
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,6 +16,7 @@ sys.path.insert(0, str(SRC))
 import exam
 import forecast
 import gap
+import odds
 import residents
 from score import facts
 from test_measure import raw
@@ -21,8 +24,8 @@ from test_measure import raw
 
 @pytest.fixture
 def city(tmp_path, monkeypatch):
-    """Four requests a day, 2015 to 2022. Residents say yes until 29 January 2021, and no from then on."""
-    day = pd.date_range("2015-10-01", "2022-09-30").repeat(4)
+    """Seven requests a day, 2015 to 2022. Residents say yes until 29 January 2021, and no from then on."""
+    day = pd.date_range("2015-10-01", "2022-09-30").repeat(7)
     before = day < "2021-01-30"
     d = pd.DataFrame([raw()]).loc[[0] * len(day)].assign(sr_number=[f"T{i}" for i in range(len(day))], sr_type_desc="POTHOLE, REPAIR", date_created=day.strftime("%Y-%m-%d"),
         date_closed=day.strftime("%Y-%m-%d"), planned_end_date=day.strftime("%Y-%m-%d"), csr_svy_rslvd=np.where(before, "Yes", "No"),
@@ -59,6 +62,31 @@ def test_the_briefing_holds_no_answer_from_the_tested_months(city):
     who = residents.people(d)
     assert len(who) == 240 and not who.sr_number.isin(first).any()
     assert residents.PAST_END < residents.WINDOW[0] <= who.date_closed.min()
+
+
+def test_the_fair_test_loads_nothing_closed_after_august_2021_and_draws_only_new_people(city):
+    d = residents.answers()
+    assert city.date_closed.max() > "2021-08-31" and d.date_closed.max() == "2021-08-31"
+    used = pd.concat([residents.first_ai_test(pd.read_csv("data/work/learn.csv", dtype=str)).sr_number, residents.people(d).sr_number])
+    who = odds.new_people(d)
+    assert len(used) == 640 and who.sr_number.nunique() == len(who) == 480 and not who.sr_number.isin(used).any()
+    assert who.date_closed.between("2021-03-01", "2021-08-31").all()
+
+
+def test_both_versions_get_the_same_facts_and_no_answer(city, monkeypatch):
+    prompts = {"A": "residents/PROMPT.md", "B": "residents/PROMPT-ODDS.md"}
+    for prompt in prompts.values():
+        shutil.copy(SRC.parent / prompt, prompt)
+    monkeypatch.setattr(sys, "argv", ["odds.py", "sheets", "out"])
+    runpy.run_path(str(SRC / "odds.py"), run_name="__main__")
+    out = {str(f.relative_to("out")): f.read_text() for f in Path("out").rglob("*") if f.is_file()}
+    assert len(out) == 32
+    for version, prompt in prompts.items():
+        assert all(out[f"{version}-{k}/INSTRUCTIONS.md"] == Path(prompt).read_text() for k in range(1, 9))
+        lines = [s for k in range(1, 9) for s in out[f"{version}-{k}/sheet.txt"].splitlines()]
+        for i, s in enumerate(lines, 1):
+            assert re.fullmatch(rf"{i}\. Pothole\. Sent in [A-Z][a-z]+ from the city app\. Closed the same day; the city allowed 0\.", s), s
+        assert [out[f"{version}-{k}/sheet.txt"].count("\n") for k in range(1, 9)] == [60] * 8
 
 
 def test_the_simple_rule_does_not_know_the_real_answers(city, monkeypatch):
