@@ -4,7 +4,7 @@
 
 The requests are about litter, potholes, missed trash and more, from October 2015 to August 2021. This project shows the gap, then tests who can predict it: a simple rule, machine learning, or AI agents that play the residents. **The simple rule is hard to beat.**
 
-![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. Last, a fictional file gives a call list, and a second guess ends on 100 squares: 32 were closed on time and are not fixed](docs/demo.gif)
+![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. Last, a fictional file gives a call list, and one more guess ends on 100 squares: 32 were closed on time and are not fixed](docs/demo.gif)
 
 *First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, the forecast, and a call list from a fictional file, with a guess of its own.*
 
