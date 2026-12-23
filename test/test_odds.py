@@ -1,0 +1,72 @@
+"""The fair AI test: the rule on fictional answers, then the saved result against the saved answers and PROTOCOL.md. No data needed."""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from odds import auc, decide, rounded, score
+
+read = lambda name: json.loads((ROOT / "residents" / name).read_text())
+sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
+
+
+def test_a_pair_with_equal_scores_counts_for_half():
+    assert auc(np.array([0, 1, 1, 2]), np.array([False, True, False, True])) == .875
+
+
+def test_a_win_needs_the_lead_and_both_intervals():
+    clear, unclear = (.01, .2), (-.01, .2)
+    assert decide(.05, clear, clear) == "B" and decide(-.05, (-.2, -.01), (-.2, -.01)) == "A"
+    for case in [(.0499, clear, clear), (.1, unclear, clear), (.1, clear, unclear), (-.0499, (-.2, -.01), (-.2, -.01)), (-.1, (-.2, -.01), (-.2, .01))]:
+        assert decide(*case) == "no clear difference", case
+
+
+def fictional(sizes, knows_a=(), knows_b=()):
+    """Types a, b, c... One resident in two is unhappy. A version is right inside the types it knows, and says the same for everybody elsewhere."""
+    rows = [{"kind": k, "overall": ["Satisfied", "Very Unsatisfied"][i % 2], "fixed": ["Yes", "No"][i % 2], "past fixed": .9, "past unhappy": .1} for k, n in zip("abcdefgh", sizes) for i in range(n)]
+    a = [{"overall": r["overall"] if r["kind"] in knows_a else "Satisfied", "fixed": r["fixed"] if r["kind"] in knows_a else "Yes"} for r in rows]
+    b = [{"chance": 90 if r["kind"] in knows_b and r["fixed"] == "No" else 20, "fixed": r["fixed"] if r["kind"] in knows_b else "Yes"} for r in rows]
+    return score(rows, {"A": a, "B": b})
+
+
+def test_the_better_version_wins_whichever_it_is():
+    b, a = fictional([20] * 8, knows_b="abcdefgh"), fictional([20] * 8, knows_a="abcdefgh")
+    assert (b["winner"], b["B minus A"]["value"], b["resolved"]["right"]) == ("B", .5, {"A": 80, "B": 160, "most common past answer": 80, "always Yes": 80})
+    assert (a["winner"], a["B minus A"]["value"], a["auc"]["simple list"]["value"]) == ("A", -.5, .5)
+    assert b["resolved"]["B minus A, range in points"][0] > 0 > a["resolved"]["B minus A, range in points"][1]
+
+
+def test_one_big_type_is_not_enough_to_win():
+    s = fictional([100] + [10] * 7, knows_b="a")
+    assert s["B minus A"]["value"] > .2 and s["B minus A"]["range over residents"][0] > .05
+    assert s["B minus A"]["range over types"][0] == 0 and s["winner"] == "no clear difference"
+
+
+def test_the_saved_result_follows_from_the_answers_and_is_the_one_in_the_protocol():
+    s, given, run, protocol = read("odds-score.json"), read("odds-answers.json"), read("odds-run.json"), (ROOT / "PROTOCOL.md").read_text()
+    rows = s.pop("people")
+    assert rounded(score(rows, given)) == s
+    # the residents are the ones drawn before any answer, and each agent's line in the record matches what it read and wrote
+    sheets = ["".join(r["line"] + "\n" for r in rows[i:i + 60]) for i in range(0, 480, 60)]
+    assert f"have the SHA-256 `{sha(''.join(sheets))}`" in protocol and all(r["line"].split(". ")[1] == r["kind"] for r in rows)
+    assert run["prompt sha256"] == {"A": sha((ROOT / "residents/PROMPT.md").read_text()), "B": sha((ROOT / "residents/PROMPT-ODDS.md").read_text())}
+    assert [a["agent"] for a in run["agents"]] == [f"{v}-{k}" for v in "AB" for k in range(1, 9)]
+    for a in run["agents"]:
+        k = int(a["agent"][2])
+        mine = given[a["agent"][0]][60 * k - 60:60 * k]
+        assert [r["id"] for r in mine] == list(range(60 * k - 59, 60 * k + 1)) and a["residents"] == f"{60 * k - 59} to {60 * k}"
+        assert (sha(sheets[k - 1]), sha(json.dumps(mine))) == (a["sheet sha256"], a["answers sha256"])
+    n, gap, right, (low, high) = {k: v["value"] for k, v in s["auc"].items()}, s["B minus A"], s["resolved"]["right"], s["resolved"]["B minus A, range in points"]
+    span = lambda r: f"{r[0]:.3f} to {r[1]:.3f}"
+    assert s["winner"] == "no clear difference" and "**We found no clear difference between playing the resident and giving the odds.**" in protocol
+    for sentence in (
+        f"B is {gap['value']:.3f} ahead of A (AUC {n['B']:.3f} against {n['A']:.3f})",
+        f"{span(gap['range over residents'])} over the residents, {span(gap['range over types'])} over the {s['types']} types",
+        f"B {span(s['auc']['B']['range'])}, A {span(s['auc']['A']['range'])}. The simple list: {n['simple list']:.3f} ({span(s['auc']['simple list']['range'])}). {s['unhappy']} of the 480 residents are unhappy",
+        f"A {right['A']}, B {right['B']}, the most common past answer of the type {right['most common past answer']}, \"Yes\" every time {right['always Yes']}. B minus A: 95 % interval {low:.1f} to {high:.1f} points",
+    ):
+        assert sentence in protocol, sentence

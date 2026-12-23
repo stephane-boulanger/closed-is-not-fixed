@@ -13,6 +13,7 @@ python src/forecast.py freeze > /dev/null
 python src/exam.py check > /dev/null
 python src/residents.py sheets residents/sheets > /dev/null
 python src/residents.py score > /dev/null
+python src/odds.py score > /dev/null
 python src/personas.py > /dev/null
 python src/after.py > /dev/null
 python src/page.py

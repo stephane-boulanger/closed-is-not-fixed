@@ -1,0 +1,34 @@
+{
+ "about": [
+  "One line per AI agent of the fair test in PROTOCOL.md, made from the saved log of each session. The logs are private and stay out of this repository.",
+  "A plays the resident (PROMPT.md). B gives the odds (PROMPT-ODDS.md). A-1 and B-1 read the same sheet, and so on.",
+  "Each agent received the task below, opened its instructions and its sheet, and gave its 60 answers in one reply. It opened no other file and used no other tool. No answer was thrown away.",
+  "Apart from its two files, its task line and the form of the answer, each agent received the same text as the 15 others: lists of tools and skills, the author's general working instructions and an index of the author's private notes. A search for the words and figures of the survey found no survey result and no earlier score in it.",
+  "The hashes are SHA-256: of the two instructions, of the sheet, and of the agent's 60 answers in odds-answers.json. File paths in the task are shortened; the real ones held the words fair_test."
+ ],
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "task": "Read <sheet>/INSTRUCTIONS.md, then <sheet>/sheet.txt. Open nothing else and use no other tool. Follow the instructions for all 60 lines and return the 60 answers, each with the id written at the start of its line.",
+ "prompt sha256": {
+  "A": "56dffd16006e71df5ede85816e2601483f04b133b77a981ca3ba8947e4f2d90c",
+  "B": "6e3ed0c2a03c7bacf1c94e94f0946651b8bca25e271014e7b120ecf341b90b14"
+ },
+ "agents": [
+  {"agent": "A-1", "residents": "1 to 60", "seconds": 20, "sheet sha256": "07c968ba53d60680d10df6134bfa5b58ac0b3c1044247ece46cc15c6e9997c69", "answers sha256": "f6d6b823fe13678b8b9f2252003c069c19157a0d6b42b4dfb1761fae2430e035"},
+  {"agent": "A-2", "residents": "61 to 120", "seconds": 19, "sheet sha256": "d6473b6817c22ebd05b0ca82e41fb71e6491d7e81cc301b7028a3e460b61bf87", "answers sha256": "b3eb753d9cdf6b1225d72542626284bcee48cf1989fb26e5845db2e5fa4bcbd9"},
+  {"agent": "A-3", "residents": "121 to 180", "seconds": 20, "sheet sha256": "a4ac1b54b79e27dd3526118d09fe94a135845a974704422b14dcdf795120e652", "answers sha256": "703c1e27aaf8c59bb87feafe6f832c4012d9555ffabd43fa8e3d1b5c50f0e579"},
+  {"agent": "A-4", "residents": "181 to 240", "seconds": 19, "sheet sha256": "3f45ad5cd74d426682ad03e8c10330ab6d37a1ec31a47f9a201e5d7f957b0e39", "answers sha256": "89cbcd7d9d88955e9d968edb7042f1e0b79759ceca525a44fbb53b82388b9a6f"},
+  {"agent": "A-5", "residents": "241 to 300", "seconds": 20, "sheet sha256": "15e02f58f8183e05a5716a94a5fa4ebe813c50b3e9c82b1d86a595e15f2ea016", "answers sha256": "6167a71efddcd59560a62a5847f5b2b4bc977a6f2b94fb927e3d6a8ca51f5930"},
+  {"agent": "A-6", "residents": "301 to 360", "seconds": 20, "sheet sha256": "e6a84fb890879ed50b13e782aa795a6864b968cb066c9ca7e71fde8dd739886e", "answers sha256": "cab2b2b916c138d242342c4db72c9189c926826b0dd8762368e1ff7c143a8115"},
+  {"agent": "A-7", "residents": "361 to 420", "seconds": 20, "sheet sha256": "0a4e7381c563ab4f6126e3fb459a4cc9436ca966419a1e9ea1a8620e29115392", "answers sha256": "33637fde168b74734ec4388ddf0cb607f76adf34144f02bf791e452971e4b6d6"},
+  {"agent": "A-8", "residents": "421 to 480", "seconds": 19, "sheet sha256": "21097a857918a96601ca622686a19df7944563292012cc2573b3b1971f9e2483", "answers sha256": "278be896fde2924993333a7bec8a97fb748136729fc928c22136cd2790fa5890"},
+  {"agent": "B-1", "residents": "1 to 60", "seconds": 10, "sheet sha256": "07c968ba53d60680d10df6134bfa5b58ac0b3c1044247ece46cc15c6e9997c69", "answers sha256": "9e6b7d3575c309334a18fc94e186e9b947197bc68bd8a86226d74a244a7dcd56"},
+  {"agent": "B-2", "residents": "61 to 120", "seconds": 10, "sheet sha256": "d6473b6817c22ebd05b0ca82e41fb71e6491d7e81cc301b7028a3e460b61bf87", "answers sha256": "8e4d677f9a0b083386d574eeadf912bf54af2f7aa87a384e3fd58fa0e95c989e"},
+  {"agent": "B-3", "residents": "121 to 180", "seconds": 10, "sheet sha256": "a4ac1b54b79e27dd3526118d09fe94a135845a974704422b14dcdf795120e652", "answers sha256": "cb1af28603cb4d9e2a7e1433ae44b8d1d38084b31ef36323d79723a3480b3613"},
+  {"agent": "B-4", "residents": "181 to 240", "seconds": 10, "sheet sha256": "3f45ad5cd74d426682ad03e8c10330ab6d37a1ec31a47f9a201e5d7f957b0e39", "answers sha256": "970f3f6d466423a325cbe12fc6740605775825e7e50cb601eb3ac3fc9b307ed1"},
+  {"agent": "B-5", "residents": "241 to 300", "seconds": 10, "sheet sha256": "15e02f58f8183e05a5716a94a5fa4ebe813c50b3e9c82b1d86a595e15f2ea016", "answers sha256": "a73fa0355cdb70e127682f188ebc13ed278bad3bc2a0b3626f256e3b06cc14b4"},
+  {"agent": "B-6", "residents": "301 to 360", "seconds": 10, "sheet sha256": "e6a84fb890879ed50b13e782aa795a6864b968cb066c9ca7e71fde8dd739886e", "answers sha256": "421d53742d08b2b35b202bbbe34d53cb39b3a3d282930ebdf07d3a6bfc70187a"},
+  {"agent": "B-7", "residents": "361 to 420", "seconds": 10, "sheet sha256": "0a4e7381c563ab4f6126e3fb459a4cc9436ca966419a1e9ea1a8620e29115392", "answers sha256": "eb6b78aa33cfa17bc9ef4febda6c34f45a60f8cab2664086e8e99edf1bfdcea0"},
+  {"agent": "B-8", "residents": "421 to 480", "seconds": 10, "sheet sha256": "21097a857918a96601ca622686a19df7944563292012cc2573b3b1971f9e2483", "answers sha256": "3da7366e7041a0d9efb57754a9bd21163c79334822f943834d2aaaae89e5172d"}
+ ]
+}
