@@ -6,9 +6,9 @@ The requests are about litter, potholes, missed trash and more, from October 201
 
 ![Litter on private property: a visitor guesses that 60 of 100 requests were fixed, the residents say 29, and 31 squares flip. 240 AI residents answer the survey: 154 are right, against 174 for saying "fixed" every time. Last, with a fictional file, one more guess ends on 100 squares: 32 were closed on time and are not fixed. Then the call list opens](docs/demo.gif)
 
-*First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, the forecast, and a fictional file: one more guess, then its call list.*
+*First, you guess: how many of 100 requests did residents call fixed? The squares you got wrong flip. Then the AI residents, and a fictional file: one more guess, then its call list.*
 
-**Try it:** download this repository (**Code**, then **Download ZIP**), unzip it, and open `page/index.html` in a browser. There is nothing to install, and the page sends nothing.
+**Try it:** download this repository (**Code**, then **Download ZIP**), unzip it, and open `page/index.html` in a browser. There is nothing to install, and the page sends nothing. `page/how.html`, linked at the end, shows how we tested: the forecast, the simple list, machine learning and the AI residents.
 
 ## What it shows
 
@@ -46,11 +46,11 @@ Only 64 seconds separate these two commits: the script was ready, so opening the
 - **The rules came first.** The rule and the instructions were saved before any answer: [`1456b8d`](../../commit/1456b8d) for the 240 people, [`8616edc`](../../commit/8616edc) and [`64a0442`](../../commit/64a0442) for the 480.
 - **What you can check.** [`residents/`](residents) holds the instructions, the sheets of the 240 people, every answer, and one short record per agent. The full logs are private, so what each agent opened is my word only.
 
-**Stack:** Python, pandas, scikit-learn, and one HTML page with no library.
+**Stack:** Python, pandas, scikit-learn, and two HTML pages with no library.
 
 ## Run it
 
-The page needs no install. To run the tests, you need Python 3.12 or newer, and Node (tested with Python 3.14 and Node 24). In the downloaded folder:
+The pages need no install. To run the tests, you need Python 3.12 or newer, and Node (tested with Python 3.14 and Node 24). In the downloaded folder:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
@@ -59,14 +59,14 @@ python -m pytest -q test
 node --test test/own.test.mjs
 ```
 
-To rebuild the results and the page from the city's file (11.6 MB), and compare them with the saved ones:
+To rebuild the results and the two pages from the city's file (11.6 MB), and compare them with the saved ones:
 
 ```sh
 sh src/download.sh
 sh src/check.sh   # a few minutes, ends with "all identical"
 ```
 
-The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py` (it needs the city's file: `sh src/download.sh`).
+The AI answers cannot be rebuilt: they are read from `residents/`. `page/template.html` is the source of the first page, and `page/how-template.html` of the second. They share `style.css` and `shared.js`; `own.js` holds the call list. After a change to one of these, run `python src/page.py` (it needs the city's file: `sh src/download.sh`).
 
 <details><summary>What each script in <code>src/</code> does</summary>
 
@@ -84,8 +84,8 @@ The AI answers cannot be rebuilt: they are read from `residents/`. After a chang
 | `personas.py` | Scores the first AI test, on 400 requests |
 | `residents.py` | Writes the sheets of the 240 people and scores the AI answers |
 | `odds.py` | Does the same for the 480 people, and computes the learning curve |
-| `page.py` | Builds `page/index.html` |
-| `check.sh` | Rebuilds the saved results and the page, and compares them |
+| `page.py` | Builds the two pages, `page/index.html` and `page/how.html` |
+| `check.sh` | Rebuilds the saved results and the two pages, and compares them |
 
 </details>
 
