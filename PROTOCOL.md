@@ -218,3 +218,26 @@ A trial of this range on three fictional sets of types was seen before this rule
 - **What the page does with it.** If both sizes pass, the page shows the range from 500 answers. If only 1,000 passes, from 1,000. If 1,000 fails, the page does not show it, whatever 500 gives. The formula is not tuned on these answers. The page shows it from 50 calls to customers with no clear answer, because fewer calls were not tested.
 - **Reported without a pass mark:** the average width of the range, and how often the real count falls outside when unhappy residents answer twice as often, or half as often, as the others. That says whether the comparison can detect a difference.
 - **What this check cannot say.** The hidden residents did answer the survey. And a team rarely reaches everybody it calls: the count supposes that it does.
+
+### Result of this check: failed, so the page does not show the range (one city; done after the exam, decides nothing)
+25,104 answers, 600 draws for each size, computed right after the rule. "Expected" is the expected count of the rule. "Real" is what the called residents said. The last two columns say how often the real count falls outside the range when unhappy residents answer twice as often, or half as often, as the others.
+
+| Answers shown | Calls | Real count inside | Average width | Expected, average | Real, average | Outside, twice as often | Outside, half as often |
+|---|---|---|---|---|---|---|---|
+| 500 | 50 | 98.3 % | 39.5 | 27.0 | 34.8 | 0.0 % | 16.2 % |
+| 500 | 100 | 98.8 % | 74.9 | 54.0 | 69.7 | 0.2 % | 23.7 % |
+| 500 | 300 | 88.3 % | 154.7 | 153.0 | 203.4 | 0.2 % | 75.1 % |
+| 1,000 | 50 | 97.3 % | 29.4 | 30.0 | 35.0 | 2.0 % | 28.5 % |
+| 1,000 | 100 | 97.5 % | 53.1 | 59.8 | 70.1 | 1.7 % | 40.2 % |
+| 1,000 | 300 | **82.7 %** | 100.8 | 167.3 | 204.2 | 3.7 % | 95.8 % |
+
+- **Failed.** Five cases of six pass. With 1,000 answers and 300 calls, the range holds in 82.7 % of the draws, for a mark of 85 %. The rule above says that the page then shows no range. We did not change the formula to make it pass.
+- **Why.** Every miss is above the range. The score pulls the worst types towards the average, which is safe for an order, but too low for a count. With many calls, several types are too low together.
+- **It would also have said little.** With 100 calls, the range is 53 to 75 calls wide. When unhappy residents answer twice as often as the others, the count falls outside in 4 % of the draws at most: the calls would almost never have shown it.
+- **What the page says instead**, as before: "Customers who did not answer may differ from those who did."
+- **Evidence.** `node explore/own_file.mjs forecast` gives this table again, in about half a minute; the formula is in `explore/forecast_calls.mjs`. When unhappy residents answer half as often, with 500 answers, the page offers a list in 587 of the 600 draws, and only these count. Another seed (7) fails in the same case (82.3 %) and passes in the five others. So does a second computation with other code, run three times (80.7 to 82.5 %); its script is not in this repository.
+
+### Changed on the page at the same time, 2026-12-23 (no rule and no figure above changes)
+- **One list, and one number of calls.** Before, the number of calls only drove the second list, and the customers who said "not fixed" came in the order of the file. Now the calls go first to those who said "not fixed": the worst score first when the answer is a score, then the worst type. Then come those with no clear answer, worst types first.
+- **Equal lines are in a random order**, always the same for the same file, and no longer in the order of the file. This changes a little which hidden residents the check of the call list calls. Run again, the figure is within 0.3 of the real one in 51.0 %, 75.3 % and 88.7 % of the draws with 200, 500 and 1,000 answers, and in 73.7 % for 100 calls. Every pass and every failure stays the same.
+- **A type with few answers is named** when its range reaches the share of the first type: "too few answers to compare". Before, "look at the process" left it out without a word.

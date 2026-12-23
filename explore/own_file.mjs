@@ -1,9 +1,10 @@
 // The checks of the call list from a visitor's own file (PROTOCOL.md): the page's own functions, on real answers closed before September 2021.
-// usage: node explore/own_file.mjs [seed]
+// usage: node explore/own_file.mjs [seed], or node explore/own_file.mjs forecast [seed] for the forecast before the calls
 import { readFileSync } from "node:fs"
+import { forecast } from "./forecast_calls.mjs"
 
 const F = new Function(readFileSync("page/own.js", "utf8") + "; return { readCsv, countFile, callList, timesRandom, likely, random, shuffle }")()
-const DRAWS = 100, dice = F.random(+process.argv[2] || 311), pick = { type: 0, time: -1, timeYes: new Set(), fixed: 1, fixedYes: new Set(["yes"]), fixedNone: new Set() }
+const DRAWS = 100, before = process.argv[2] === "forecast", dice = F.random(+process.argv[before ? 3 : 2] || 311), pick = { type: 0, time: -1, timeYes: new Set(), fixed: 1, fixedYes: new Set(["yes"]), fixedNone: new Set() }
 const percent = (n, of) => (100 * n / of).toFixed(1) + "%", mean = list => list.reduce((a, b) => a + b, 0) / list.length
 
 // One line per answered request, by year ending in August; a request with two different answers is left out, as in src/gap.py
@@ -29,6 +30,18 @@ function draw(year, n, weight = 1) {
 }
 const draws = (n, weight) => years.flatMap(year => Array.from({ length: DRAWS }, () => draw(year, n, weight)))
 
+// Does the forecast hold the real count of "not fixed" among the first calls?
+function checkForecast() {
+  for (const [name, weight] of [["as often as the others", 1], ["twice as often", 2], ["half as often", .5]]) for (const n of [500, 1000]) {
+    const offered = draws(n, weight).filter(d => d.offered)
+    for (const calls of [50, 100, 300]) {
+      const all = offered.map(d => { const first = d.list.slice(0, calls), [low, high] = forecast(first, d.found); return { low, high, expected: first.reduce((t, l) => t + l.score, 0), real: first.filter(l => d.hidden[l.line][1] === "no").length } })
+      const below = all.filter(r => r.real < r.low).length, above = all.filter(r => r.real > r.high).length
+      console.log(`unhappy residents answer ${name}, ${n} answers, ${calls} calls: inside in ${percent(all.length - below - above, all.length)} of ${all.length} draws (${percent(below, all.length)} below, ${percent(above, all.length)} above), width ${mean(all.map(r => r.high - r.low)).toFixed(1)}, expected ${mean(all.map(r => r.expected)).toFixed(1)}, real count ${mean(all.map(r => r.real)).toFixed(1)}`)
+    }
+  }
+}
+
 // The figure "about N times as many" for a draw, next to what the hidden residents really said
 function figures(d) {
   const real = calls => unhappy(d.list.slice(0, calls).map(l => d.hidden[l.line])) / unhappy(d.hidden)
@@ -37,7 +50,8 @@ function figures(d) {
   return { ...d, figure: F.timesRandom(d.found.kinds, .1), real: real(Math.round(d.hidden.length / 10)), hundred }
 }
 
-for (const n of [200, 500, 1000]) {
+if (before) checkForecast()
+else for (const n of [200, 500, 1000]) {
   const all = draws(n).map(figures), offered = all.filter(d => d.offered)
   const shuffled = all.filter(d => { const said = F.shuffle(d.shown.map(r => r[1]), dice); return F.countFile(d.shown.map((r, i) => [r[0], said[i]]), pick).differ })
   const ranges = all.flatMap(d => d.found.kinds.filter(k => k.n >= 10).flatMap(k => { const rest = d.hidden.filter(r => r[0] === k.name); if (rest.length < 100) return []; const [low, high] = F.likely(k.open, k.n), real = 100 * unhappy(rest); return [real >= low && real <= high] }))

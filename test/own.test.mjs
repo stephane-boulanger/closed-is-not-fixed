@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
+import { forecast } from "../explore/forecast_calls.mjs"
 
 const source = readFileSync(new URL("../page/own.js", import.meta.url), "utf8")
 const names = "flipOrder, decode, readCsv, guessYes, guessNeither, guessColumns, countFile, callList, callFile, holds, typesDiffer, timesRandom, testedOn, madeOf, likely, random, shuffle, sampleCsv"
@@ -194,4 +195,10 @@ test("the sample is fictional, always the same, and 600 calls reach both groups"
   assert.deepEqual([kind(100), kind(600)], [Array(100).fill("said not fixed"), [...Array(478).fill("said not fixed"), ...Array(122).fill("no clear answer")]])
   assert.ok(readFileSync(new URL("../README.md", import.meta.url), "utf8").includes(`Its first ${calls.length} calls are the ${said.length} customers who said "not fixed", then ${silent.length} of the ${quiet.length.toLocaleString("en-US")} with no clear answer`))
   assert.equal(madeOf(silent, found.kinds), "All 122 are “Damaged item”: look at the process, not only at the calls. “Lost gift card” has too few answers to compare."); assert.match(testedOn(found.kinds, 3800), /about \d\.\d times/)
+})
+test("the forecast that failed its check counts what its rule says, on an example done by hand", () => {
+  // a: 20 answers, all "not fixed", pulled to 0.75. new: no answer, so the average, 0.5. Expected: 4 x 0.75 + 6 x 0.5 = 6
+  // variance of a: 4 x 0.1875 + 16 x (0.1875 / 40 + 0.0625) = 1.825; of new: 6 x 0.25 + 36 x 0.25 / 20 = 1.95. 1.645 x the root of 3.775 = 3.196, so 2.804 to 9.196
+  const found = { all: { n: 60, open: 30 }, kinds: [{ name: "a", n: 20, open: 20, score: .75 }] }, calls = (a, b) => [...Array(a).fill({ type: "a" }), ...Array(b).fill({ type: "new" })]
+  assert.deepEqual(forecast(calls(4, 6), found), [2, 10]); assert.deepEqual(forecast(calls(1, 0), found), [0, 1])
 })
