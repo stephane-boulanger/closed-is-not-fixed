@@ -102,7 +102,8 @@ if __name__ == "__main__":
             for y, g in r.groupby("year")
         )
         print(
-            f"{m:15} mean error {e.mean():.1f}  median {e.median():.1f}  worst {e.max():.0f}  by year {e.groupby(r.year).mean().round(1).to_dict()}  90 % range holds {inside} of {len(r)}"
+            f"{m:15} mean error {e.mean():.1f}  median {e.median():.1f}  worst {e.max():.0f}",
+            f" by year {e.groupby(r.year).mean().round(1).to_dict()}  90 % range holds {inside} of {len(r)}",
         )
     if sys.argv[1:] == ["freeze"]:
         out, move = envelope(d, "2021-10-01", r)

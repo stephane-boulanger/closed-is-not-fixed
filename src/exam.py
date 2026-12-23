@@ -1,4 +1,9 @@
-"""The exam. exam.py rehearse: same steps on an old year. exam.py open: the sealed year, once. exam.py check: compute it again and compare."""
+"""The exam.
+
+exam.py rehearse: same steps on an old year.
+exam.py open: the sealed year, once.
+exam.py check: compute it again and compare.
+"""
 
 import json
 import subprocess
@@ -19,7 +24,10 @@ NOT_FROM_CLOSING_DATE = [n for n in NUMBERS if n not in ("days_open", "days_past
 
 
 def who_to_call(past, now):
-    """Rule 2 against the trees, 10 % of each month. Equal scores: average over 200 random orders. Trees: ten seeds averaged."""
+    """Rule 2 against the trees, 10 % of each month.
+
+    Equal scores: average over 200 random orders. Trees: ten seeds averaged.
+    """
     x, y, new, truth = (
         facts(past),
         past.unhappy.astype(int).to_numpy(),
@@ -143,7 +151,8 @@ if __name__ == "__main__":
         json.dumps(out | {"forecasts": {k: v for k, v in out["forecasts"].items() if k != "types"}}, indent=1)
     )
     for t in sorted(out["forecasts"]["types"], key=lambda t: -t["forecast"]):
+        real = "-" if t["real"] is None else t["real"]
         print(
-            f"{t['name']:32} {t['low']:5.1f} {t['forecast']:5.1f} {t['high']:5.1f}  real {t['real'] if t['real'] is not None else '-':>5}  n {t['got']:4.0f}",
+            f"{t['name']:32} {t['low']:5.1f} {t['forecast']:5.1f} {t['high']:5.1f}  real {real:>5}  n {t['got']:4.0f}",
             "" if not t["scored"] else "held" if t["low"] <= t["real"] <= t["high"] else "MISSED",
         )

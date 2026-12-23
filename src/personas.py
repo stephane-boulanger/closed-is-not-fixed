@@ -33,7 +33,8 @@ draw = [np.random.default_rng(i).integers(0, len(now), len(now)) for i in range(
 for name, s in who.items():
     a = [roc_auc_score(truth[i], s[i]) for i in draw]
     print(
-        f"{name:13} AUC {roc_auc_score(truth, s):.3f} [{np.percentile(a, 2.5):.3f}, {np.percentile(a, 97.5):.3f}]  same type {auc_inside(s, truth, new.sr_type_desc):.3f}"
+        f"{name:13} AUC {roc_auc_score(truth, s):.3f} [{np.percentile(a, 2.5):.3f}, {np.percentile(a, 97.5):.3f}]"
+        f"  same type {auc_inside(s, truth, new.sr_type_desc):.3f}"
         f"  says {s.mean():.1%} unhappy  top 40: {truth[np.argsort(-s, kind='stable')[:40]].sum()}"
     )
 diff = [

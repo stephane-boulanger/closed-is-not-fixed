@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuild the results saved in page/ and the sheets saved in residents/ from the city's file, then compare. A few minutes.
+# Rebuild the results saved in page/ and residents/ from the city's file, then compare. A few minutes.
 # All the work is done in data/rebuilt, which stays there: the saved files are never touched.
 set -e
 rm -rf data/rebuilt

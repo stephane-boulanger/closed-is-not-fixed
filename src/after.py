@@ -1,4 +1,7 @@
-"""Looks made after the exam, to judge how steady the gain of the trees is. They decide nothing. Writes page/after.json."""
+"""Looks made after the exam, to judge how steady the gain of the trees is.
+
+They decide nothing. Writes page/after.json.
+"""
 
 import json
 from concurrent.futures import ProcessPoolExecutor

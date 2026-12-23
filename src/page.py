@@ -1,4 +1,8 @@
-"""Build the page. What leaves the data folder: totals per type and per year, and 240 single requests shown without request number, district, address or exact date."""
+"""Build the page.
+
+What leaves the data folder: totals per type and per year, and 240 single requests,
+shown without request number, district, address or exact date.
+"""
 
 import json
 from pathlib import Path

@@ -1,4 +1,7 @@
-"""One fair test of two questions: play the resident (A), or give the odds (B). Usage: odds.py sheets <folder> | odds.py score | odds.py curve"""
+"""One fair test of two questions: play the resident (A), or give the odds (B).
+
+Usage: odds.py sheets <folder> | odds.py score | odds.py curve
+"""
 
 import json
 import shutil
@@ -23,20 +26,21 @@ def new_people(d):
 
 
 def auc(score, unhappy):
-    """In a pair of one unhappy resident and one who is not, how often does the unhappy one get the higher score? Equal scores count for half."""
+    """In a pair of one unhappy resident and one who is not, how often does the unhappy one get the higher score?
+
+    Equal scores count for half.
+    """
     rank, n = rankdata(score), unhappy.sum()
     return (rank[unhappy].sum() - n * (n + 1) / 2) / (n * (len(unhappy) - n))
 
 
 def decide(gap, *ranges):
     """The rule of PROTOCOL.md: at least 0.05 ahead, and both intervals on the same side of zero."""
-    return (
-        "B"
-        if gap >= 0.05 and all(low > 0 for low, _ in ranges)
-        else "A"
-        if gap <= -0.05 and all(high < 0 for _, high in ranges)
-        else "no clear difference"
-    )
+    if gap >= 0.05 and all(low > 0 for low, _ in ranges):
+        return "B"
+    if gap <= -0.05 and all(high < 0 for _, high in ranges):
+        return "A"
+    return "no clear difference"
 
 
 def score(rows, given):
@@ -95,14 +99,17 @@ def curve(
     starts=200,
     big="Bulky item pickup",
 ):
-    """The simple list after n answers in a row, from many starting points, against the two saved AI versions. Then the same without the biggest type."""
+    """The simple list after n answers in a row, from many starting points, against the two saved AI versions.
+
+    Then the same without the biggest type.
+    """
     p, ai = pd.DataFrame(rows), {v: s["value"] for v, s in score(rows, given)["auc"].items() if v in "AB"}
     sad, best = p.overall.isin(LEVELS[2:]).to_numpy(), pd.DataFrame(given["B"]).chance.to_numpy()
     assert ai["B"] > ai["A"]  # the lead is measured against the better AI version
-    pairs = lambda s: (
-        (s[sad][:, None] > s[~sad]) + 0.5 * (s[sad][:, None] == s[~sad])
-    )  # a line per unhappy resident, a column per other one
-    # Two kinds of resamples, as in score(): how many times each resident is drawn, alone or with all the others of the same type
+    # A line per unhappy resident, a column per other one
+    pairs = lambda s: (s[sad][:, None] > s[~sad]) + 0.5 * (s[sad][:, None] == s[~sad])
+    # Two kinds of resamples, as in score(): how many times each resident is drawn,
+    # alone or with all the others of the same type
     names, kind = np.unique(p.kind, return_inverse=True)
     times = lambda size: [
         np.bincount(np.random.default_rng(i).integers(0, size, size), minlength=size) for i in range(2000)
