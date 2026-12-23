@@ -48,6 +48,11 @@ test("never guesses on a column that says the opposite, or on a number of days",
   for (const head of ["On time", "Fixed", "Resolved", "Satisfied", "Résolu", "Notified on time", "Fixed (yes/no)", "Closed on time or not", "Résolu ou non", "Réglé (oui/non)"]) assert.deepEqual(guessYes(["Yes", "No"], head), ["Yes"], head)
   assert.deepEqual(guessYes(["3", "5", "10"], "SLA (days)", false), [])
 })
+test("never guesses on a score whose title says that low is good: the visitor chooses", () => {
+  const five = ["1", "2", "3", "4", "5"]
+  for (const head of ["customer effort score", "Effort_Score", "How difficult was it?", "score (1 = best)", "Score (1=best, 5=worst)", "1 is the best"]) assert.deepEqual(guessYes(five, head), [], head)
+  for (const head of ["csat score", "score (5 = best)", "Score, 1 = worst, 5 = best", "NPS 1-10 (10 = best)", "ease score"]) assert.deepEqual(guessYes(five, head), ["4", "5"], head)
+})
 test("a score keeps its scale when nobody gave the lowest marks", () => { assert.deepEqual(guessYes(["3", "4", "5"]), ["4", "5"]) })
 test("a score with words in it is read the right way up, and the words and the middle are no clear answer", () => {
   for (const silent of ["Not rated", "No response", "Refused"]) {
@@ -160,10 +165,10 @@ test("types differ only when chance cannot easily explain the gaps", () => {
   assert.ok(wrong <= 12, `${wrong} of 400 shuffled files`)
 })
 test("the test of the order is told as a past test, for the share that was checked, with a figure from 1,000 answers only", () => {
-  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], test = "Tested on half of your own answers: calling one request in ten (here 380), worst types first, "
-  assert.equal(testedOn(kinds(300), 3800), test + "found about 2.3 times as many “not fixed” as calling at random.")
-  assert.equal(testedOn(kinds(100), 3800), test + "found more “not fixed” than calling at random."); assert.match(testedOn(kinds(40), 3800), /cannot be tested/)
-  assert.equal(testedOn(flat, 3800), test + "did no better than calling at random."); assert.match(testedOn(flat, 3), /\(here 1\)/)
+  const kinds = n => [{ n, open: .8 * n }, { n, open: .4 * n }, { n: 2 * n, open: .2 * n }], flat = [{ n: 500, open: 150 }, { n: 500, open: 150 }], test = "Tested on half of your own answers: calling one request in ten, worst types first, ", tenth = " One in ten of your 3,800 with no clear answer is 380."
+  assert.equal(testedOn(kinds(300), 3800), test + "found about 2.3 times as many “not fixed” as calling at random." + tenth)
+  assert.equal(testedOn(kinds(100), 3800), test + "found more “not fixed” than calling at random." + tenth); assert.match(testedOn(kinds(40), 3800), /cannot be tested/)
+  assert.equal(testedOn(flat, 3800), test + "did no better than calling at random."); assert.equal(testedOn(kinds(100), 3), test + "found more “not fixed” than calling at random.")
 })
 test("the test of the list never uses the answers it hides: with answers at random, it finds no gain", () => {
   const dice = random(5); let total = 0
@@ -201,4 +206,37 @@ test("the forecast that failed its check counts what its rule says, on an exampl
   // variance of a: 4 x 0.1875 + 16 x (0.1875 / 40 + 0.0625) = 1.825; of new: 6 x 0.25 + 36 x 0.25 / 20 = 1.95. 1.645 x the root of 3.775 = 3.196, so 2.804 to 9.196
   const found = { all: { n: 60, open: 30 }, kinds: [{ name: "a", n: 20, open: 20, score: .75 }] }, calls = (a, b) => [...Array(a).fill({ type: "a" }), ...Array(b).fill({ type: "new" })]
   assert.deepEqual(forecast(calls(4, 6), found), [2, 10]); assert.deepEqual(forecast(calls(1, 0), found), [0, 1])
+})
+
+// The page's own script for the visitor's file, with a small stand-in for the browser: drop a file, type a number, change a choice, read what is shown
+function visitor() {
+  const nodes = {}, saved = [], made = () => ({ kids: [], style: { setProperty() {} }, append(...kids) { this.kids.push(...kids) }, replaceChildren(...kids) { this.kids = kids }, replaceWith() {}, addEventListener() {}, click() { saved.push([this.download, this.href]) }, get parentNode() { return this.up ??= made() } })
+  const $ = id => nodes[id] ??= made(), lines = readFileSync(new URL("../page/template.html", import.meta.url), "utf8").split("<script>")[1], start = ["const D =", "const el =", "const calm ="].map(s => lines.split("\n").find(l => l.startsWith(s))).join("\n")
+  new Function("document", "matchMedia", "URL", "Blob", "setTimeout", start + "\n" + source + lines.split("/*OWN*/")[1].split("// The survey room")[0])({ getElementById: $, createElement: made }, () => ({ matches: false }), { createObjectURL: text => text }, function ([text]) { return Object(text) }, () => {})
+  return {
+    $, read: id => $(id).textContent, save: () => { $("callsFile").onclick(); return saved.at(-1).map(String) },
+    type: n => { $("callsN").value = String(n); $("callsN").oninput(); $("callsN").onchange() },
+    drop: async text => { $("file").onchange({ target: { files: [{ size: 1, name: "a.csv", arrayBuffer: async () => new TextEncoder().encode(text) }] } }); await new Promise(setImmediate) },
+  }
+}
+test("the page opens the sample on 600 calls, and saves the calls that it shows", () => {
+  const { $, read, type, save } = visitor(), { file, list, found } = opened(sampleCsv()), numbers = () => [$("callsN").value, read("saidN"), read("quietN"), read("saidText")]; $("sample").onclick()
+  assert.deepEqual(numbers(), [600, "478", "122", "said “not fixed”, worst types first"]); assert.deepEqual([$("pick").open, $("ownCalls").hidden], [false, false])
+  assert.deepEqual(save(), ["call-list-600.csv", callFile(file, list.slice(0, 600))])
+  type(100); assert.deepEqual(numbers(), [100, "100", "0", "of the 478 who said “not fixed”, worst types first"]); assert.deepEqual(save(), ["call-list-100.csv", callFile(file, list.slice(0, 100))])
+  assert.match(read("ownWhy"), /Customers who did not answer may differ from those who did\.$/); assert.match(read("ownOrder"), /^Worst types first\. A type with few answers is placed closer to the average\./)
+  assert.ok(read("ownBoth").startsWith(`Of 100 requests with an answer, ${Math.round(100 * found.all.both / found.all.seen)} were closed on time and are still not fixed`)); assert.ok(found.all.both < found.all.open)
+  type(2.6); assert.equal($("callsN").value, 3); const [onTime] = $("choices").kids[1].kids[0].kids; onTime.value = "-1"; onTime.onchange(); assert.deepEqual([$("callsN").value, read("ownBoth")], [3, ""]) // the corrected number stays when a choice changes
+})
+test("the page says how it reads a score, and what the calls shown answered", async () => {
+  const { $, read, type, drop } = visitor(), bad = [["Battery", 5], ["Screen", 1]].flatMap(([kind, n]) => Array.from({ length: 200 }, (_, i) => `${kind},${i % 8 < n ? 1 + i % 2 : 4 + i % 2}`)); await drop("type,csat score\n" + bad.join("\n") + "\nBattery,".repeat(300))
+  assert.equal($("readAs").kids[0], "Read as: type = type, answer = csat score (4, 5 = fixed) "); assert.equal($("pick").open, false)
+  type(50); assert.deepEqual([read("saidText"), read("saidHas"), read("quietHas")], ["of the 150 who said “not fixed”, worst scores (“1”) first", "all answered “1”", ""])
+  type(200); assert.deepEqual([read("saidN"), read("saidHas"), read("quietN"), read("quietHas")], ["150", "100 answered “1”, 50 answered “2”", "50", "all empty"])
+})
+test("the column choices open by themselves when the page needs one", async () => {
+  const { $, drop } = visitor(), seen = async text => { await drop(text); return [$("pick").open, $("ownCalls").hidden] }
+  assert.deepEqual(await seen("type,customer effort score\n" + ["a,1", "a,2", "b,4", "b,5"].join("\n")), [true, true])
+  assert.deepEqual(await seen("type,fixed\n" + answered(["a", 20, 20]).join("\n")), [true, false]) // one type: another column is needed
+  assert.deepEqual(await seen("type,fixed\n" + answered(["a", 20, 20], ["b", 2, 38]).join("\n")), [false, false])
 })

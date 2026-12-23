@@ -5,8 +5,8 @@ const flipOrder = (guess, real) => Array.from({ length: Math.abs(guess - real) }
 
 // The visitor's own file
 const YES = /^(yes|y|true|1|oui|o|vrai|ok|on.?time|in.?time|fixed|resolved|solved|satisfied|very satisfied|completely|à temps|dans les délais|réglé|résolu)$/i
-// A column that says the opposite ("SLA breached", "Unresolved"): no guess, the visitor ticks the values
-const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass/i
+// The opposite ("SLA breached", "Unresolved"), or a score where low may be good ("effort", "1 = best"): no guess, the visitor chooses
+const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|unsatisf|dissatisf|insatisf|retard|dépass|effort|difficul|\b1\W*(is )?(the )?best/i
 const BLANK = /^[#([<]*(n\.?\/?a\.?|nan|null|none|blank|unknown|(i )?don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?+|-+)[\])>!]*$/i
 // An answer that is neither yes nor no. The page shows it, and the visitor can change it
 const NEITHER = /^(no (response|reply|opinion|comment|rating)|not (answered|rated|sure)|unanswered|unrated|prefer not to (say|answer)|skipped|pending|(un)?offered|neutral|neither .*|pas de réponse|sans (avis|opinion)|je ne sais pas|nsp|neutre|ni .* ni .*)$/i
@@ -104,8 +104,8 @@ function countFile(rows, pick) {
 // The share of "not fixed" in a type, as if 20 average answers had been added
 const pulled = (open, n, mean) => (open + PULL * mean) / (n + PULL)
 
-// One list of lines to call. First every line answered "not fixed": the worst score (the farthest from the "fixed" ones), then the worst type. Then the lines with a type and no clear answer, worst type first.
-// When the types do not differ, only the first group, if there is one. Equal lines are in a random order, always the same: a longer list starts with the same lines
+// One list of lines to call. First those answered "not fixed": worst score first (the farthest from the "fixed" ones), then worst type. Then those with a type and no clear answer, worst type first.
+// When the types do not differ, only the first group, if there is one. Equal lines are in a random order, always the same
 function callList(rows, pick, { all, kinds, differ }) {
   const known = new Map(kinds.map(k => [same(k.name), k])), values = valuesOf(rows, pick.fixed), scale = middle(values) ?? middle(values.filter(v => clear(v, pick)))
   const fixed = scale === null ? [] : [...pick.fixedYes].filter(isNumber), far = f => fixed.length && isNumber(f) ? Math.min(...fixed.map(v => Math.abs(v - f))) : 0
@@ -151,12 +151,12 @@ function timesRandom(kinds, share) {
   return found / rounds / calls / (sum(kinds, "open") / n)
 }
 
-// The sentence about that test, for the one share that was checked, whatever the number of calls. PROTOCOL.md explains the 1,000: with fewer answers, "how many times more" is not steady
+// The sentence about that test, for the one share that was checked. PROTOCOL.md explains the 1,000
 function testedOn(kinds, silent) {
-  const n = sum(kinds, "n"), times = n < 200 ? 0 : timesRandom(kinds, .1), start = `Tested on half of your own answers: calling one request in ten (here ${comma(Math.max(1, Math.round(silent / 10)))}), worst types first, `
-  if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
+  const n = sum(kinds, "n"); if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
+  const times = timesRandom(kinds, .1), start = "Tested on half of your own answers: calling one request in ten, worst types first, "
   if (times < 1.05) return start + "did no better than calling at random."
-  return start + `found ${n < 1000 ? "more" : `about ${times.toFixed(1)} times as many`} “not fixed” ${n < 1000 ? "than" : "as"} calling at random.`
+  return start + `found ${n < 1000 ? "more “not fixed” than" : `about ${times.toFixed(1)} times as many “not fixed” as`} calling at random.` + (silent < 10 ? "" : ` One in ten of your ${comma(silent)} with no clear answer is ${comma(Math.round(silent / 10))}.`)
 }
 
 // “a”, “a” and “b”, or “a” and 2 others
