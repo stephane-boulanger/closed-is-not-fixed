@@ -84,6 +84,8 @@ Requests closed from 2021-10-01 to 2022-09-30. Full output in `page/exam.json`.
 
 ## Evidence saved after the exam (it decides nothing)
 - `residents/` now also holds the eight sheets of point 8 (`sheets/`), one record per agent (`run.json`) and the instructions of the first AI test (`FIRST-TEST.md`). The sheets come from `src/residents.py sheets`; each one is identical to what its agent read. The sheets of the first test stay out, because they hold exact dates.
-- "Nothing else" in point 9 is about files and tools. Each session also loaded the author's general working instructions and a list of tools. A word search found no survey result in them.
+- "Nothing else" in point 9 is about files and tools. Each session also loaded the author's general working instructions, an index of the author's private notes, a one-line message from the author, and lists of tools and skills. A word search found no survey result in them.
 - The first agent of point 8 got its task 8 seconds after commit `1456b8d`, which holds point 8 and the instructions.
-- `src/check.sh` rebuilds every saved result and compares it. The tests now also compare the README and the page with the saved results.
+- `src/check.sh` rebuilds the results saved in `page/` and the eight sheets, and compares them. It does not compare the figures that the scripts only print (the AUC of the first AI test, the rehearsal), nor the two separate recomputations: `replica/`, and the one that found 10.3 %, whose code is not here.
+- The tests need no data. They compare the main figures of the README, and the data inside the page, with the saved results. They do not read the sentences of the page or the figures of this file. On the page, only `src/check.sh` checks the share closed on time, the number of answers, the typical times and the curve over the years against the city's file.
+- The time each agent took, and what it opened, come from its private log. Nothing in this repository can confirm them.

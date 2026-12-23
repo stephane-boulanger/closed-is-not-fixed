@@ -49,11 +49,11 @@ python -m pytest -q test
 node --test test/own.test.mjs
 ```
 
-To rebuild every result and the page from the city's file (11.6 MB), and compare them with the saved ones:
+To rebuild the results shown on the page, and the page itself, from the city's file (11.6 MB), and compare them with the saved ones:
 
 ```sh
 sh src/download.sh
-sh src/check.sh   # about a minute, ends with "all identical"
+sh src/check.sh   # a few minutes, ends with "all identical"
 ```
 
 The AI answers cannot be rebuilt: they are read from `residents/`. After a change to `page/template.html` or `page/own.js`, run `python src/page.py`.
