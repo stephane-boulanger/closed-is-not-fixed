@@ -2,8 +2,8 @@
  "about": [
   "One line per AI agent, made from the saved log of each session. The logs are private and stay out of this repository.",
   "Each agent received the task below, opened PROMPT.md and its own sheet, and gave its 60 answers in one reply. It opened no other file and used no other tool.",
-  "Each session also loaded the author's general working instructions and a list of tools. A word search found no survey result in them.",
-  "The hashes are SHA-256: of the sheet, and of the agent's 60 answers in answers.json. File paths in the task are shortened."
+  "Each session also loaded the author's general working instructions, an index of the author's private notes, a one-line message from the author, and lists of tools and skills. A word search found no survey result in them.",
+  "The hashes are SHA-256: of PROMPT.md, of the sheet, and of the agent's 60 answers in answers.json. File paths in the task are shortened."
  ],
  "model": "claude-sonnet-5-6",
  "task": [
@@ -13,6 +13,7 @@
   "",
   "Play each of the 60 residents and return one answer per line, in English. Keep the numbers of the sheet: they go from <first> to <last>. Decide each answer yourself by reading the line. Do not write or run any script, do not search for data or results, and do not look at any other folder: that would make the test worthless."
  ],
+ "prompt sha256": "56dffd16006e71df5ede85816e2601483f04b133b77a981ca3ba8947e4f2d90c",
  "agents": [
   {"agent": "blind-1", "residents": "1 to 60", "seconds": 21, "sheet sha256": "cc0547fa9820f308be3f120eccddb4c7b28fd386f99310bb66063bb8cc3b0f84", "answers sha256": "781041bcf87db488758a4273e3d1477f9950e1253ea000034d7e6175fc5832d2"},
   {"agent": "blind-2", "residents": "61 to 120", "seconds": 20, "sheet sha256": "60f7442489d07b0f066d1a26e02b965ff34049db9ec72c00b1cfbf827277c292", "answers sha256": "597cffa45075b8014acdd782f76a1558b75e765f1640e3ed946d5260710dd954"},
