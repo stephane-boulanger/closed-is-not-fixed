@@ -81,3 +81,9 @@ Requests closed from 2021-10-01 to 2022-09-30. Full output in `page/exam.json`.
 - The forecast ranges are wide: about 14 points on each side on average.
 - **Result of the first AI test** (400 requests, points 1 and 3; left out until now, no target had been set): AUC 0.671 for the AI residents, 0.789 for the rule and for the trees. Among the first 40 people on each list, 19 were unhappy for the AI, 34 for the rule, 32 for the trees, about 14 by chance.
 - Added later: "Private, local" at the top describes the project on the day this was written. The AI residents ran on Claude, an online model; their sheets held no request number, district or address.
+
+## Evidence saved after the exam (it decides nothing)
+- `residents/` now also holds the eight sheets of point 8 (`sheets/`), one record per agent (`run.json`) and the instructions of the first AI test (`FIRST-TEST.md`). The sheets come from `src/residents.py sheets`; each one is identical to what its agent read. The sheets of the first test stay out, because they hold exact dates.
+- "Nothing else" in point 9 is about files and tools. Each session also loaded the author's general working instructions and a list of tools. A word search found no survey result in them.
+- The first agent of point 8 got its task 8 seconds after commit `1456b8d`, which holds point 8 and the instructions.
+- `src/check.sh` rebuilds every saved result and compares it. The tests now also compare the README and the page with the saved results.

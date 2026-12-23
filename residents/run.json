@@ -1,0 +1,26 @@
+{
+ "about": [
+  "One line per AI agent, made from the saved log of each session. The logs are private and stay out of this repository.",
+  "Each agent received the task below, opened PROMPT.md and its own sheet, and gave its 60 answers in one reply. It opened no other file and used no other tool.",
+  "Each session also loaded the author's general working instructions and a list of tools. A word search found no survey result in them.",
+  "The hashes are SHA-256: of the sheet, and of the agent's 60 answers in answers.json. File paths in the task are shortened."
+ ],
+ "model": "claude-sonnet-5-6",
+ "task": [
+  "Read exactly two files, and open nothing else on this computer:",
+  "1. residents/PROMPT.md (your instructions)",
+  "2. residents/sheets/<sheet>/sheet.txt (your sheet, 60 lines)",
+  "",
+  "Play each of the 60 residents and return one answer per line, in English. Keep the numbers of the sheet: they go from <first> to <last>. Decide each answer yourself by reading the line. Do not write or run any script, do not search for data or results, and do not look at any other folder: that would make the test worthless."
+ ],
+ "agents": [
+  {"agent": "blind-1", "residents": "1 to 60", "seconds": 21, "sheet sha256": "cc0547fa9820f308be3f120eccddb4c7b28fd386f99310bb66063bb8cc3b0f84", "answers sha256": "781041bcf87db488758a4273e3d1477f9950e1253ea000034d7e6175fc5832d2"},
+  {"agent": "blind-2", "residents": "61 to 120", "seconds": 20, "sheet sha256": "60f7442489d07b0f066d1a26e02b965ff34049db9ec72c00b1cfbf827277c292", "answers sha256": "597cffa45075b8014acdd782f76a1558b75e765f1640e3ed946d5260710dd954"},
+  {"agent": "blind-3", "residents": "121 to 180", "seconds": 20, "sheet sha256": "10956a3d2d9f562478fb9551ed27a7efda39727fc18c401d003ac75a0a7921e4", "answers sha256": "2365f5ca50ab8dcee254d5c91a56b4b29ac7bd9277f27df0bc57e20efc208cbf"},
+  {"agent": "blind-4", "residents": "181 to 240", "seconds": 21, "sheet sha256": "2786c86f8928cbe9cd45069eac40487d248ce87bc2cb525023cf953a8484375c", "answers sha256": "2519d17574b0ec39d54d2aec1838d0f38b57b78b7c734fba9147fe5f549667d5"},
+  {"agent": "briefed-1", "residents": "1 to 60", "seconds": 20, "sheet sha256": "c18f75a46fe494d574dfa5f9a60203e0a5e939045fa8a78f170e9094d4c78188", "answers sha256": "c8d61a9faa64e80ecf9e311eb14831564a22c4e8bb9ef91da43bdfc32487b19c"},
+  {"agent": "briefed-2", "residents": "61 to 120", "seconds": 21, "sheet sha256": "58a544b031f8c8e24e8943a053957fbe0b9f04b364a84447beca8814ceebf871", "answers sha256": "35e61ddc9e1c3745683bb0f8eca3ce6f06d6e66503e780006aac4cb676ebcf0e"},
+  {"agent": "briefed-3", "residents": "121 to 180", "seconds": 20, "sheet sha256": "b6f236de75d5b02264176c72600ed6425985853dc7122430371e106d5d5cf32a", "answers sha256": "3192ba9c526f8e8c5855bff151192547f3ea8a2bc17b65c09f27fe8b388aa147"},
+  {"agent": "briefed-4", "residents": "181 to 240", "seconds": 20, "sheet sha256": "60b7a09bddbf76fc8b2f65a863e29707da1895bfd3083895a11cdf002c89faf4", "answers sha256": "2e2903fa185ebac79dadd3d414363a4158be2d80bf00753b7c3901e1148d298e"}
+ ]
+}

@@ -1,0 +1,60 @@
+61. Tall grass on public property. Sent in August from the city app. Closed after 1 day; the city allowed 60.
+62. Residential building problem. Sent in July from the city app. Closed after 7 days; the city allowed 365.
+63. Junk vehicle or police request. Sent in April from the city website. Closed after 11 days; the city allowed 1.
+64. Bulky item pickup. Sent in July from the city app. Closed after 25 days; the city allowed 14.
+65. Tall grass on private property. Sent in March from the city website. Closed after 4 days; the city allowed 45.
+66. Tire pickup. Sent in April from the city website. Closed after 12 days; the city allowed 14.
+67. Bulky item pickup. Sent in May from the city website. Closed after 1 day; the city allowed 14.
+68. Bulky item pickup. Sent in May from the city app. Closed after 20 days; the city allowed 14.
+69. Tall grass on private property. Sent in May from the city app. Closed after 4 days; the city allowed 45.
+70. Tall grass on public property. Sent in July from the city app. Closed after 32 days; the city allowed 60.
+71. Dumping on private property. Sent in June from the city app. Closed after 7 days; the city allowed 45.
+72. Bulky item pickup. Sent in May from the city website. Closed after 20 days; the city allowed 14.
+73. Slippery street. Sent in February from the city website. Closed after 17 days; the city allowed 1.
+74. Overflowing corner can. Sent in March from the city app. Closed after 2 days; the city allowed 7.
+75. Litter on private property. Sent in February from the city app. Closed after 6 days; the city allowed 45.
+76. Yard waste collection. Sent in April from the city app. Closed after 3 days; the city allowed 7.
+77. Bulky item pickup. Sent in April from the city website. Closed after 18 days; the city allowed 14.
+78. Bulky item pickup. Sent in March from the city website. Closed after 15 days; the city allowed 14.
+79. Tall grass on private property. Sent in May from the city website. Closed after 2 days; the city allowed 45.
+80. Bulky item pickup. Sent in April from the city website. Closed after 13 days; the city allowed 14.
+81. Tall grass on public property. Sent in April from the city website. Closed after 10 days; the city allowed 60.
+82. Missing street sign. Sent in May from the city website. Closed after 1 day; the city allowed 1.
+83. Trash service complaint. Sent in March from the city app. Closed the same day; the city allowed 30.
+84. Pothole. Sent in March from the city app. Closed after 29 days; the city allowed 12.
+85. Bulky item pickup. Sent in March from the city website. Closed after 10 days; the city allowed 14.
+86. Bulky item pickup. Sent in March from the city app. Closed after 18 days; the city allowed 14.
+87. Pothole. Sent in May from the city website. Closed after 9 days; the city allowed 12.
+88. Tall grass on private property. Sent in June from the city app. Closed after 27 days; the city allowed 45.
+89. Bulky item pickup. Sent in July from the city website. Closed after 31 days; the city allowed 14.
+90. Bulky item pickup. Sent in May from the city app. Closed after 17 days; the city allowed 14.
+91. Bulky item pickup. Sent in March from the city website. Closed after 19 days; the city allowed 14.
+92. Bulky item pickup. Sent in May from the city website. Closed after 18 days; the city allowed 14.
+93. Tall grass on private property. Sent in May from the city app. Closed after 4 days; the city allowed 45.
+94. Missed trash collection. Sent in July from the city app. Closed the same day; the city allowed 7.
+95. Missed recycling. Sent in March from the city app. Closed after 1 day; the city allowed 1.
+96. New or changed street sign. Sent in May from the city website. Closed after 2 days; the city allowed 90.
+97. Bulky item pickup. Sent in March from the city app. Closed after 15 days; the city allowed 14.
+98. Bulky item pickup. Sent in March from the city app. Closed after 15 days; the city allowed 14.
+99. Graffiti. Sent in May from the city app. Closed the same day; the city allowed 30.
+100. Bulky item pickup. Sent in June from the city website. Closed after 21 days; the city allowed 14.
+101. Trash cart registration. Sent in March from the city website. Closed after 2 days; the city allowed 22.
+102. Broken traffic signal. Sent in August from the city app. Closed after 1 day; the city allowed 1.
+103. Bulky item pickup. Sent in June from the city website. Closed after 15 days; the city allowed 14.
+104. Bulky item pickup. Sent in May from the city app. Closed after 14 days; the city allowed 14.
+105. Yard waste collection. Sent in April from the city website. Closed the same day; the city allowed 7.
+106. Missed trash collection. Sent in May from the city website. Closed after 1 day; the city allowed 7.
+107. Bulky item pickup. Sent in April from the city website. Closed after 16 days; the city allowed 14.
+108. Bulky item pickup. Sent in July from the city website. Closed after 30 days; the city allowed 14.
+109. Bulky item pickup. Sent in May from the city website. Closed after 1 day; the city allowed 14.
+110. Bulky item pickup. Sent in March from the city website. Closed after 10 days; the city allowed 14.
+111. Tall grass on private property. Sent in May from the city website. Closed after 17 days; the city allowed 46.
+112. Other city request. Sent in August from the city app. Closed after 1 day; the city allowed 10.
+113. Yard waste collection. Sent in May from the city website. Closed after 4 days; the city allowed 8.
+114. Bulky item pickup. Sent in March from the city website. Closed after 15 days; the city allowed 14.
+115. Missed trash collection. Sent in March from the city app. Closed the same day; the city allowed 7.
+116. Tall grass on private property. Sent in July from the city app. Closed after 3 days; the city allowed 45.
+117. Bulky item pickup. Sent in March from the city website. Closed after 18 days; the city allowed 14.
+118. Junk vehicle or police request. Sent in March from the city app. Closed after 15 days; the city allowed 1.
+119. Bulky item pickup. Sent in March from the city website. Closed after 14 days; the city allowed 14.
+120. Broken traffic signal. Sent in April from the city app. Closed after 3 days; the city allowed 1.

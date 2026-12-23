@@ -1,0 +1,60 @@
+181. Pothole. Sent in June from the city website. Closed after 6 days; the city allowed 12.
+182. Missed recycling. Sent in August from the city app. Closed after 2 days; the city allowed 1.
+183. Bulky item pickup. Sent in June from the city app. Closed after 18 days; the city allowed 14.
+184. Bulky item pickup. Sent in February from the city app. Closed after 8 days; the city allowed 14.
+185. Tall grass on private property. Sent in May from the city website. Closed after 20 days; the city allowed 45.
+186. Pothole. Sent in March from the city website. Closed after 1 day; the city allowed 12.
+187. Missed trash collection. Sent in July from the city website. Closed after 1 day; the city allowed 7.
+188. Yard waste collection. Sent in June from the city website. Closed after 6 days; the city allowed 7.
+189. Bulky item pickup. Sent in May from the city website. Closed after 14 days; the city allowed 14.
+190. Pothole. Sent in March from the city website. Closed after 5 days; the city allowed 13.
+191. Junk vehicle or police request. Sent in April from the city app. Closed after 30 days; the city allowed 1.
+192. Bulky item pickup. Sent in March from the city app. Closed after 17 days; the city allowed 14.
+193. Bulky item pickup. Sent in July from the city app. Closed after 26 days; the city allowed 14.
+194. New recycling cart. Sent in March from the city website. Closed after 7 days; the city allowed 10.
+195. Bulky item pickup. Sent in May from the city website. Closed after 15 days; the city allowed 14.
+196. Yard waste collection. Sent in April from the city app. Closed after 1 day; the city allowed 7.
+197. Bulky item pickup. Sent in June from the city app. Closed after 24 days; the city allowed 14.
+198. Bulky item pickup. Sent in April from the city website. Closed after 17 days; the city allowed 14.
+199. Yard waste collection. Sent in March from the city app. Closed the same day; the city allowed 7.
+200. Pothole. Sent in July from the city website. Closed after 1 day; the city allowed 12.
+201. Bulky item pickup. Sent in March from the city website. Closed after 17 days; the city allowed 14.
+202. Bulky item pickup. Sent in May from the city app. Closed after 17 days; the city allowed 14.
+203. Bulky item pickup. Sent in July from the city website. Closed after 26 days; the city allowed 14.
+204. Bulky item pickup. Sent in June from the city website. Closed after 22 days; the city allowed 14.
+205. Junk vehicle or police request. Sent in August from the city app. Closed after 3 days; the city allowed 1.
+206. Bulky item pickup. Sent in May from the city website. Closed after 20 days; the city allowed 14.
+207. Tall grass on private property. Sent in August from the city app. Closed after 5 days; the city allowed 45.
+208. Bulky item pickup. Sent in March from the city website. Closed after 9 days; the city allowed 14.
+209. Residential building problem. Sent in July from the city website. Closed after 27 days; the city allowed 365.
+210. Pothole. Sent in April from the city website. Closed after 22 days; the city allowed 12.
+211. Junk vehicle or police request. Sent in June from the city website. Closed after 7 days; the city allowed 1.
+212. Bulky item pickup. Sent in April from the city app. Closed after 22 days; the city allowed 14.
+213. Bulky item pickup. Sent in April from the city app. Closed after 13 days; the city allowed 14.
+214. Pothole. Sent in May from the city website. Closed after 1 day; the city allowed 12.
+215. Tall grass on private property. Sent in May from the city website. Closed after 2 days; the city allowed 45.
+216. Missing street sign. Sent in April from the city app. Closed after 1 day; the city allowed 1.
+217. New or changed street sign. Sent in March from the city app. Closed after 1 day; the city allowed 90.
+218. Bulky item pickup. Sent in February from the city app. Closed after 27 days; the city allowed 14.
+219. Missing street sign. Sent in May from the city website. Closed after 6 days; the city allowed 1.
+220. Yard waste collection. Sent in July from the city app. Closed after 2 days; the city allowed 7.
+221. Other city request. Sent in July from the city website. Closed after 2 days; the city allowed 10.
+222. Bulky item pickup. Sent in April from the city website. Closed after 18 days; the city allowed 14.
+223. Bulky item pickup. Sent in April from the city website. Closed after 16 days; the city allowed 14.
+224. Junk vehicle or police request. Sent in April from the city app. Closed after 8 days; the city allowed 1.
+225. Bulky item pickup. Sent in July from the city website. Closed after 27 days; the city allowed 14.
+226. Bulky item pickup. Sent in March from the city website. Closed after 9 days; the city allowed 14.
+227. Missed recycling. Sent in March from the city website. Closed after 1 day; the city allowed 1.
+228. Missed recycling. Sent in August from the city app. Closed after 1 day; the city allowed 1.
+229. Trash set out wrongly. Sent in July from the city website. Closed after 5 days; the city allowed 7.
+230. Pothole. Sent in May from the city website. Closed after 1 day; the city allowed 12.
+231. Dead animal. Sent in August from the city website. Closed after 1 day; the city allowed 1.
+232. Yard waste collection. Sent in August from the city app. Closed after 1 day; the city allowed 7.
+233. Pothole. Sent in May from the city app. Closed after 9 days; the city allowed 12.
+234. Junk vehicle or police request. Sent in April from the city website. Closed after 25 days; the city allowed 1.
+235. Street light. Sent in April from the city app. Closed after 1 day; the city allowed 1.
+236. Bulky item pickup. Sent in July from the city website. Closed after 31 days; the city allowed 14.
+237. Missed trash collection. Sent in June from the city website. Closed after 4 days; the city allowed 7.
+238. Tall grass on private property. Sent in July from the city website. Closed after 319 days; the city allowed 45.
+239. Street light. Sent in April from the city app. Closed after 1 day; the city allowed 1.
+240. New recycling cart. Sent in March from the city website. Closed after 3 days; the city allowed 10.
