@@ -260,6 +260,14 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
         assert sentence in protocol, sentence
 
 
+def test_the_forecast_that_failed_its_check_is_told_as_a_failure():
+    protocol = text("PROTOCOL.md")
+    held = re.findall(r"^\| (500|1,000) \| (50|100|300) \| \**([\d.]+) %", protocol, re.M)
+    assert len(held) == 6 and [case for case in held if float(case[2]) < 85] == [("1,000", "300", "82.7")]
+    assert "- **Failed.** Five cases of six pass. With 1,000 answers and 300 calls, the range holds in 82.7 %" in protocol
+    assert "the forecast failed its check, and the page does not give it" in text("README.md")
+
+
 def test_the_ai_quote_in_the_readme_is_real():
     quote = re.search(r'One AI wrote: "(.+?)" The real resident said it was fixed\.', text("README.md"))[1]
     assert [c["fixed"] for c in survey["cards"] if c["blind"]["why"] == quote] == ["Yes"]
