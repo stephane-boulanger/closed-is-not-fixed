@@ -1,6 +1,6 @@
 # Ideas tried on the rolling windows
 
-All these runs were made before the sealed year was opened; its result is in [`PROTOCOL.md`](../PROTOCOL.md). They read only `data/work/learn.csv` (closed before 2021-09-01), except where a line says otherwise. Rule 2 is the simple list, the trees are the machine learning model, and a window is a six-month practice period.
+All these runs, except the two at the end, were made before the sealed year was opened; its result is in [`PROTOCOL.md`](../PROTOCOL.md). They read only `data/work/learn.csv` (closed before 2021-09-01), except where a line says otherwise. Rule 2 is the simple list, the trees are the machine learning model, and a window is a six-month practice period.
 
 ## Rules set before the first run
 - At most 15 ideas. Every one is listed here, kept or not.
@@ -91,3 +91,8 @@ Inferred
 - With the neighborhood, the ceiling is about +7 to +9 %, and its hopeful end passes +10 %. No run got near it, and the protocol keeps the neighborhood out of the main model.
 - If the learning curve kept its slope, +10 % would take about ten times more answers. That is an extrapolation.
 - What seems to be missing is what the resident saw: whether the job was done, photos, notes, reopened or repeated requests. None of it is in this file as something known on the closing day.
+
+## Two more ideas, tried after the exam (`alarms_and_returns.py`)
+Both failed, so neither is on the page. They use answers from before September 2021 only. The pass marks were written before the runs, but in a working copy: the history of this repository does not show it.
+- **An alarm when a type of request gets worse.** Each month, the last 30 answers of a type are compared with all its earlier ones. It rang 12 times in 3.9 years, 4 times as often as on shuffled answers (pass mark: 3 times). But the next 30 answers confirmed only 3 of the 11 alarms that could be checked (pass mark: two thirds). Most were short bursts.
+- **[N] "Not fixed" means the problem comes back.** After a "not fixed", another request of the same type in the same neighborhood within 60 days is hardly more likely than after a "fixed": ratio 1.02 (95 % interval 1.00 to 1.04; pass mark: 1.15). The file only holds requests that got a survey answer, so it can miss real returns.
