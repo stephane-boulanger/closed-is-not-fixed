@@ -53,6 +53,12 @@ test("a score with words in it is read the right way up, and the words and the m
   for (const unsure of [["1", "2"], ["1", "2", "Not rated"], ["1 - Bad", "2", "3", "4", "5 - Good"]]) assert.deepEqual(guessYes(unsure), []) // the visitor is asked
   assert.deepEqual(guessYes(["0", "1"]), ["1"])
 })
+test("a number that may be a code for no answer is never read as a score: the visitor is asked", () => {
+  const five = ["1", "2", "3", "4", "5"]
+  for (const values of [[...five, "99"], ["98", ...five, "99"], [...five, "9"], [...five, "8", "9"], [...five, "6", "7", "9"], [...five, "-1"], ["1", "2", "99"], ["1", "0", "-1"], ["1", "-1"], ["yes", "no", "99"], ["yes", "no", "98", "99"]]) assert.deepEqual(guessYes(values), [], values.join())
+  for (const some of [["1", "3", "4", "5"], ["1", "2", "4", "5"]]) assert.deepEqual(guessYes(some), ["4", "5"]) // nobody gave a 2, or a 3
+  assert.deepEqual(guessYes(["0", "3", "5", "6", "7", "8", "9", "10"]), ["6", "7", "8", "9", "10"]); assert.deepEqual(guessYes(["yes", "no", "1", "0"]), ["yes", "1"])
+})
 test("the usual ways to write no answer, and the neutral ones, are never a no", () => {
   for (const silent of ["N.A.", "#N/A", "NaN", "(blank)", "[NULL]", "--", "??", "I don't know", "I don’t know", "Unknown", "No response", "No reply", "No opinion", "Not answered", "Unanswered", "Not rated", "Not sure", "Prefer not to say", "Skipped", "Pending", "Unoffered", "Offered", "nsp", "Je ne sais pas", "Sans avis", "Neutral", "Neither satisfied nor dissatisfied"]) {
     const { said, quiet } = opened(`type,satisfied\na,yes\na,no\na,${silent}`); assert.deepEqual([said, quiet.map(q => q.line)], [[1], [2]], silent)
@@ -68,6 +74,9 @@ test("the answer is the customer's column, never the company's code or a number 
   assert.equal(picked("ticket,category,depot,CSAT 1-5,Q3. Was your issue resolved?"), "Q3. Was your issue resolved?")
   assert.equal(picked("ticket,category,resolved,days,customer satisfied"), undefined)
   assert.equal(picked("ticket,category,resolution,date solved,agent"), undefined)
+  for (const two of ["solved,survey answer", "resolved,customer feedback", "resolved,survey rating", "Resolved,Customer rating", "Resolved by customer service,CSAT", "Résolu,Avis client", "Résolu,Note", "solved,How was your experience?", "solved,Was your issue resolved the first time?"]) assert.equal(picked("ticket,category," + two, "1,a,yes,no"), undefined, two)
+  for (const [one, other] of [["fixed", "customer segment"], ["fixed", "client"], ["fixed", "response time"], ["CSAT", "customer feedback"], ["FCR (customer says solved)", "branch"], ["Votre problème est-il résolu ?", "Note"]]) assert.equal(picked(`ticket,category,${one},${other}`, "1,a,yes,no"), one)
+  assert.equal(picked("ticket,category,customer contacted", "1,a,yes"), undefined) // alone, such a title is not enough
 })
 test("one damaged character does not break the accents of the whole file", () => {
   const text = "type,nom,fixed\nColis abîmé,René,No\nRetard,Jos\uFFFD,No\n", bytes = [...new TextEncoder().encode(text)]
@@ -101,9 +110,9 @@ test("the squares always add up to 100", () => {
     const s = Object.values(hundredSquares(23, time, open, both)); assert.equal(s.reduce((a, b) => a + b), 100); assert.ok(s.every(v => v >= 0)) }
 })
 test("a downloaded line is the visitor's own line, with the order of the calls in front", () => {
-  const lines = ['"Broken; again";  spaces  ;n/a;"two\nlines"', 'Late;"said ""no""";No;', "Broken; again;Don't know;x"], { file, said, quiet } = opened("\uFEFFreason;note;fixed;more\r\n" + lines.join("\r\n") + "\r\n")
-  assert.equal(callFile(file, said), "\uFEFFcall order;reason;note;fixed;more\r\n1;" + lines[1] + "\r\n")
-  assert.equal(callFile(file, quiet.map(q => q.line)), "\uFEFFcall order;reason;note;fixed;more\r\n1;" + lines[0] + "\r\n2;" + lines[2] + "\r\n")
+  const lines = ['"Broken; again";  spaces  ;n/a;"two\nlines"', 'Late;"said ""no""";No;', "Broken; again;Don't know;x"], { file, said, quiet } = opened("\uFEFFreason;text;fixed;more\r\n" + lines.join("\r\n") + "\r\n")
+  assert.equal(callFile(file, said), "\uFEFFcall order;reason;text;fixed;more\r\n1;" + lines[1] + "\r\n")
+  assert.equal(callFile(file, quiet.map(q => q.line)), "\uFEFFcall order;reason;text;fixed;more\r\n1;" + lines[0] + "\r\n2;" + lines[2] + "\r\n")
 })
 test("the second list calls the worst types first, then keeps the order of the file; a type without answers gets the average", () => {
   const answered = [["a", 27, 3], ["b", 12, 18], ["c", 3, 27]].flatMap(([type, no, yes]) => [...Array(no).fill(type + ",no"), ...Array(yes).fill(type + ",yes")])

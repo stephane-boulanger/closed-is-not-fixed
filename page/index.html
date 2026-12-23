@@ -395,6 +395,9 @@ const AGAINST = /\b(not|non|late|overdue)\b|breach|missed|unre?solved|unfixed|un
 const BLANK = /^[#([<]*(n\.?\/?a\.?|nan|null|none|blank|unknown|(i )?don.?t know|not applicable|no answer|ne sais pas|sans réponse|\?+|-+)[\])>!]*$/i
 // An answer that is neither yes nor no. The page shows it, and the visitor can change it
 const NEITHER = /^(no (response|reply|opinion|comment|rating)|not (answered|rated|sure)|unanswered|unrated|prefer not to (say|answer)|skipped|pending|(un)?offered|neutral|neither .*|pas de réponse|sans (avis|opinion)|je ne sais pas|nsp|neutre|ni .* ni .*)$/i
+// Another title that may hold the customer's answer. "Client" alone, or "customer segment", only says who the customer is
+const MAYBE = /(customer|client)(?!.*(type|segment|name)).|survey|enquête|answer|response|réponse|rating|feedback|review|avis|\bnote\b|nps/i
+const ASKED = /your?\b|votre|vous/i, WHEN = /day|hour|time|date|code|jour|heure/i // a question to the customer; a date, a number of days or a code
 const FEW = 30, PULL = 20
 
 // UTF-8, unless more accents are broken than read: then the old Windows code page. A "�" already in the file is not a broken accent
@@ -426,28 +429,32 @@ function readCsv(text) {
 
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
-// The middle of a score that starts at 1 or below. A score has at least three numbers, and no other value with a digit in it, such as "5 - Very satisfied"
+// The middle of a score that starts at 1 or below. A score has at least three numbers, and no other value with a digit in it, such as "5 - Very satisfied".
+// A number below 0, or a gap in the upper half (99 after 5), may be a code for "no answer": then this is not read as a score. Below the highest number, one mark that nobody gave is no gap
 const isNumber = v => Number.isFinite(+v)
 function middle(values) {
-  const n = values.filter(isNumber).map(Number)
-  return n.length > 2 && values.every(v => isNumber(v) || !/\d/.test(v)) ? (Math.min(1, ...n) + Math.max(...n)) / 2 : null
+  const n = values.filter(isNumber).map(Number).sort((a, b) => a - b), mid = (Math.min(1, n[0]) + n.at(-1)) / 2, code = n[0] < 0 || n.some((v, i) => v > mid && v - n[i - 1] > (v === n.at(-1) ? 1 : 2))
+  return n.length > 2 && !code && values.every(v => isNumber(v) || !/\d/.test(v)) ? mid : null
 }
 
-// Which values count as "yes": the upper half of a score, or the usual words. "1" is not a yes next to a 2
+// Which values count as "yes": the upper half of a score, or the usual words. Next to a number other than 0 and 1, no guess: the visitor is asked
 function guessYes(values, head = "", score = true) {
   if (AGAINST.test(head.replace(/_/g, " ").replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, ""))) return []
   const mid = score ? middle(values) : null
-  return values.filter(v => mid !== null ? +v > mid : YES.test(v) && !(v === "1" && values.some(x => +x > 1)))
+  if (mid !== null) return values.filter(v => +v > mid)
+  return values.some(v => isNumber(v) && +v !== 0 && +v !== 1) ? [] : values.filter(v => YES.test(v))
 }
 
 // Which answers are neither "fixed" nor "not fixed": the usual words, the middle of a score, and the words in a column of scores
 function guessNeither(values) { const mid = middle(values); return values.filter(v => NEITHER.test(v) || mid !== null && (+v === mid || !isNumber(v))) }
 
-// The customer's answer: a title that says both who speaks and "fixed", or the only title that fits. With two that fit, the visitor chooses. "Resolution", a number of days or a date is the company's own column
+// The customer's answer: a question to the customer that says "fixed", or the only title that fits. With two that fit, or "solved" next to "survey answer", the visitor chooses. "Resolution", a number of days or a date is the company's own column
 function guessAnswer(head, fits) {
-  const all = head.flatMap((h, i) => fits(i) && /fix|solv|solu(?!ti)|régl|satisf|csat|score|happy/i.test(h) && !/day|hour|time|date|code|jour|heure/i.test(h) ? [i] : [])
-  const own = all.filter(i => /fix|solv|solu|régl/i.test(head[i]) && /customer|client|your?\b|votre|vous/i.test(head[i])), [found = -1, two] = own.length ? own : all
-  return two === undefined ? found : -1
+  const all = head.flatMap((h, i) => fits(i) && /fix|solv|solu(?!ti)|régl|satisf|csat|score|happy/i.test(h) && !WHEN.test(h) ? [i] : [])
+  const own = all.filter(i => /fix|solv|solu|régl/i.test(head[i]) && ASKED.test(head[i])), [found = -1, two] = own.length ? own : all
+  const sure = own.length > 0 || /satisf|csat|happy/i.test(head[found]) // only the customer can say it
+  const doubt = !sure && head.some((h, i) => i !== found && fits(i) && (ASKED.test(h) || MAYBE.test(h) && !WHEN.test(h)))
+  return two === undefined && !doubt ? found : -1
 }
 
 function guessColumns({ head, rows }) {
