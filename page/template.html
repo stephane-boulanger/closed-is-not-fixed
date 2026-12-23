@@ -351,7 +351,7 @@ function learn() {
   $("learnTitle").textContent = `With ${many(from)} answers, a simple list beats an AI that saw none`
   $("learnText").textContent = `A new test, with ${C.people} other people. Take one unhappy resident and one who is not: how often is the unhappy one ranked first? The AI played each resident, or gave the odds. The simple list only knows which types of request got unhappy answers so far.`
   const next = C.curve.find(r => r.answers > from).answers
-  $("learnNote").textContent = `Our first rule, ${C["ahead from"]} answers, did not hold: that lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly. The band holds 8 starting dates out of 10. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
+  $("learnNote").textContent = `We first said ${C["ahead from"]} answers were enough. That was wrong: the lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly. The band holds 8 starting dates out of 10. Each AI score: give or take 5 points. An AI with the same answers was not tested. One city, one AI model, one run.`
 }
 learn()
 
@@ -408,7 +408,7 @@ learn()
     const why = !list.length ? "Every request has a clear answer, and nobody said “not fixed”: there is nobody to call back." : !said.length ? "Nobody said “not fixed”, so nothing shows which type to call first."
       : !differ ? (kinds.length === 1 ? "There is only one type. Choose another type column." : `With ${many(all.n)} answers, ${all.n < FEW ? "the types cannot be compared yet" : "chance alone could explain the gaps between types, so they are not ranked"}. Collect more answers, or choose another type column.`) + (silent ? ` The ${many(silent)} with no clear answer are not in this list.` : "")
       : list.length === said.length ? "Every request with a type has a clear answer. Add those without one, to see which to call first." : ""
-    const proof = why ? "" : testedOn(kinds, silent) + " Those who did not answer may differ."
+    const proof = why ? "" : testedOn(kinds, silent) + " Customers who did not answer may differ."
     const row = (color, lines, total, text) => {
       const p = el("p"), what = el("span", (lines.length < total ? `of ${many(total)} ` : "") + text); what.append(el("small", holds(file.rows, lines, pick.fixed)))
       p.append(el("b", many(lines.length)), el("i", null, "key " + color), what); return lines.length ? p : ""
@@ -429,11 +429,11 @@ learn()
     const { timed, said, seen, all } = found, unclear = pick.timeAsk.size > 0, squares = unclear || seen.length < FEW ? [] : hundredSquares(seen), of = end => squares.filter(s => s.endsWith(end)).length, open = of("0"), both = of("10"), onTime = both + of("11"), real = 100 - open, w = $("ownWall")
     let guess = onTime, moved = false, asked = listed || !timed || !squares.length
     const draw = () => { dress(w, $("ownLegend"), asked, moved, timed); $("ownMine").textContent = $("ownGuess").value = guess; w.setAttribute("aria-label", "100 requests: " + (asked ? `${open} not fixed` + (timed ? `, ${both} of them closed on time` : "") : onTime + " closed on time")) }
-    const tell = told => { $("ownPlay").hidden = asked; $("ownSaid").hidden = !asked || !squares.length; $("ownTold").textContent = told; $("ownBoard").hidden = $("ownTypes").hidden = !asked; listed ||= asked; $("own100").classList.toggle("first", played && !unclear) }
-    cancelAnimationFrame(w.run); wall(w, squares); draw(); tell(""); $("ownBig").textContent = timed ? both : open
-    // An unclear "on time" value never stops the list: the question takes the place of the squares
-    $("ownWhen").hidden = !pick.timeAsked.size || all.n < FEW; w.hidden = $("ownLegend").hidden = !squares.length; $("own100").hidden = !squares.length && $("ownWhen").hidden
-    $("ownTimeText").textContent = unclear ? ask(pick.timeAsk, "on time", ` in “${title(pick.time)}”`) + " Then you see your answers as 100 squares." : `How “${title(pick.time)}” is counted:`
+    const tell = told => { $("ownPlay").hidden = asked; $("ownSaid").hidden = !asked || !squares.length; $("ownTold").textContent = told; $("ownBoard").hidden = $("ownTypes").hidden = !asked; listed ||= asked; $("own100").classList.toggle("first", played && $("ownWhen").hidden) }
+    // An unclear "on time" value never stops the list: the question takes the place of the squares, if there are enough answers for them
+    $("ownWhen").hidden = !pick.timeAsked.size || file.rows.filter(r => r[pick.time] && r[pick.type] && clear(r[pick.fixed], pick.fixedNone)).length < FEW
+    cancelAnimationFrame(w.run); wall(w, squares); draw(); tell(""); $("ownBig").textContent = timed ? both : open; w.hidden = $("ownLegend").hidden = !squares.length; $("own100").hidden = !squares.length && $("ownWhen").hidden
+    $("ownTimeText").textContent = unclear ? ask(pick.timeAsk, "on time", ` in “${title(pick.time)}”`) + " Then you see your answers as 100 squares." : squares.length ? `How “${title(pick.time)}” is counted:` : `Fewer than ${FEW} answers have an “on time” value now: too few for 100 squares.`
     onGuess($("ownGuess"), w, v => { if (asked) return; guess = v; moved = true; draw(); mark(w, v) })
     $("ownAsk").onclick = () => { if (asked) return; asked = played = true; draw(); flip(w, guess, real, () => {
       const gap = Math.abs(guess - real), elsewhere = ![document.body, $("ownAsk")].includes(document.activeElement)

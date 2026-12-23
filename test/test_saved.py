@@ -241,7 +241,7 @@ def test_the_new_figures_of_the_page_are_the_ones_in_the_protocol():
         "how often is the unhappy one ranked first? The AI played each resident, or gave the odds.",
         # the bad results, in view: how often "not fixed" was right, and the first rule that did not hold
         "When it said “not fixed”, it was right for ${C.rightly} of ${C.called} (chance: ${C.luck}, give or take ${C[\"give or take\"]}).",
-        'Our first rule, ${C["ahead from"]} answers, did not hold: that lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly.',
+        'We first said ${C["ahead from"]} answers were enough. That was wrong: the lead was all bulky items. In a stricter test, added later, ${many(from)} only just pass, ${many(next)} pass clearly.',
         "Each AI score: give or take 5 points.",
         "of the ${many(D.all.n)} requests with an answer were closed on time",
     ):

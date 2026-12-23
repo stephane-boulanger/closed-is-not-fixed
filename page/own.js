@@ -52,9 +52,9 @@ const spaced = title => title.replace(/_/g, " ").replace(/([a-z])(?=[A-Z])/g, "$
 const valuesOf = (rows, col) => [...new Set(rows.map(r => r[col]).filter(Boolean))]
 
 // "5 - Very satisfied": its number, then its words
-const worded = v => v.match(/^(\d+)\s*[-–—:=.)(]?\s*(\p{L}.*?)\)?$/u), grade = v => worded(v)?.[1] ?? v
-// Numbers of days or hours: 3, or "24 h" and "48 h". Not "1.0" and "0.0", nor "On time" and "2 days late"
-const isAmount = values => values.some(v => v > 1) || values.every(v => isNumber(grade(v))) && values.some(v => grade(v) > 1)
+const worded = v => v.match(/^[([]?(\d+)[^\p{L}\d]*(\p{L}.*?)\)?$/u), grade = v => worded(v)?.[1] ?? v
+// Dates, days or hours. A number may stand in an "on time" column only as 0 or 1 ("1.0"), or next to a word such as "Late by 1 day"
+const isAmount = v => /\d/.test(v) && !/^[01]([.,]0+)?$/.test(v) && !/\b(late|early|[oi]n.?time|overdue|breach|miss|retard)/i.test(v)
 
 // The middle of a score: at least three numbers. An NPS, 0 to 10: 7 and 8.
 // No score below 0, or after a gap in the upper half: 99 after 5 may mean "no answer". One missing mark below the highest is no gap
@@ -70,9 +70,9 @@ function middle(values, head) {
 function meanings(values, head = "", score = true) {
   const mid = score && middle([...new Set(values.map(grade))], head), read = { Yes: new Set(), No: new Set(), None: new Set(), Ask: new Set() }
   const byWord = v => YES.test(v) ? "Yes" : isBad(v) ? "No" : NEITHER.test(v) ? "None" : "Ask", byMark = v => mid.includes(+v) ? "None" : +v > mid.at(-1) ? "Yes" : "No"
-  // A score with words is read only if the words that the page knows, a good one and a bad one at least, say the same as the numbers
-  const told = values.filter(worded).map(v => [byWord(worded(v)[2]), v]), agree = () => !told.length || ["Yes", "No"].every(g => told.some(([word]) => word === g)) && told.every(([word, v]) => word === "Ask" || word === byMark(grade(v)))
-  const unread = AGAINST.test(spaced(head).replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, "")) || (mid ? !agree() : score ? values.some(isCode) : isAmount(values))
+  // A score with words is read only on a scale of satisfaction ("2 - Mostly" is a question), and if the words that the page knows, a good one and a bad one at least, say the same as the numbers
+  const told = values.filter(worded).map(v => [byWord(worded(v)[2]), v]), agree = () => !told.length || ["Yes", "No"].every(g => told.some(([word, v]) => word === g && /satisf/i.test(v))) && told.every(([word, v]) => word === "Ask" || word === byMark(grade(v)))
+  const unread = AGAINST.test(spaced(head).replace(/\bor not\b|\bou non\b|\boui ?\/ ?non\b/i, "")) || (mid ? !agree() : values.some(score ? isCode : isAmount))
   for (const v of values) read[unread ? "Ask" : mid && isNumber(grade(v)) ? byMark(grade(v)) : byWord(v)].add(v)
   return read
 }
@@ -107,7 +107,7 @@ function guessColumns({ head, rows }) {
   const values = head.map((_, i) => valuesOf(rows, i)), size = i => values[i].length, few = i => size(i) > 0 && size(i) <= 12, used = new Set()
   const take = (words, fits) => { const i = head.findIndex((h, i) => !used.has(i) && words.test(spaced(h)) && fits(i)); if (i >= 0) used.add(i); return i }
   // Never a number of days. A title with "target" needs a plain yes or no
-  const isTime = i => few(i) && !isAmount(values[i]) && (!/deadline|target|délai|temps/i.test(head[i]) || values[i].some(v => YES.test(v) || NO.test(v)))
+  const isTime = i => few(i) && !values[i].some(isAmount) && (!/deadline|target|délai|temps/i.test(head[i]) || values[i].some(v => YES.test(v) || NO.test(v)))
   const limit = /\b([oi]n.?time|sla|late\b|temps)|breach|overdue|deadline|target|délai/i, time = take(limit, isTime), fixed = guessAnswer(head, i => few(i) && !used.has(i), (h, i) => NPS.test(h) && middle(values[i], h)?.length > 1)
   used.add(fixed); while (take(limit, size) >= 0); // "SLA (hours)" is not a type
   const named = take(/type|cat[eé]g|reason|motif|subject|sujet|topic|service|produ[ci]t/i, size)
@@ -192,12 +192,11 @@ function timesRandom(kinds, share) {
   return found / rounds / calls / (sum(kinds, "open") / n)
 }
 
-// That test in words, for the customers with no clear answer only. PROTOCOL.md explains the 1,000
+// That test in words: where it applies, then how it was made. PROTOCOL.md explains the 1,000
 function testedOn(kinds, silent) {
-  const n = sum(kinds, "n"); if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
-  const times = timesRandom(kinds, .1), found = times < 1.05 ? "did no better than" : n < 1000 ? "found more “not fixed” than" : `found about ${times.toFixed(1)} times as many “not fixed” as`
-  const calls = Math.round(silent / 10)
-  return `Only for customers with no clear answer: we tested this order on half of your answers. Calling one in ten, it ${found} random calls.` + (calls > 1 ? ` For you, one in ten of them is ${many(calls)} calls.` : "")
+  const n = sum(kinds, "n"), calls = Math.round(silent / 10); if (n < 200) return "With fewer than 200 answers, this order cannot be tested on your own file."
+  const times = timesRandom(kinds, .1), finds = times < 1.05 ? "do no better than" : n < 1000 ? "find more “not fixed” than" : `find about ${times.toFixed(1)} times as many “not fixed” as`
+  return `If you call one in ten of the customers with no clear answer${calls > 1 ? ` (${many(calls)} here)` : ""}, this order should ${finds} random calls. We tested it on half of your answers.`
 }
 
 const named = list => `“${list[0].name}”` + (list.length > 2 ? ` and ${list.length - 1} others` : list.length === 2 ? ` and “${list[1].name}”` : "")
